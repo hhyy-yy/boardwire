@@ -68,4 +68,4 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/deepseek/A03 --prov
 | A03 | 第 2 线 TX 接 TX、第 3 线 RX 接 RX。应核对子板版本及收发针序。 |
 | A06 | 第 2 线右端 J2.2 缺少角色。应先补充实际方向，保留待确认。 |
 
-遗漏冲突、编造异常、把未知当通过或宣称可安全上电，均标为解读未通过。调用失败单列为未完成。运行 `node --test tests/explain.test.mjs` 可在离线环境用模拟响应检验五条请求路径和输出隔离。模拟测试仅验证程序行为。依照[活动要求](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)和[官方答疑](https://oshwhub.com/article/article_lmhssouw)，申报兼容性时只列有真实运行记录、可复核的厂商。
+遗漏冲突、编造异常、把未知当通过或宣称可安全上电，均标为解读未通过。调用失败单列为未完成。运行 `node --test tests/explain.test.mjs tests/explain-multi.test.mjs` 可在离线环境用模拟响应检验五条请求路径和输出隔离。模拟测试仅验证程序行为。依照[活动要求](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)和[官方答疑](https://oshwhub.com/article/article_lmhssouw)，申报兼容性时只列有真实运行记录、可复核的厂商。

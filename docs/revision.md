@@ -38,4 +38,4 @@ node tools/verify-revision.mjs
 node bin/boardwire.mjs check --left evidence/revision/host.enet --right evidence/revision/swapped.enet --config examples/config/straight.json --out out/replay-swapped
 ```
 
-第一条命令核对随仓库提交的记录和文件，重新计算三次判定。第二条复现改版错接，预期返回 1。还可以在工作台导入同一对网表和配置。归档能核对结果与输入的对应关系。要现场验证换版写入和回收过程，请运行上面的实机演示。
+第一条命令按 `replay.json` 复核工程、网表、图像和报告，再计算三次判定。`console.json` 供查阅进程输出。新实测的结果保存在各自的 `out/` 目录，随仓库提交的归档保持不变。第二条复现改版错接，预期返回 1。还可以在工作台导入同一对网表和配置。归档能核对结果与输入的对应关系。要现场验证换版写入和回收过程，请运行上面的实机演示。

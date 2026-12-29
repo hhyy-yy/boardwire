@@ -4,14 +4,14 @@
 
 下面的命令从仓库根目录执行，使用 Node.js 22.13 或更高版本。示例直接读取保存好的原生 `.enet`，不需要安装 EDA 或配置模型密钥。换成自己的文件时，用实际路径替换 `--left`、`--right` 的值，带空格的路径加双引号。若要直接读工程，两端都用已保存的 `.eprj3` 清单，详见[专业版接入](eda.md)。
 
-## 1. 先找对插座
+## 1. 先找对连接器
 
 ```sh
 node bin/boardwire.mjs inspect examples/netlists/host.enet
 node bin/boardwire.mjs inspect examples/netlists/sensor-a.enet
 ```
 
-主板会列出 J1 和 J11，子板会列出 J2 和 J22。四个位号都是四针，单看针数无法选对。请在原理图和接口图上确认实际插座，并核对线束图采用的观察面和第 1 针位置。本例选 J1 和 J2。再查每个针号在网表中接到什么网络。
+主板会列出 J1 和 J11，子板会列出 J2 和 J22。四个位号都是四针，单看针数无法选对。请在原理图和接口图上确认实际连接器，并核对线束图采用的观察面和第 1 针位置。本例选 J1 和 J2。再查每个针号在网表中接到什么网络。
 
 ```sh
 node bin/boardwire.mjs inspect examples/netlists/host.enet --ref J1
@@ -47,7 +47,7 @@ node bin/boardwire.mjs check --left examples/netlists/host.enet --right examples
 | 填写位置 | 填写依据 |
 | --- | --- |
 | `title`、两端的 `name` | 填写检查标题和板名，便于核对报告。左右关系按命令中的文件顺序固定。 |
-| 两端的 `ref` | 填写已确认的连接器位号。更换插座时重新执行 `inspect` 和 `init`，避免套用另一插座的角色。 |
+| 两端的 `ref` | 填写已确认的连接器位号。更换连接器时重新执行 `inspect` 和 `init`，避免套用另一连接器的角色。 |
 | 两端的 `required` | 分别列出必须接线的针号，例如 `["1","2","3","4"]`。初始包含所有针。确认可空置时再移除相应针号。 |
 | 两端的 `roles` | 以该板实际网名作键。按这块板自己的方向标注，每块板单独填写。同板多针连到同一网络时共用一份标注。 |
 | `wires` | 每根实际连线写一条记录。线号 `id` 唯一，`left` 和 `right` 分别填写连接器两侧的实际针号。 |

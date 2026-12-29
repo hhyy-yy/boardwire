@@ -14,7 +14,7 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 ## 先看一次真实改版
 
-主控板 J1 不变。传感器板改版后，J2 的 2、3 脚网络换位。两块板仍是四针插座，直连线仍能插入，但两条信号线已不匹配。
+主控板 J1 不变。传感器板改版后，J2 的 2、3 脚网络换位。两块板仍用四针接口，原直连线的两条信号却已不匹配。
 
 | 同一条直连线 | 主控板 | 子板初版 A01 | 子板改版 A03 | 复核结果 |
 | --- | --- | --- | --- | --- |
@@ -84,6 +84,8 @@ node bin/boardwire.mjs check --left examples/netlists/host.enet --right examples
 ```sh
 node tools/verify.mjs
 node tools/verify-evidence.mjs
+node tools/verify-revision.mjs
+node tools/verify-ai.mjs
 node tools/build-workbench.mjs --check
 node --test "tests/*.test.mjs"
 ```
@@ -105,6 +107,7 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/A03
 - 适用于两个独立工程、每端一个连接器、一对一线束。工程模式当前要求每份工程一块板、一个原理图、一张图页。离线模式读取 JLCEDA 原生 2.0.0 网表。
 - 角色覆盖供电输出、供电输入、地、TX、RX 和未知。角色和线序由使用者依据设计声明。工具不会根据网名猜出电压、方向或实物导通关系。
 - 同一连通组内出现几个不同的发送网络或供电输出网络时，已配对的相关连线会转为待确认。只覆盖已声明的端口和线束，不推断板内驱动电路。
+- 多路 UART 只按声明检查收发方向与多路驱动。请另行核实串口通道是否对应、逻辑电平是否兼容、回流路径是否合理。
 - 示例是专为接口复核绘制的原理图。结果不能替代电气设计验证、额定值核查、实物测量或上电前检查。
 - 完整报告、配置和网表可能包含设计信息。请在公开前检查文件内容。首次 16 个提交使用项目署名 BoardWire，随后用仓库所有者的 GitHub 公开用户名及隐私邮箱提交，保留原始开发顺序。
 
