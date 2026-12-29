@@ -6,6 +6,12 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 #嘉立创EDA AI生态热身赛
 
+**直接试用**　[下载单文件工作台](https://github.com/hhyy-yy/boardwire/raw/refs/heads/main/BoardWire.html) · [下载完整项目](https://github.com/hhyy-yy/boardwire/archive/refs/heads/main.zip) · [图文操作说明](docs/workbench.md) · [实机验收记录](docs/acceptance.md)
+
+把 `BoardWire.html` 保存到本机后用浏览器打开。默认案例 A03 会标出两条方向冲突。点「编辑线束」，将 J1.2 的右端选成 J2.3，再点「应用并复检」。两条交叉线重新匹配。网页全程离线，可导入自己的网表，导出报告与配置。
+
+![板间对线工作台中，第 2 线两端都是发送，第 3 线两端都是接收](docs/images/workbench.png)
+
 ## 先看一次真实改版
 
 主控板 J1 不变。传感器板改版后，J2 的 2、3 脚网络换位。两块板仍是四针插座，直连线仍能插入，但两条信号线已不匹配。
@@ -73,6 +79,8 @@ node bin/boardwire.mjs check --left examples/netlists/host.enet --right examples
 
 ```sh
 node tools/verify.mjs
+node tools/verify-evidence.mjs
+node tools/build-workbench.mjs --check
 node --test "tests/*.test.mjs"
 ```
 
@@ -92,6 +100,7 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/A03
 
 - 适用于两个独立工程、每端一个连接器、一对一线束。工程模式当前要求每份工程一块板、一个原理图、一张图页。离线模式读取 JLCEDA 原生 2.0.0 网表。
 - 角色覆盖供电输出、供电输入、地、TX、RX 和未知。角色和线序由使用者依据设计声明。工具不会根据网名猜出电压、方向或实物导通关系。
+- 同一连通组内出现几个不同的发送网络或供电输出网络时，已配对的相关连线会转为待确认。只覆盖已声明的端口和线束，不推断板内驱动电路。
 - 示例是专为接口复核绘制的原理图。结果不能替代电气设计验证、额定值核查、实物测量或上电前检查。
 - 完整报告、配置和网表可能包含设计信息。请在公开前检查文件内容。首次 16 个提交使用项目署名 BoardWire，随后用仓库所有者的 GitHub 公开用户名及隐私邮箱提交，保留原始开发顺序。
 

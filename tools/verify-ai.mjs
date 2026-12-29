@@ -2,6 +2,7 @@
 // never imports a provider, reads credentials, writes evidence or contacts EDA.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { parseJsonStrict } from '../src/enet.mjs';
 import { check } from '../src/engine.mjs';
@@ -54,26 +55,48 @@ function verifyCase(id, offline, version) {
     typeof saved.model === 'string' && saved.model.trim() &&
     saved.elapsedMs === null && saved.usage === null && saved.returnedModel === null &&
     Date.parse(saved.recordedAt) >= Date.parse(report.createdAt), '宿主记录的来源、时间或摘要标识不符。');
-  return { model: saved.model, hash: preview.promptSha256 };
+  // Only these validated fields enter the distributable HTML. In particular,
+  // never spread a report source: future versions may include local paths.
+  const { configHash, left: a, right: b } = report.source;
+  return {
+    model: saved.model, text: saved.text, prompt: prompt.toString('utf8'),
+    source: { configHash, left: { sha256: a.sha256 }, right: { sha256: b.sha256 } }
+  };
 }
 
-let stage = '总表';
-try {
-  const offline = parseJsonStrict(evidence('offline.json'));
-  const { version } = parseJsonStrict(readFileSync(new URL('../package.json', import.meta.url)));
-  requireMatch(offline.mode === 'offline' && Array.isArray(offline.results), 'offline.json 缺少离线案例。');
-  let model;
-  for (const id of cases) {
-    stage = id;
-    const result = verifyCase(id, offline, version);
-    model ??= result.model;
-    requireMatch(model === result.model, '四例的宿主模型标签不一致。');
-    console.log('✓ ' + id + '  离线报告、提示与回复原文一致  ' + result.hash.slice(0, 12));
+// Both the verifier CLI and the workbench builder use the exact same checks.
+export function verifiedHostHistory() {
+  let stage = '总表';
+  try {
+    const offline = parseJsonStrict(evidence('offline.json'));
+    const { version } = parseJsonStrict(readFileSync(new URL('../package.json', import.meta.url)));
+    requireMatch(offline.mode === 'offline' && Array.isArray(offline.results), 'offline.json 缺少离线案例。');
+    const history = {};
+    let model;
+    for (const id of cases) {
+      stage = id;
+      const result = verifyCase(id, offline, version);
+      model ??= result.model;
+      requireMatch(model === result.model, '四例的宿主模型标签不一致。');
+      history[id] = result;
+    }
+    return history;
+  } catch (error) {
+    // Avoid echoing untrusted content or local paths in a public build log.
+    throw new Error('核验失败  ' + stage + '  ' + (error instanceof Mismatch
+      ? error.message : '请检查所需文件是否齐全、编码正确且格式有效。'));
   }
-  console.log('四例归档一致。仅核验文件对应关系，宿主身份与回复正确性仍需人工核对。');
-} catch (error) {
-  // Avoid echoing untrusted content or local paths in a public build log.
-  console.error('核验失败  ' + stage + '  ' + (error instanceof Mismatch
-    ? error.message : '请检查所需文件是否齐全、编码正确且格式有效。'));
-  process.exitCode = 1;
+}
+
+// import.meta.main is unavailable on the minimum supported Node 22.13.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    for (const [id, { prompt }] of Object.entries(verifiedHostHistory())) {
+      console.log('✓ ' + id + '  离线报告、提示与回复原文一致  ' + sha(prompt).slice(0, 12));
+    }
+    console.log('四例归档一致。仅核验文件对应关系，宿主身份与回复正确性仍需人工核对。');
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

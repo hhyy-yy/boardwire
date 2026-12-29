@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<title>板间对线 · BoardWire 工作台</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<aside id="rail">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+      <rect width="38" height="38" rx="10" fill="#24415a"/>
+      <g stroke-width="2.4" stroke-linecap="round"><path d="M8 12h5c6 0 6 14 12 14h5" stroke="white"/>
+      <path d="M8 26h5c6 0 6-14 12-14h5" stroke="#24415a" stroke-width="6"/>
+      <path d="M8 26h5c6 0 6-14 12-14h5" stroke="#53e2ba"/></g>
+      <path fill="white" d="M6 9h5v6H6zM27 23h5v6h-5z"/>
+      <path fill="#53e2ba" d="M6 23h5v6H6zM27 9h5v6h-5z"/>
+    </svg>
+    <div>板间对线<span>BOARDWIRE</span></div>
+  </div>
+  <div class="rail-body">
+    <button class="start" data-act="import"><span>＋</span> 导入本地网表</button>
+    <div class="rail-label">双板示例<span>08</span></div>
+    <nav id="cases" aria-label="切换验收示例"></nav>
+    <button id="personal" data-act="custom" hidden>我的网表</button>
+    <div class="spacer"></div>
+    <button class="guide" data-act="help"><span data-icon="tip"></span>使用说明与 CLI</button>
+    <div class="privacy"><i></i>全程本地处理<span id="version"></span></div>
+  </div>
+</aside>
+<main>
+  <header>
+    <div class="title-group">
+      <div class="mobile">
+        <strong>板间对线</strong>
+        <select id="mobile-case" aria-label="选择案例"></select>
+        <button data-act="import" title="导入本地网表">导入</button>
+        <button data-act="help" aria-label="使用说明" data-icon="tip"></button>
+      </div>
+      <div class="title-row"><strong id="current">载入网表</strong><span id="modified" hidden>已调整</span></div>
+      <div id="detail"></div>
+    </div>
+    <div class="actions">
+      <button id="reset" data-act="reset" title="恢复这次输入的原始配置">重置</button>
+      <button id="ai" data-act="ai" title="查看本地脱敏提示与样例解读">AI 解读</button>
+      <button id="edit" data-act="edit"><span data-icon="map"></span>编辑线束</button>
+      <button class="primary" id="export" data-act="export"><span data-icon="json"></span>导出</button>
+    </div>
+  </header>
+  <div id="frame-box">
+    <iframe id="viewer" title="逐线检查报告" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
+    <div id="loading" role="status">正在读取本地网表…</div>
+    <noscript>请使用开启 JavaScript 的现代浏览器打开，或运行本地 CLI。</noscript>
+  </div>
+</main>
+<dialog id="panel" aria-labelledby="dialog-title">
+  <div class="head"><h2 id="dialog-title"></h2><button data-act="close" aria-label="关闭窗口" class="close">×</button></div>
+  <div id="body"></div>
+  <p id="problem" role="alert" hidden></p>
+  <div id="foot"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>@@JS@@</script></body></html>
