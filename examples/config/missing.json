@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "title": "主控板与传感器板",
+  "left": {
+    "name": "主控板",
+    "ref": "J1",
+    "required": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "roles": {
+      "+3V3": {
+        "role": "power-out",
+        "domain": "V33"
+      },
+      "GND": {
+        "role": "ground"
+      },
+      "MCU_TX": {
+        "role": "tx"
+      },
+      "MCU_RX": {
+        "role": "rx"
+      }
+    }
+  },
+  "right": {
+    "name": "传感器板",
+    "ref": "J2",
+    "required": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "roles": {
+      "VCC": {
+        "role": "power-in",
+        "domain": "V33"
+      },
+      "GND": {
+        "role": "ground"
+      },
+      "SENSOR_TX": {
+        "role": "tx"
+      },
+      "SENSOR_RX": {
+        "role": "rx"
+      }
+    }
+  },
+  "wires": [
+    {
+      "id": "1",
+      "left": "1",
+      "right": "1"
+    },
+    {
+      "id": "2",
+      "left": "2",
+      "right": "2"
+    },
+    {
+      "id": "4",
+      "left": "4",
+      "right": "4"
+    }
+  ]
+}
