@@ -30,6 +30,27 @@ export function enableReport() {
 
   if (!one('#wire-table')) return;
 
+  const copy = one('#copy-trial');
+  if (copy) {
+    const field = one('#trial-wires');
+    const status = one('#copy-state');
+    field.hidden = true;
+    copy.addEventListener('click', async (event) => {
+      if (!event.isTrusted) return;
+      try {
+        await navigator.clipboard.writeText(field.value);
+        field.hidden = true;
+        status.textContent = '已复制全部线序。请替换配置副本中的 wires 字段后复检。';
+      } catch {
+        // Some browsers disable Clipboard API on local HTML files.
+        status.textContent = '未能自动复制。请手动复制以下片段到配置副本，替换 wires 字段后复检。';
+        field.hidden = false;
+        field.focus();
+        field.select();
+      }
+    });
+  }
+
   const groups = new Map();
   const panels = new Map();
   for (const node of all('[data-key]')) {

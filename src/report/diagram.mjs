@@ -15,8 +15,9 @@ function ports(board, side, entries) {
 }
 
 function portCell({ pin, entry }, side) {
-  const net = pin.net || '未连接';
-  const role = entry ? roleOf(pin) : '可选 · 未接线';
+  const net = pin.net || '未接网';
+  let role = entry ? roleOf(pin) : '可选 · 未接线';
+  if (entry?.status === 'missing' && side === 'right') role = `漏接 · ${role}`;
   const name = `${pin.board} ${terminal(pin)} · ${net} · ${role}`;
   const body = `<span class="net-block">
       <bdi>${esc(net)}</bdi><small>${esc(role)}</small>
@@ -87,7 +88,7 @@ export function diagram(report, entries) {
       <span class="enhanced hint">点选针脚或连线查看依据</span>
     </div>
     <div class="connectors">
-      ${connector(report.left)}<span>线号</span>${connector(report.right)}
+      ${connector(report.left)}<span>${report.counts.total ? '线号' : '无连线'}</span>${connector(report.right)}
     </div>
     <div class="map-scroll">
       <div class="pin-grid">

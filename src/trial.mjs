@@ -1,5 +1,15 @@
-import { isDeepStrictEqual } from 'node:util';
 import { check } from './engine.mjs';
+
+// Only compare JSON-shaped fields produced by check. Object key order does
+// not matter, but array order, extra properties and primitive types do.
+function sameEvidence(actual, supplied) {
+  if (Object.is(actual, supplied)) return true;
+  if (!actual || !supplied || typeof actual !== 'object' || typeof supplied !== 'object') return false;
+  if (Object.getPrototypeOf(actual) !== Object.getPrototypeOf(supplied)) return false;
+  const keys = Reflect.ownKeys(actual);
+  return keys.length === Reflect.ownKeys(supplied).length &&
+    keys.every(k => Object.hasOwn(supplied, k) && sameEvidence(actual[k], supplied[k]));
+}
 
 // A candidate is supplementary evidence. Never turn the original conflict
 // into a pass, edit the supplied configuration, or infer any missing wires.
@@ -12,7 +22,7 @@ export function trialSwap(config, leftText, rightText, report) {
   // Recreate the baseline from the exact inputs. Metadata added by the CLI
   // may differ, but a stale or hand-edited finding cannot justify a swap.
   const current = check(config, leftText, rightText);
-  if (!Object.entries(current).every(([key, value]) => isDeepStrictEqual(value, report[key]))) return null;
+  if (!Object.entries(current).every(([key, value]) => Object.hasOwn(report, key) && sameEvidence(value, report[key]))) return null;
   const [a, b] = current.wires.filter(w => w.status === 'conflict');
   const changes = [
     { id: a.id, left: a.left.pin, before: a.right.pin, after: b.right.pin },

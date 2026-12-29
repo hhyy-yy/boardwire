@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { check } from '../src/engine.mjs';
 import { trialSwap } from '../src/trial.mjs';
-import { renderReport } from '../src/report.mjs';
+import { assets, renderReport } from '../src/report.mjs';
+import { renderPage } from '../src/report/view.mjs';
 
 function netlist(ref, pins) {
   const pinInfoMap = Object.fromEntries(Object.entries(pins).map(([number, net]) => [number, { number, net }]));
@@ -61,6 +62,32 @@ test('交叉线按针号排序画到另一侧的真实位置，配置顺序和�
   assert.match(html, /<title>线号 b · J1.2 → J2.B · 通过<\/title>[\s\S]*d="M0 1 C42 1, 58 3, 100 3"/);
   assert.match(html, /<title>线号 a · J1.10 → J2.A · 通过<\/title>[\s\S]*d="M0 3 C42 3, 58 1, 100 1"/);
   assert.doesNotMatch(html, /<details id="trial"/);
+  assert.doesNotMatch(html, /<textarea id="trial-wires"/);
+});
+
+test('候选片段仅含完整 wires 字段，保留未变连线，特殊字符按字面回读', () => {
+  const tricky = `A&B "4" '</textarea><b>'`;
+  const cfg = {
+    schema: 1, title: '交叉两条线',
+    left: { name: '主控', ref: 'P1', required: [], roles: { T: { role: 'tx' }, R: { role: 'rx' }, G: { role: 'ground' } } },
+    right: { name: '模块', ref: 'P2', required: [], roles: { a: { role: 'tx' }, b: { role: 'rx' }, c: { role: 'ground' } } },
+    wires: [{ id: tricky, left: '1', right: 'A' }, { id: '02', left: '2', right: 'B' }, { id: '03', left: '3', right: 'C' }],
+  };
+  const left = netlist('P1', { 1: 'T', 2: 'R', 3: 'G' });
+  const right = netlist('P2', { A: 'a', B: 'b', C: 'c' });
+  const report = check(cfg, left, right);
+  report.trial = trialSwap(cfg, left, right, report);
+  report.source = { mode: 'offline', left: { file: 'not-in-copy.enet' } };
+  const html = renderReport(report);
+  const field = html.match(/<textarea id="trial-wires"[^>]*>([^<]+)<\/textarea>/)[1];
+  const value = field.replaceAll('&quot;', '"').replaceAll('&#39;', "'")
+    .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const fragment = JSON.parse(`{${value}}`);
+  assert.deepEqual(fragment, {
+    wires: [{ id: tricky, left: '1', right: 'B' }, { id: '02', left: '2', right: 'A' }, { id: '03', left: '3', right: 'C' }],
+  });
+  assert.equal(check({ ...cfg, ...fragment }, left, right).status, 'pass');
+  assert.equal(check(cfg, left, right).status, 'conflict');
 });
 
 test('未接端点各自单列，绝不推断连接，零连线同样能复核', () => {
@@ -105,13 +132,17 @@ test('角色缺失保留待确认结论，实时来源标明版本、图页、�
 });
 
 test('同一调用方误带旧结果时，失败页和内嵌下载数据不保留旧线束、判定和试算', () => {
-  const report = { ...run(), status: 'error', error: { code: 'REF_NOT_FOUND', message: '未找到 J9', side: 'right' } };
+  const report = { ...run(), generator: 'boardwire', sample: 'A07', status: 'error', error: { code: 'REF_NOT_FOUND', message: '未找到 J9', side: 'right' } };
   const html = renderReport(report);
   assert.match(html, /<body data-status="error">/);
   assert.match(html, /右板 · <code>REF_NOT_FOUND<\/code>/);
   assert.match(html, /未找到 J9/);
+  assert.equal(html, renderPage(report, assets));
+  assert.match(html, /<meta name="generator" content="BoardWire">/);
   assert.doesNotMatch(html, /<table|<details id="trial"|<svg class="routes"|TX_TX|RX_RX/);
   const data = embedded(html);
+  assert.equal(data.generator, 'boardwire');
+  assert.equal(data.sample, 'A07');
   for (const key of ['left', 'right', 'counts', 'wires', 'trial', 'missing']) assert.ok(!(key in data));
   assert.match(renderReport({ status: 'error', error: { message: '无法读取配置' } }), /无法读取配置/);
 });

@@ -142,6 +142,7 @@ summary, .enhanced-ui button:not(:disabled), .enhanced-ui [data-key] { cursor: p
 .right:after { left: -6px }
 .unused { box-shadow: none; background: #f2f5f8; border-style: dashed; color: var(--quiet) }
 .pin.hovered { border-color: var(--wire) }
+.pin.right.missing small { color: var(--tone) }
 .pin.chosen { background: var(--soft); border-color: var(--wire); box-shadow: inset 0 0 0 .5px var(--wire) }
 .pin.chosen:after { background: var(--wire); box-shadow: 0 0 0 3px white }
 .pins, .tracks { min-width: 0 }
@@ -170,6 +171,7 @@ summary, .enhanced-ui button:not(:disabled), .enhanced-ui [data-key] { cursor: p
   justify-content: center;
 }
 .tag .icon { width: 14px; height: 14px; stroke-width: 3 }
+.tag bdi { min-width: 0 }
 .tag.hovered { border-color: var(--tone) }
 .tag.chosen { color: white; background: var(--tone); border-color: var(--tone) }
 .tag.missing { white-space: nowrap }
@@ -216,7 +218,11 @@ summary, .enhanced-ui button:not(:disabled), .enhanced-ui [data-key] { cursor: p
 .trial summary > span { margin-left: auto; font-size: 13px; font-weight: 500 }
 .trial summary .mono { padding-left: 6px; font-size: 14px }
 .trial[open] summary .icon:last-child { transform: rotate(90deg) }
-.trial > p, .alternative { font-size: 14px; padding: 13px 22px; border-top: 1px solid #d7e5f5 }
+.trial-copy, .alternative { font-size: 14px; padding: 13px 22px; border-top: 1px solid #d7e5f5 }
+.copy-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px }
+#copy-trial { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; border-radius: 7px; padding: 7px 11px; background: white; border: 1px solid #a2bfed }
+#copy-trial:hover { background: #eaf2fe }
+#trial-wires { width: 100%; margin-top: 10px; border-radius: 8px; border: 1px solid #ccdef6; padding: 10px; color: var(--ink); font: 13px/1.5 var(--mono); resize: vertical }
 .alternative { display: grid; grid-template-columns: 10% 20% 20% 20% 1fr; gap: 6px; color: var(--ink); align-items: center; overflow-wrap: anywhere }
 .alternative div:nth-child(3) .end-name bdi { color: #ac3023 }
 .alternative div:nth-child(4) .end-name bdi { color: #076c53 }
@@ -326,6 +332,7 @@ footer { display: flex; align-items: center; gap: 12px; padding: 0 0 28px }
   .tag { padding-inline: 3px; gap: 2px; min-width: 36px; font-size: 12px }
   .tag .icon { width: 12px; height: 12px }
   .tracks { grid-template-columns: clamp(46px, 45%, 74px) 1fr }
+  .missing .tag { margin-left: 6px }
   .missing .tag .icon { display: none }
   .inspector article { display: block; padding: 14px }
   .inspector .pair { margin-bottom: 12px; padding-block: 12px; border-bottom: 1px solid var(--soft-line) }
@@ -334,7 +341,7 @@ footer { display: flex; align-items: center; gap: 12px; padding: 0 0 28px }
   .trial summary .mono { font-size: 12px; padding: 0 }
   .trial summary > span { display: none }
   .trial summary .icon:last-child { margin-left: auto }
-  .trial > p { padding-inline: 14px }
+  .trial-copy { padding-inline: 14px }
   .alternative { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px }
   .alternative p { grid-column: 1 / -1 }
   .missing-info { margin-inline: 14px }
@@ -365,6 +372,7 @@ footer { display: flex; align-items: center; gap: 12px; padding: 0 0 28px }
   .tracks { grid-template-columns: 44px 1fr }
   .pin.left, .pin.right { padding-inline: 6px }
   .tag { min-width: 32px }
+  .missing .tag { min-width: 32px }
 }
 @media screen and (max-width: 350px) {
   .brand .logo, .panel-heading h2 .icon { display: none }
@@ -399,7 +407,8 @@ footer { display: flex; align-items: center; gap: 12px; padding: 0 0 28px }
   .workspace, tr, .sources, .failure { break-inside: avoid }
   .trial { break-inside: avoid }
   .trial summary > span, .trial summary .icon:last-child { display: none }
-  .trial summary, .trial > p, .alternative { padding: 2mm 3mm; font-size: 9pt }
+  .trial summary, .trial-copy, .alternative { padding: 2mm 3mm; font-size: 9pt }
+  .copy-step, #trial-wires { display: none }
   .map { --pitch: 57px; background: white }
   .map-scroll { max-height: none; overflow: visible; padding-bottom: 3mm }
   .connectors { padding: 3mm 0 0 }
