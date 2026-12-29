@@ -41,11 +41,63 @@ def exercise(page):
         check(data["status"] == status, "Displayed status differs from report")
         return data
 
-    def download(kind):
+    def download(kind, prefix="save"):
         with page.expect_download() as pending:
-            click("save-" + kind)
+            click(prefix + "-" + kind)
         return pending.value.path().read_bytes()
 
+    def compare(current, *, imported=False):
+        print("Checking revision comparison", "(mobile, imported)" if imported else "(desktop, A01 to A03)")
+        click("compare")
+        picker = ui("#compare-select")
+        upload = ui("#compare-file")
+        result = ui("#compare-result")
+        baseline = ROOT / "examples/netlists/sensor-a.enet"
+
+        def no_result():
+            expect(result.locator(".cw-result")).to_have_count(0)
+            for kind in ("json", "html"):
+                expect(ui(f'[data-act="diff-{kind}"]')).to_be_disabled()
+
+        if imported:
+            expect(picker).to_have_count(0)
+            no_result()
+            upload.set_input_files(baseline)
+        else:
+            expect(picker).to_have_value("A01")
+        expect(result.locator(".cw-row:visible")).to_have_count(2)
+        check(result.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "Comparison overflow")
+        data = json.loads(download("json", "diff"))
+        diff, source = data["diff"], data["source"]
+        check(data["runId"] == current["runId"] and diff["current"]["wires"] == current["wires"],
+              "Comparison not based on current run")
+        check(source["before"]["sha256"] == hashlib.sha256(baseline.read_bytes()).hexdigest()
+              and source["current"] == current["source"]["right"]
+              and source["configHash"] == current["source"]["configHash"], "Comparison input mismatch")
+        # The mobile import reuses the edited crossing harness, reversing which revision passes.
+        conflicts = [diff[k]["counts"]["conflict"] for k in ("before", "current")]
+        check(conflicts == ([2, 0] if imported else [0, 2]), "Wrong revision direction or harness")
+        for flag in ("netChanged", "verdictChanged"):
+            check([line["id"] for line in diff["lines"] if line[flag]] == ["2", "3"], "Wrong changed lines")
+        html = download("html", "diff").decode("utf-8-sig")
+        check("default-src 'none'" in html and not re.search(r"<script\b|\son\w+\s*=", html, re.I),
+              "Comparison HTML should be script-free")
+        check(all(v in html for v in (current["runId"], source["before"]["sha256"], "SENSOR_TX", "SENSOR_RX")),
+              "Missing comparison evidence in HTML")
+
+        if not imported:
+            picker.select_option("file")
+            no_result()
+        # Replace a valid comparison on mobile and verify that stale exports are discarded.
+        upload.set_input_files(ROOT / "examples/invalid/unreadable.enet")
+        expect(ui("#problem")).to_be_visible()
+        no_result()
+        close.click()
+        check(report(current["status"]) == current, "Comparison changed the main report")
+
+    initial = report("conflict")
+    check(initial["sample"] == "A03", "Unexpected opening sample")
+    compare(initial)
     for index, status in enumerate(EXPECTED, 1):
         case = f"A{index:02}"
         print("Checking", case)
@@ -56,6 +108,7 @@ def exercise(page):
             check(data["error"]["code"] == "REF_NOT_FOUND", "Wrong input error")
             expect(ui("#edit")).to_be_disabled()
             expect(ui("#ai")).to_be_disabled()
+            expect(ui('[data-act="compare"]:visible')).to_be_disabled()
             expect(frame.locator("#wire-table")).to_have_count(0)
         else:
             counts = data["counts"]
@@ -121,7 +174,9 @@ def exercise(page):
     expect(ui("#right-ref")).to_have_value("J2")
     click("load")
     expect(ui("#panel")).to_be_hidden()
-    check(report("pass")["wires"] == edited["wires"], "Imported report mismatch")
+    imported = report("pass")
+    check(imported["wires"] == edited["wires"], "Imported report mismatch")
+    compare(imported, imported=True)
     for root in (ui("html"), frame.locator("html")):
         check(root.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "Mobile horizontal overflow")
 

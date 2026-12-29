@@ -10,7 +10,7 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 **直接试用**　[下载单文件工作台](https://github.com/hhyy-yy/boardwire/raw/refs/heads/main/BoardWire.html) · [下载完整项目](https://github.com/hhyy-yy/boardwire/archive/refs/heads/main.zip) · [图文操作说明](docs/workbench.md) · [实机验收记录](docs/acceptance.md)
 
-把 `BoardWire.html` 保存到本机后用浏览器打开。默认案例 A03 会标出两条方向冲突。点「编辑线束」，将 J1.2 的右端选成 J2.3，再点「应用并复检」。两条交叉线重新匹配。网页全程离线，可导入自己的网表，导出报告与配置。
+把 `BoardWire.html` 保存到本机后用浏览器打开。默认案例 A03 会标出两条方向冲突。点「子板换版对照」查看初版和改版之间的变化。再回到「编辑线束」，将 J1.2 的右端选成 J2.3，再点「应用并复检」。两条交叉线重新匹配。网页全程离线，可导入自己的网表，导出报告与配置。
 
 ![板间对线工作台中，第 2 线两端都是发送，第 3 线两端都是接收](docs/images/workbench.png)
 
@@ -25,7 +25,7 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 | 3 | `J1.3 MCU_RX` | `J2.3 SENSOR_TX` | `J2.3 SENSOR_RX` | 改版后 RX 接 RX |
 | 4 | `J1.4 GND` | `J2.4 GND` | `J2.4 GND` | 地配地 |
 
-查看原理图导出图页　[主控板](docs/images/host.png) · [子板初版](docs/images/sensor-a.png) · [子板改版](docs/images/sensor-b.png) · [子板恢复](docs/images/sensor-restored.png)
+查看原理图导出图页　[主控板](docs/images/host.png) · [子板初版](docs/images/sensor-a.png) · [子板改版](docs/images/sensor-b.png) · [子板恢复](docs/images/sensor-restored.png) · [两版并排复核](docs/workbench.md#把两版子板放在一起看)
 
 ## 安装与复现
 
@@ -92,7 +92,7 @@ node tools/build-workbench.mjs --check
 node --test "tests/*.test.mjs"
 ```
 
-[立项目标](docs/goals.md) · [两轮实测与耗时](docs/acceptance.md) · [原生网表与规则](docs/netlist.md) · [数据接口](docs/interface.md) · [独立核查](docs/qa-review.md)
+[立项目标](docs/goals.md) · [两轮实测与耗时](docs/acceptance.md) · [右板导出失败与恢复](docs/acceptance.md#右板导出失败与恢复) · [原生网表与规则](docs/netlist.md) · [数据接口](docs/interface.md) · [独立核查](docs/qa-review.md)
 
 ## 可选的模型解读
 
