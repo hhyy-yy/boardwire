@@ -1,0 +1,17 @@
+{
+  "name": "boardwire",
+  "version": "1.0.0",
+  "description": "板间对线 · 嘉立创EDA 双板线束错接检查器",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "boardwire": "./bin/boardwire.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "demo": "node bin/boardwire.mjs demo A03 --out out/A03"
+  }
+}

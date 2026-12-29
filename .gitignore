@@ -1,0 +1,11 @@
+.local/
+.qa-tmp/
+out/
+node_modules/
+*.tmp
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+coverage/
