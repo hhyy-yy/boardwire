@@ -1,0 +1,186 @@
+{
+  "version": "1.0.0",
+  "started": "2026-12-29T03:02:00.175Z",
+  "configHash": "1d071c5b9e1a98a4b5ccac61108cee33f205d5d30ef14ef1471e900aea890a45",
+  "host": {
+    "board": "Board1",
+    "schematic": "Schematic1",
+    "page": "P1",
+    "editorVersion": "4.1.140",
+    "netlistBytes": 9335,
+    "clientVersion": "4.1.140.8cc86230",
+    "mode": "OFFLINE",
+    "closed": true,
+    "projectHashBefore": "7e8f86ac8bebec576e5c09fcd2fa45c71e4d589de384025b243609aeae4e50f8",
+    "projectHashAfter": "7e8f86ac8bebec576e5c09fcd2fa45c71e4d589de384025b243609aeae4e50f8",
+    "projectFileCount": 5,
+    "pins": [
+      "+3V3",
+      "MCU_TX",
+      "MCU_RX",
+      "GND"
+    ],
+    "netlist": "0521de804c7d422062be513c70f7733867818dae047f3b43823d81c6cbdbfebe",
+    "image": "564d74e738e7707b24bc1019d568bc5c9435c0952bfab76c8b21d62c4f8868e8"
+  },
+  "sensor": {
+    "board": "Board1",
+    "schematic": "Schematic1",
+    "page": "P1",
+    "editorVersion": "4.1.140",
+    "clientVersion": "4.1.140.8cc86230",
+    "mode": "OFFLINE",
+    "closed": true,
+    "projectHashBefore": "d6bc480518805b9e40313028d1e79a21d36bbaf1f7af8d317858b3017ed48f5a",
+    "projectHashAfter": "d6bc480518805b9e40313028d1e79a21d36bbaf1f7af8d317858b3017ed48f5a",
+    "projectFileCount": 5
+  },
+  "phases": [
+    {
+      "stage": "initial",
+      "write": null,
+      "pageHash": "1926d4529058bde2a0016e95550d999b7b94e7126cb2a1774a1fead36aa3d479",
+      "j2": [
+        "VCC",
+        "SENSOR_RX",
+        "SENSOR_TX",
+        "GND"
+      ],
+      "j22": [
+        "VCC",
+        "SENSOR_RX",
+        "SENSOR_TX",
+        "GND"
+      ],
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 9355
+      },
+      "status": "pass",
+      "counts": {
+        "pass": 4,
+        "conflict": 0,
+        "review": 0,
+        "missing": 0,
+        "total": 4
+      },
+      "codes": [
+        "POWER_MATCH",
+        "UART_MATCH",
+        "UART_MATCH",
+        "GROUND_MATCH"
+      ],
+      "netlist": "c12e022f0d1be645f2e67e34f8b53943328d1d3d311d8aa969f03771a9592ad7",
+      "image": "7a9d1e1ed7598bfe80b175f5d514be0bedab6e528971f96477619b25e9bdeecd",
+      "runId": "2df995b8-3795-4337-91ad-466e38322919"
+    },
+    {
+      "stage": "swapped",
+      "write": {
+        "removed": [
+          "dff97ebc0e1a9984",
+          "7e36c1a5bb3de2c7"
+        ],
+        "created": [
+          "2635f2f2ceb7cbbe",
+          "8c10d825a4ff93d3"
+        ],
+        "waitedMs": 379,
+        "textStyleWarnings": 0
+      },
+      "pageHash": "23cdc868e4e9afd051884b6fa642f85f7aff9ea59d7f6ae8e73298383d5b0fae",
+      "j2": [
+        "VCC",
+        "SENSOR_TX",
+        "SENSOR_RX",
+        "GND"
+      ],
+      "j22": [
+        "VCC",
+        "SENSOR_RX",
+        "SENSOR_TX",
+        "GND"
+      ],
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 9355
+      },
+      "status": "conflict",
+      "counts": {
+        "pass": 2,
+        "conflict": 2,
+        "review": 0,
+        "missing": 0,
+        "total": 4
+      },
+      "codes": [
+        "POWER_MATCH",
+        "TX_TX",
+        "RX_RX",
+        "GROUND_MATCH"
+      ],
+      "netlist": "e0c51a36873bd2215021151255d914aa5682820c45c20fd1930f849c19a364db",
+      "image": "7b5b11fda8f42eafac058183fa825ebea394f339149245c238a59ae6533545fd",
+      "runId": "b0628bcf-4734-4237-9e1a-510e7d6911c0"
+    },
+    {
+      "stage": "restored",
+      "write": {
+        "removed": [
+          "2635f2f2ceb7cbbe",
+          "8c10d825a4ff93d3"
+        ],
+        "created": [
+          "86e12714a64f12e0",
+          "ec136561c7f191e9"
+        ],
+        "waitedMs": 654,
+        "textStyleWarnings": 0
+      },
+      "pageHash": "708fd233e052af11284e4db3397728559cac7e56a5d5ef2d1b1cd6e850b19236",
+      "j2": [
+        "VCC",
+        "SENSOR_RX",
+        "SENSOR_TX",
+        "GND"
+      ],
+      "j22": [
+        "VCC",
+        "SENSOR_RX",
+        "SENSOR_TX",
+        "GND"
+      ],
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 9355
+      },
+      "status": "pass",
+      "counts": {
+        "pass": 4,
+        "conflict": 0,
+        "review": 0,
+        "missing": 0,
+        "total": 4
+      },
+      "codes": [
+        "POWER_MATCH",
+        "UART_MATCH",
+        "UART_MATCH",
+        "GROUND_MATCH"
+      ],
+      "netlist": "51ce1102086a2b5e88815c364617d10848e8db8692bff59fa43238f0bbda6ee8",
+      "image": "97f036daa33345e9d2821ec96d0ac51c18a8f0e48ac888a8517f67c197d54954",
+      "runId": "db7a7095-15f6-4220-863e-d6f239328281"
+    }
+  ],
+  "completed": "2026-12-29T03:03:21.016Z"
+}

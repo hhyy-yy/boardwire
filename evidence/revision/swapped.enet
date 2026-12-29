@@ -1,0 +1,246 @@
+{
+    "version": "2.0.0",
+    "projectId": "d3e66e2fb7b76cfde5015d45b65cda07ba0fdd215067555debf750a45399bafe",
+    "components": {
+        "gge1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "f2216297ee9af7c4",
+                "Footprint": "cb10bd3ba7503e25",
+                "PCB Layer": "Default",
+                "Name": "YXY-PZ2.54-1X4PIN-DIP",
+                "Designator": "J2",
+                "Symbol": "a9fd4bd290663647",
+                "Channel ID": "$1I2",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "插针结构:1x4P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+                "Color": "黑色",
+                "Operating Temperature": "-40℃~+105℃",
+                "Contact Plating": "金",
+                "Contact Material": "黄铜",
+                "Length of End Connection Pin": "3mm",
+                "Insulation Height": "2.5mm",
+                "Length of Mating Pin": "6mm",
+                "Current Rating": "3A",
+                "Number of Pins": "4P",
+                "Number of Rows": "单排",
+                "Mounting Type": "直插",
+                "Circluar Pins/Square Pins": "方针",
+                "Row Spacing": "2.54mm",
+                "Pitch": "2.54mm",
+                "Pin Structure": "1x4P",
+                "3D Model Transform": "400.3929,98.425,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-V-M_1",
+                "3D Model": "7a7e28266ec540cb8ed26b1c16b0864d",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X4PIN-DIP/60858006.html",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "插件,P=2.54mm",
+                "Manufacturer Part": "YXY-PZ2.54-1X4PIN-DIP",
+                "Manufacturer": "YXY(义信盈)",
+                "Supplier Part": "C56434581",
+                "LCSC Part Name": "1x4P 间距:2.54mm 方针 直插",
+                "Unique ID": "gge1",
+                "DeviceName": "YXY-PZ2.54-1X4PIN-DIP",
+                "FootprintName": "HDR-TH_4P-P2.54-V-M_1"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SENSOR_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "SENSOR_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        },
+        "gge2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "f2216297ee9af7c4",
+                "Footprint": "cb10bd3ba7503e25",
+                "PCB Layer": "Default",
+                "Name": "YXY-PZ2.54-1X4PIN-DIP",
+                "Designator": "J22",
+                "Symbol": "a9fd4bd290663647",
+                "Channel ID": "$1I3",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "插针结构:1x4P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+                "Color": "黑色",
+                "Operating Temperature": "-40℃~+105℃",
+                "Contact Plating": "金",
+                "Contact Material": "黄铜",
+                "Length of End Connection Pin": "3mm",
+                "Insulation Height": "2.5mm",
+                "Length of Mating Pin": "6mm",
+                "Current Rating": "3A",
+                "Number of Pins": "4P",
+                "Number of Rows": "单排",
+                "Mounting Type": "直插",
+                "Circluar Pins/Square Pins": "方针",
+                "Row Spacing": "2.54mm",
+                "Pitch": "2.54mm",
+                "Pin Structure": "1x4P",
+                "3D Model Transform": "400.3929,98.425,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-V-M_1",
+                "3D Model": "7a7e28266ec540cb8ed26b1c16b0864d",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X4PIN-DIP/60858006.html",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "插件,P=2.54mm",
+                "Manufacturer Part": "YXY-PZ2.54-1X4PIN-DIP",
+                "Manufacturer": "YXY(义信盈)",
+                "Supplier Part": "C56434581",
+                "LCSC Part Name": "1x4P 间距:2.54mm 方针 直插",
+                "Unique ID": "gge2",
+                "DeviceName": "YXY-PZ2.54-1X4PIN-DIP",
+                "FootprintName": "HDR-TH_4P-P2.54-V-M_1"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SENSOR_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "SENSOR_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "VCC": {
+                "net": "VCC",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SENSOR_RX": {
+                "net": "SENSOR_RX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SENSOR_TX": {
+                "net": "SENSOR_TX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}

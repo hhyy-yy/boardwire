@@ -1,0 +1,56 @@
+{
+  "argv": [
+    "node",
+    "tools/revision-demo.mjs",
+    "--live"
+  ],
+  "lines": [
+    [
+      0.703,
+      "01  读取主控板 J1 · 独立离线副本"
+    ],
+    [
+      29.984,
+      "    J1  +3V3  ·  MCU_TX  ·  MCU_RX  ·  GND"
+    ],
+    [
+      29.984,
+      "02  打开初版子板 · 在同一个临时副本中切换网络"
+    ],
+    [
+      54.813,
+      "    J2  VCC  ·  SENSOR_RX  ·  SENSOR_TX  ·  GND    冲突 0"
+    ],
+    [
+      54.813,
+      "    Source API  J2.2 → SENSOR_TX    J2.3 → SENSOR_RX"
+    ],
+    [
+      66.063,
+      "    J2  VCC  ·  SENSOR_TX  ·  SENSOR_RX  ·  GND    冲突 2"
+    ],
+    [
+      66.063,
+      "    Source API  J2.2 → SENSOR_RX    J2.3 → SENSOR_TX"
+    ],
+    [
+      76.547,
+      "    J2  VCC  ·  SENSOR_RX  ·  SENSOR_TX  ·  GND    冲突 0"
+    ],
+    [
+      81.453,
+      "03  复检通过 · 冲突数 0 → 2 → 0，J22 始终不变"
+    ],
+    [
+      81.453,
+      "    原工程摘要一致，两个临时会话都已关闭。"
+    ],
+    [
+      81.453,
+      "    本次记录  out/revision-sCXQDS/replay.json"
+    ]
+  ],
+  "commit": "4f605d6d7241c954435a3bd4d5bf63b972567537",
+  "exit": 0,
+  "seconds": 81.469
+}
