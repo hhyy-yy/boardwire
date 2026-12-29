@@ -174,18 +174,73 @@ export function judge(a, b) {
   reject('INVALID_ROLE', '缺少可用的角色配对规则。');
 }
 
+// A graph vertex is one board-local network, never just a pin label. Only
+// eligible edges enter this graph. Unconfirmed or conflicting wires cannot
+// change another wire's verdict by providing a speculative path.
+function reviewSharedOutputs(wires, results, matchCode, outputRole) {
+  const links = { left: new Map(), right: new Map() };
+  for (const [i, result] of results.entries()) {
+    if (result.code !== matchCode) continue;
+    for (const side of SIDES) {
+      const { net } = wires[i][side];
+      if (!links[side].has(net)) links[side].set(net, []);
+      links[side].get(net).push(i);
+    }
+  }
+
+  for (const [start, result] of results.entries()) {
+    if (result.code !== matchCode || !links.left.has(wires[start].left.net)) continue;
+    const group = new Set([start]);
+    const examples = [];
+    let sources = 0;
+    // Set iteration also visits newly added indices. Consume each adjacency
+    // list once so parallel wires, loops and long chains all take linear work.
+    for (const i of group) {
+      for (const side of SIDES) {
+        const { net, role } = wires[i][side];
+        const neighbors = links[side].get(net);
+        if (!neighbors) continue;
+        links[side].delete(net);
+        if (role === outputRole) {
+          sources++;
+          if (examples.length < 2) examples.push(SIDE_NAME[side] + '「' + net + '」');
+        }
+        for (const next of neighbors) group.add(next);
+      }
+    }
+    if (sources < 2) continue;
+    const evidence = '，包括' + examples.join('、') + '。';
+    const finding = outputRole === 'tx'
+      ? review('UART_MULTI_DRIVER', '同一组连线接入 ' + sources + ' 个不同的 UART 发送网络' + evidence,
+        '核对共网引脚、发送使能和驱动时序，确认能否共享线路。')
+      : review('POWER_MULTI_SOURCE', '同一组连线接入 ' + sources + ' 个不同的供电输出网络' + evidence,
+        '保持断电，核对共网引脚、电源隔离和并联供电设计。');
+    for (const i of group) results[i] = { ...finding };
+  }
+}
+
+// Preserve input order and recompute from the endpoints. A caller may pass
+// existing report rows, whose status, reason and other fields are not trusted.
+export function judgeWires(wires) {
+  const results = wires.map(({ left, right }) => judge(left, right));
+  reviewSharedOutputs(wires, results, 'UART_MATCH', 'tx');
+  reviewSharedOutputs(wires, results, 'POWER_MATCH', 'power-out');
+  return results;
+}
+
 export function check(config, leftText, rightText) {
   validateConfig(config);
   const left = resolveBoard(config, 'left', leftText);
   const right = resolveBoard(config, 'right', rightText);
   const missing = [...left.missing, ...right.missing];
   const counts = { pass: 0, conflict: 0, review: 0, missing: missing.length, total: config.wires.length };
-  const wires = config.wires.map(wire => {
-    const a = left.byPin.get(wire.left);
-    const b = right.byPin.get(wire.right);
-    const result = judge(a, b);
-    counts[result.status]++;
-    return { id: wire.id, left: a, right: b, ...result };
+  const pairs = config.wires.map(wire => ({
+    id: wire.id, left: left.byPin.get(wire.left), right: right.byPin.get(wire.right),
+  }));
+  const results = judgeWires(pairs);
+  const wires = pairs.map((pair, i) => {
+    counts[results[i].status]++;
+    return { ...pair, ...results[i] };
   });
   const status = counts.conflict || counts.missing ? 'conflict' : counts.review ? 'review' : 'pass';
   return { status, title: config.title, counts, left: left.board, right: right.board, wires, missing };

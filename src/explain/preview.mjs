@@ -1,5 +1,5 @@
 import { isIdentifier, isRecord } from '../enet.mjs';
-import { judge } from '../engine.mjs';
+import { judgeWires } from '../engine.mjs';
 
 // Generate new text from a closed vocabulary. Never interpolate a board, net,
 // domain, path, run ID, raw reason or arbitrary identifier into the prompt.
@@ -15,7 +15,9 @@ const verdicts = {
   },
   review: {
     ROLE_UNKNOWN: '缺少角色标注',
-    POWER_DOMAIN_UNKNOWN: '供电域未确认'
+    POWER_DOMAIN_UNKNOWN: '供电域未确认',
+    UART_MULTI_DRIVER: '同一连通组包含多个不同的 UART 发送网络，请核对驱动方式',
+    POWER_MULTI_SOURCE: '同一连通组包含多个不同的供电输出网络，请核对供电关系'
   },
   conflict: {
     POWER_GROUND: '电源与地错接',
@@ -46,6 +48,25 @@ function labeler(prefix) {
   };
 }
 
+// JSON serialization duplicates endpoint data. A forged net on a single wire
+// must not split a shared net, and omitting a required contact must fail.
+function pinTable(board) {
+  requireKnown(isRecord(board) && Array.isArray(board.pins));
+  const pins = new Map();
+  const networks = new Map();
+  for (const point of board.pins) {
+    requireKnown(isRecord(point) && isIdentifier(point.pin) && !pins.has(point.pin) &&
+      typeof point.required === 'boolean');
+    if (point.net) {
+      const previous = networks.get(point.net);
+      requireKnown(!previous || (previous.role === point.role && previous.domain === point.domain));
+      networks.set(point.net, point);
+    }
+    pins.set(point.pin, point);
+  }
+  return pins;
+}
+
 export function buildPreview(report) {
   requireKnown(isRecord(report) && Object.hasOwn(labels, report.status) &&
     Array.isArray(report.wires) && Array.isArray(report.missing) && isRecord(report.counts));
@@ -56,11 +77,16 @@ export function buildPreview(report) {
   }
   const lineId = labeler('W');
   const pins = { left: labeler('P'), right: labeler('P') };
+  const remaining = { left: pinTable(report.left), right: pinTable(report.right) };
   function endpoint(side, point) {
     requireKnown(isRecord(point) && Object.hasOwn(pins, side) &&
       typeof point.role === 'string' && Object.hasOwn(roles, point.role) &&
       (isIdentifier(point.net) || (point.role === 'unknown' && (point.net === '' || point.net === null))) &&
       (point.domain === null || (point.role.startsWith('power-') && isIdentifier(point.domain))));
+    const boardPin = remaining[side].get(point.pin);
+    requireKnown(boardPin && boardPin.role === point.role && boardPin.net === point.net &&
+      boardPin.domain === point.domain && boardPin.required === point.required);
+    remaining[side].delete(point.pin);
     const name = (side === 'left' ? 'J1.' : 'J2.') + pins[side](point.pin);
     const role = point.net === '' || point.net === null ? '未接网络' : roles[point.role];
     return name + '（' + role + '）';
@@ -72,8 +98,6 @@ export function buildPreview(report) {
       typeof wire.code === 'string' && Object.hasOwn(verdicts[wire.status], wire.code));
     const left = endpoint('left', wire.left);
     const right = endpoint('right', wire.right);
-    const actual = judge(wire.left, wire.right);
-    requireKnown(actual.code === wire.code && actual.status === wire.status);
     totals[wire.status]++;
     entries.push('线 ' + lineId(wire.id) + '　' + left + ' → ' + right + '　' +
       labels[wire.status] + '，' + verdicts[wire.status][wire.code]);
@@ -82,6 +106,13 @@ export function buildPreview(report) {
     requireKnown(isRecord(point) && typeof point.side === 'string' && point.required === true);
     entries.push('必接端点未接线　' + endpoint(point.side, point));
   }
+  for (const table of Object.values(remaining)) {
+    for (const point of table.values()) requireKnown(!point.required);
+  }
+  // A pair can match in isolation while sharing drivers with another pair.
+  const actual = judgeWires(wires);
+  requireKnown(actual.length === wires.length && actual.every((item, i) =>
+    item.code === wires[i].code && item.status === wires[i].status));
   const expected = totals.conflict || totals.missing ? 'conflict' : totals.review ? 'review' : 'pass';
   requireKnown(report.status === expected && Object.keys(totals).every(k => totals[k] === counts[k]));
 
