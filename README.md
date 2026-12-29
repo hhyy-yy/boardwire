@@ -6,6 +6,8 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 #嘉立创EDA AI生态热身赛
 
+**看演示**　[打开或下载视频 · 1 分 55 秒](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/docs/BoardWire-demo.mp4) · [分段操作和视频简介](docs/video.md) · [同一子板改版实录 · 0 → 2 → 0](docs/revision.md)
+
 **直接试用**　[下载单文件工作台](https://github.com/hhyy-yy/boardwire/raw/refs/heads/main/BoardWire.html) · [下载完整项目](https://github.com/hhyy-yy/boardwire/archive/refs/heads/main.zip) · [图文操作说明](docs/workbench.md) · [实机验收记录](docs/acceptance.md)
 
 把 `BoardWire.html` 保存到本机后用浏览器打开。默认案例 A03 会标出两条方向冲突。点「编辑线束」，将 J1.2 的右端选成 J2.3，再点「应用并复检」。两条交叉线重新匹配。网页全程离线，可导入自己的网表，导出报告与配置。
