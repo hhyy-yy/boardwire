@@ -12,6 +12,9 @@ import { assets } from '../src/report.mjs';
 import { sampleFiles, samples } from '../src/samples.mjs';
 import { makeStarter } from '../src/starter.mjs';
 import { trialSwap } from '../src/trial.mjs';
+import { compareRight } from '../src/compare.mjs';
+import { renderComparison } from '../src/workbench/compare-view.mjs';
+import { comparisonPage } from '../src/workbench/compare-dialog.mjs';
 import { createModel } from '../src/workbench/model.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -44,7 +47,7 @@ test('工作台单文件可以只读重建核验，内联程序语法有效', ()
 });
 
 test('入口接入仓库的编辑、核对、试算和预览实现，浏览器端无需网络或动态执行', () => {
-  for (const fn of [createModel, makeStarter, parseEnet, check, judge, judgeWires, trialSwap, buildPreview]) {
+  for (const fn of [createModel, makeStarter, parseEnet, check, judge, judgeWires, trialSwap, buildPreview, compareRight, renderComparison, comparisonPage]) {
     assert.ok(code.includes(fn.toString().replace(/\r\n?/g, '\n')), fn.name + ' 必须与当前源码一致');
   }
   assert.ok(/const\s+\{\s*createModel\s*\}\s*=\s*modules\["workbench\/model\.mjs"\]/.test(code));
@@ -62,7 +65,13 @@ test('工作台、内嵌报告与独立下载分别限定脚本样式摘要，�
   assert.equal(digest(JSON.stringify(data.assets)), digest(JSON.stringify(assets)));
   assert.equal(frameAssets.script, assets.script);
   assert.ok(frameAssets.css.startsWith(assets.css));
-  assert.equal(digest(style), digest(read('src/workbench/app.css').replace(/\r\n?/g, '\n')));
+  const sheet = name => read('src/workbench/' + name + '.css').replace(/\r\n?/g, '\n');
+  const sharedCSS = sheet('compare') + sheet('compare-source');
+  assert.equal(digest(style), digest(sheet('app') + sharedCSS));
+  const printable = sheet('compare-print') + sharedCSS;
+  assert.equal(data.comparisonAssets.css, printable);
+  assert.equal(data.comparisonAssets.policy, "default-src 'none'; style-src " + hashSource(printable) +
+    "; base-uri 'none'; form-action 'none'");
   assert.equal(policy, "default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; " +
     'style-src ' + hashSource(style) + ' ' + hashSource(frameAssets.css) +
     '; script-src ' + hashSource(boot) + ' ' + hashSource(assets.script));

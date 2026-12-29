@@ -1,0 +1,5 @@
+.diff-source {margin-top:14px; color:#445f78; font-size:13px}
+.diff-source summary {font-size:13px; font-weight:600; cursor:pointer}
+.diff-source dl {display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px; margin:10px 0 0; overflow-wrap:anywhere}
+.diff-source dd {margin:0; font:12px/1.55 Consolas,monospace}
+@media(max-width:550px){.diff-source dl {grid-template-columns:minmax(0,1fr); row-gap:4px}.diff-source dt {font-weight:600}}

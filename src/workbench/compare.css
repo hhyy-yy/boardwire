@@ -1,0 +1,115 @@
+/* Isolated from both the workbench and the standalone print page. */
+.cw-result {
+  --cw-edge: #d8e2ec;
+  --cw-blue: #245a9c;
+  --cw-muted: #52677e;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  font: 14px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #14283d;
+  overflow-wrap: anywhere;
+  text-align: left;
+  container: cw-sheet / inline-size;
+}
+.cw-result * { box-sizing: border-box; min-width: 0 }
+.cw-result strong { font-weight: 650 }
+.cw-inline, .cw-line, .cw-totals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+.cw-context, .cw-quiet, .cw-label, .cw-totals, .cw-reason, .cw-note, .cw-tag {
+  font-size: 13px;
+  color: var(--cw-muted);
+}
+.cw-mono { font: 600 13px/1.5 Consolas, "SFMono-Regular", monospace; color: #183853 }
+.cw-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: start;
+}
+.cw-arrow { align-self: center; justify-self: center; color: #5780a8; font: 600 18px/1 sans-serif }
+.cw-version {
+  padding: 9px 12px;
+  border: 1px solid var(--cw-edge);
+  border-radius: 9px;
+  background: #f7fafc;
+}
+.cw-version:last-child { background: #eff7ff; border-color: #c1d8ef }
+.cw-version .cw-mono { font-weight: 400 }
+.cw-totals { gap: 3px 15px; margin-top: 4px; font-variant-numeric: tabular-nums }
+.cw-badge {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cw-pass { color: #06624c; background: #ddf5ed }
+.cw-review { color: #824c00; background: #ffedc6 }
+.cw-conflict, .cw-error { color: #a1251b; background: #ffe4dd }
+.cw-block { padding: 10px 12px; border: 1px solid var(--cw-edge); border-radius: 10px; background: white }
+.cw-stat {
+  color: var(--cw-blue);
+  background: #edf5ff;
+  font-size: 13px;
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+.cw-block > .cw-pair, .cw-row {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #e2eaf2;
+}
+.cw-row .cw-pair { margin-top: 6px }
+.cw-line { gap: 4px 14px }
+.cw-tag { margin-left: auto; color: var(--cw-blue); font-weight: 600 }
+.cw-reason { margin-top: 2px }
+.cw-side .cw-inline { margin-top: 4px }
+.cw-more { border-radius: 7px; background: #f4f7fa }
+.cw-more summary { padding: 7px 12px; cursor: pointer; color: #304f6e; font-size: 13px; font-weight: 600 }
+.cw-more summary:focus-visible { outline: 3px solid #3b79cf; outline-offset: 2px }
+.cw-rest { padding: 0 12px 10px }
+.cw-rest .cw-row:first-child { margin-top: 0 }
+.cw-note { border-left: 3px solid #aac2da; padding-left: 9px }
+@container cw-sheet (max-width: 655px) {
+  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 6px }
+  .cw-arrow { display: none }
+  .cw-version, .cw-block { padding: 8px 10px }
+  .cw-version:last-child, .cw-pair > .cw-side:last-child, .cw-row .cw-pair > :last-child { border-left: 3px solid #78a7d7; padding-left: 8px }
+  .cw-line > .cw-inline { order: 1; width: 100% }
+  .cw-totals { gap: 4px 10px }
+  .cw-inline { gap: 2px 6px }
+  .cw-block > .cw-inline { font-size: 13px }
+  .cw-stat { padding-inline: 4px; font-size: 12px }
+  .cw-row { margin-top: 6px; padding-top: 6px }
+  .cw-row .cw-pair { margin-top: 4px }
+  .cw-reason { font-size: 12px }
+}
+@media screen and (max-height: 785px) {
+  .cw-result { gap: 7px }
+  .cw-version { padding-block: 7px }
+  .cw-block { padding-block: 8px }
+  .cw-row { margin-top: 7px; padding-top: 6px }
+  .cw-row .cw-pair { margin-top: 4px }
+  .cw-more summary { padding-block: 6px }
+}
+@container cw-sheet (max-width: 310px) {
+  .cw-context, .cw-block > .cw-inline { font-size: 12px }
+  .cw-block > .cw-inline { column-gap: 4px }
+  .cw-stat { padding-inline: 2px }
+}
+@media print {
+  .cw-result { print-color-adjust: exact; -webkit-print-color-adjust: exact; display: block }
+  .cw-result > * + * { margin-top: 8px }
+  .cw-more::details-content { display: block; content-visibility: visible }
+  .cw-more > .cw-rest { display: block }
+  .cw-more summary { list-style: none }
+  .cw-row, .cw-version, .cw-note { break-inside: avoid }
+  .cw-block > .cw-inline, .cw-more summary { break-after: avoid }
+}

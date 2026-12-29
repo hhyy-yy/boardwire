@@ -122,6 +122,25 @@ button.danger:hover:not(:disabled) { background: #feece8; border-color: #edafa5 
 #cases button:is(.active, [aria-current="true"], [aria-current="page"], [aria-pressed="true"]) > span:first-child { color: var(--mint) }
 #personal { margin-top: 8px }
 #rail .guide { margin-top: 16px; margin-bottom: 10px }
+#rail .diff-btn { color: #c8f9eb; margin-top: 12px; border: 1px solid #81d4bf4a; background: #4ae3ba0c }
+#panel[data-view="compare"] { width: min(914px, 95vw) }
+#panel[data-view="compare"] #body { padding-top: 14px }
+#panel .diff-guide { color: #425a71; font-size: 14px }
+#panel .diff-control { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px }
+#panel .diff-control :is(label,select){ min-width: 0; font-size: 14px }
+#panel .diff-control select { width: auto; max-width: 100% }
+#panel .diff-control label:not([hidden]) { display: flex; align-items: center; gap: 10px; white-space: nowrap }
+#compare-file { padding-block: 4px; min-width: 0 }
+#panel[data-view="compare"] #foot small { font-size: 12px }
+@media(max-width: 660px) {
+  #panel[data-view="compare"] #foot { gap: 6px; padding-inline: 10px }
+  #panel[data-view="compare"] #foot small { flex-basis: 100% }
+  #panel[data-view="compare"] #foot button { padding-inline: 7px }
+  #panel[data-view="compare"] #foot .spacer { display: none }
+  #panel .diff-control :is(label,select) { font-size: 13px }
+  #panel .diff-control select { flex: 1 }
+}
+@media(max-width: 450px) { #panel .diff-control select { width: 0 } }
 .privacy { border-top: 1px solid #ffffff20; padding: 16px 8px 0; gap: 8px }
 .privacy i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint) }
 #version { margin-left: auto }
@@ -452,6 +471,7 @@ td small { display: block; margin-top: 2px }
 @media (max-width: 520px) {
   .mobile { gap: 5px }
   .mobile button { padding-inline: 8px }
+  .mobile button[data-act="compare"] { background: #284863; color: white }
   /* The case selector already carries the complete title in the mobile toolbar. */
   header { grid-template-columns: auto minmax(0, 1fr); column-gap: 0 }
   #current { display: none }

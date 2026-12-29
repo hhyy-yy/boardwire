@@ -1,4 +1,5 @@
 import { createModel } from './model.mjs';
+import { openComparison } from './compare-dialog.mjs';
 import { parseJsonStrict, inspectEnet, parseEnet, isIdentifier } from '../enet.mjs';
 import { makeStarter } from '../starter.mjs';
 import { trialSwap } from '../trial.mjs';
@@ -55,18 +56,19 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+function checkSize(side, pins) {
+  if (pins.length > 128 || pins.some(p => p.pin.length > 128 || p.net.length > 256)) {
+    throw Error(caption[side] + '的针脚数量或标签超出工作台范围。请改用 CLI 检查。');
+  }
+}
+
 function loadCase(id, {left, right, config, fileNames, title}, allowError = false) {
   const initial = parseJsonStrict(config, '线束配置');
   let model, error;
   try {
     model = createModel(left, right, initial);
     const {report} = model.view();
-    for (const side of sides) {
-      const pins = report[side].pins;
-      if (pins.length > 128 || pins.some(p => p.pin.length > 128 || p.net.length > 256)) {
-        throw Error(caption[side] + '的针脚数量或标签超出工作台范围。请改用 CLI 检查。');
-      }
-    }
+    for (const side of sides) checkSize(side, report[side].pins);
   } catch (cause) {
     if (!allowError || cause.code !== 'REF_NOT_FOUND') throw cause;
     const {code, message, side} = cause;
@@ -135,11 +137,12 @@ function editBoard(config, side, pins) {
       <tbody>${rows.join('')}</tbody></table></div>`;
 }
 
-export function start({version, assets, frameAssets, files, entries, history}) {
+export function start({version, assets, frameAssets, comparisonAssets, files, entries, history}) {
   const cache = new Map();
   const panel = $('panel');
   const viewer = $('viewer');
-  let current, shown, draft, editTab, importState;
+  const comparisons = document.querySelectorAll('[data-act="compare"]');
+  let current, shown, draft, editTab, importState, saveComparison;
   let sequence = 0, toastTimer;
   const notify = text => {
     clearTimeout(toastTimer);
@@ -179,6 +182,7 @@ export function start({version, assets, frameAssets, files, entries, history}) {
     $('loading').hidden = false;
     $('loading').textContent = '正在读取本地网表…';
     $('ai').disabled = $('edit').disabled = $('reset').disabled = $('export').disabled = true;
+    for (const el of comparisons) el.disabled = true;
     $('modified').hidden = true;
     try {
       if (!cache.has(id)) {
@@ -201,6 +205,7 @@ export function start({version, assets, frameAssets, files, entries, history}) {
       $('modified').hidden = !result.modified;
       if (result.modified) $('detail').textContent = '当前显示本次编辑后的复检结果。点击「重置」可恢复原始配置。';
       $('edit').disabled = !current.model;
+      for (const el of comparisons) el.disabled = !current.model;
       $('ai').disabled = result.report.status === 'error';
       $('reset').disabled = !result.modified;
       $('export').disabled = false;
@@ -427,6 +432,7 @@ export function start({version, assets, frameAssets, files, entries, history}) {
   function help() {
     open('help','使用说明与 CLI', `<h3>用三个案例核对改版</h3>
       <p>先选 A01 看初版直连，再选 A03 查看改版后的两条方向冲突。打开「编辑线束」，把 J1.2 的右端改成 J2.3，核实第 3 线的变化。点击「应用并复检」，与 A08 对照。</p>
+      <p>点击「子板换版对照」（小屏为「对照」），A03 默认与初版子板对照。导入自己的网表后，可另选一份旧版右板网表。两次复核共用当前左板、线序、角色与必接针。</p>
       <h3>检查自己的线束</h3>
       <p>导入嘉立创 EDA 专业版保存的两份原生网表，选择两端位号。按实际设计标注电源域和角色，核对针号、必接端点和线束观察面。角色缺失时保持待确认。</p>
       <p class="note">示例和「我的网表」各自保留本次编辑。刷新或关闭网页会清空改动，记得先导出配置。单个文件最多 16 MiB，每端最多 128 针。</p>
@@ -482,6 +488,12 @@ node tools/verify.mjs</code></pre>
       $('config-file').value = '';
       return chooseFile($('config-file'));
     }
+    if (a === 'compare' && shown && current.model) {
+      saveComparison = openComparison({item:current, shown, files, entries, assets:comparisonAssets,
+        open, problem, readLocal, digest, download, checkSize});
+      return;
+    }
+    if (a === 'diff-html' || a === 'diff-json') return saveComparison?.(a.slice(5));
     if (a === 'ai') return openAI();
     if (a === 'copy-prompt') return copyPrompt();
     if (a === 'save-prompt') return download('BoardWire-' + current.id + (shown.modified ? '-edited' : '') + '-prompt.txt',$('prompt').value,'text/plain');
@@ -541,7 +553,7 @@ node tools/verify.mjs</code></pre>
   });
   panel.addEventListener('close', () => {
     if (panel.open) return;
-    draft = importState = null;
+    draft = importState = saveComparison = null;
     $('body').replaceChildren();
     $('foot').replaceChildren();
     problem();

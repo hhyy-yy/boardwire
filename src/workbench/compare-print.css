@@ -1,0 +1,19 @@
+/* Standalone document chrome, never applied to the main app. */
+* {box-sizing:border-box}
+body {margin:0; color:#14283d; background:#edf3f7; font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.diff-page {max-width:960px; margin:32px auto; padding:30px 38px; background:white; border:1px solid #d8e2ec; border-radius:14px}
+.diff-page header {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; color:#52677e; font-size:13px; border-bottom:1px solid #d8e2ec; padding-bottom:14px}
+.diff-page header b {color:#067361; font-weight:700; letter-spacing:.035em}
+.diff-page h1 {font-size:26px; margin:18px 0 6px}
+.diff-page p {margin:0 0 18px; color:#52677e; font-size:14px}
+.diff-page summary {cursor:pointer}
+@media(max-width:720px){.diff-page{margin:0; border:0; padding:16px; border-radius:0}}
+@page {size:A4 portrait; margin:13mm}
+@media print {
+ body {background:white}
+ .diff-page {max-width:none; margin:0; padding:0; border:0}
+ .diff-page h1 {font-size:19px; margin:5px 0}
+ .diff-page header,.diff-page p {font-size:10pt; padding:0}
+ .diff-page details::details-content {content-visibility:visible; display:block}
+ .diff-page .diff-source {break-inside:avoid}
+}
