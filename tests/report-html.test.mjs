@@ -143,8 +143,12 @@ test('同一调用方误带旧结果时，失败页和内嵌下载数据不保�
   const data = embedded(html);
   assert.equal(data.generator, 'boardwire');
   assert.equal(data.sample, 'A07');
+  assert.match(html, /<bdi>A07 · 主控板与模块<\/bdi>/);
   for (const key of ['left', 'right', 'counts', 'wires', 'trial', 'missing']) assert.ok(!(key in data));
   assert.match(renderReport({ status: 'error', error: { message: '无法读取配置' } }), /无法读取配置/);
+  const pending = renderReport({ status: 'error', error: { code: 'CHECK_INCOMPLETE', message: '本次检查尚未完成' } });
+  assert.match(pending, /<h1>尚无检查结论<\/h1>/);
+  assert.doesNotMatch(pending, /已停止|检查失败|<table/);
 });
 
 test('名称、线号、错误和试算文本按原文保留为数据，离线页面仅允许已知脚本和样式', () => {

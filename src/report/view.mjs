@@ -31,8 +31,15 @@ function header(report) {
   </div></header>`;
 }
 
-function headline({ status, counts, wires }) {
-  if (status === 'error') return '检查失败，未生成判定';
+function reportName({ sample, title }) {
+  if (sample && !String(title || '').startsWith(sample)) return [sample, title].filter(Boolean).join(' · ');
+  return title || '板间对线';
+}
+
+function headline({ status, counts, wires, error }) {
+  if (status === 'error') {
+    return error?.code === 'CHECK_INCOMPLETE' ? '尚无检查结论' : '检查失败，未生成判定';
+  }
   if (status === 'pass') return `${counts.total} 条线全部通过`;
   if (status === 'review') return `${counts.review} 条线待确认`;
   if (counts.missing && !counts.conflict) return `${counts.missing} 个必接端点漏接`;
@@ -68,7 +75,7 @@ function summary(report) {
     <div class="verdict">
       <span class="seal">${icon(report.status)}</span>
       <div><h1>${esc(headline(report))}</h1>
-        <div class="context">${origin ? `<span>${origin}</span>` : ''}<bdi>${esc(report.title)}</bdi></div>
+        <div class="context">${origin ? `<span>${origin}</span>` : ''}<bdi>${esc(reportName(report))}</bdi></div>
       </div>
     </div>
     ${report.status === 'error' ? '' : metrics(report.counts)}
@@ -182,10 +189,13 @@ function comparison(report) {
 
 function failure({ error = {} }) {
   const place = new Map([['left', '左板'], ['right', '右板'], ['config', '配置']]).get(error.side);
+  const next = error.code === 'CHECK_INCOMPLETE'
+    ? '运行结束后请重新打开报告，核对本次运行编号。'
+    : '本次检查已停止。请更正输入后重新运行，核对新的运行编号。';
   return `<section class="box failure">
     <h2>${place ? `${place} · ` : ''}<code>${esc(error.code || 'ERROR')}</code></h2>
     <p>${esc(error.message || '未能读取本次输入。')}</p>
-    <p>本次检查已停止。请更正输入后重新运行，核对新的运行编号。</p>
+    <p>${next}</p>
   </section>`;
 }
 
@@ -241,7 +251,7 @@ export function renderPage(report, assets) {
   if (!Object.hasOwn(labels, report.status) || report.status === 'missing') throw new Error('未知报告状态');
   // A failed run must not expose results from an earlier successful check, even
   // through the JSON download. Select only the failure envelope in that case.
-  const { title, status, version } = report;
+  const { status, version } = report;
   const envelope = new Set(['generator', 'schema', 'version', 'runId', 'createdAt', 'title', 'sample', 'source', 'status', 'error']);
   const clean = status === 'error'
     ? Object.fromEntries(Object.entries(report).filter(([key]) => envelope.has(key))) : report;
@@ -254,7 +264,7 @@ export function renderPage(report, assets) {
 <meta name="generator" content="BoardWire">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(headline(clean))} · ${esc(title)} · 板间对线</title>
+<title>${esc(headline(clean))} · ${esc(reportName(clean))}${clean.title && clean.title !== '板间对线' ? ' · 板间对线' : ''}</title>
 <style>${css}</style>
 </head>
 <body data-status="${status}">
