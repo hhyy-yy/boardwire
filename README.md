@@ -76,7 +76,7 @@ node tools/verify.mjs
 node --test "tests/*.test.mjs"
 ```
 
-[立项目标](docs/goals.md) · [原生网表与规则](docs/netlist.md) · [数据接口](docs/interface.md) · [独立核查](docs/qa-review.md)
+[立项目标](docs/goals.md) · [两轮实测与耗时](docs/acceptance.md) · [原生网表与规则](docs/netlist.md) · [数据接口](docs/interface.md) · [独立核查](docs/qa-review.md)
 
 ## 可选的模型解读
 
