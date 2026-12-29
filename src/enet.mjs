@@ -101,8 +101,8 @@ function* componentEntries(netlist) {
   }
 }
 
-function readPins(ref, component) {
-  if (!isRecord(component.pinInfoMap) || !Object.keys(component.pinInfoMap).length) {
+function readPins(ref, component, { allowEmpty = false } = {}) {
+  if (!isRecord(component.pinInfoMap) || (!allowEmpty && !Object.keys(component.pinInfoMap).length)) {
     throw problem('EMPTY_PIN_MAP', ref + ' 缺少可用的 pinInfoMap，请检查连接器的引脚定义。');
   }
   return Object.entries(component.pinInfoMap).map(([pin, info]) => pinEvidence(ref, pin, info));
@@ -120,7 +120,9 @@ export function inspectEnet(text) {
       unlabeled++;
       continue;
     }
-    components.push({ ref, pinCount: readPins(ref, component).length });
+    // A labelled mechanical part can have zero pins. Retain its identity in
+    // the inventory without allowing an empty connector to pass lookup.
+    components.push({ ref, pinCount: readPins(ref, component, { allowEmpty: true }).length });
     occurrences.set(ref, (occurrences.get(ref) ?? 0) + 1);
   }
   for (const item of components) item.ambiguous = occurrences.get(item.ref) > 1;

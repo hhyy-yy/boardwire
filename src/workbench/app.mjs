@@ -239,7 +239,7 @@ export function start({version, assets, frameAssets, files, entries, history}) {
       if (hasConfig && info) select.value = typeof ref === 'string' ? ref : '';
       $(side + '-info').textContent = !info ? '选择已保存的 JLCEDA 2.0.0 网表' :
         hasConfig && typeof ref === 'string' ? '配置指定位号 ' + ref :
-          '已找到 ' + info.components.length + ' 个标注器件，重复位号不能选取。';
+          '已找到 ' + info.components.length + ' 个标注器件，重复位号和零针器件不能选取。';
     }
   }
   async function chooseFile(input) {
@@ -259,11 +259,11 @@ export function start({version, assets, frameAssets, files, entries, history}) {
         record.parsed = parseJsonStrict(text, '线束配置');
       } else {
         const info = inspectEnet(text);
-        if (!info.components.some(c => !c.ambiguous)) throw Error('没有可唯一定位的位号。');
+        if (!info.components.some(c => !c.ambiguous && c.pinCount > 0)) throw Error('没有可唯一定位且包含针脚的位号。');
         const select = $(side + '-ref');
         for (const c of info.components) {
           const entry = new Option(c.ref + ' · ' + c.pinCount + ' 针' + (c.ambiguous ? '（重复）' : ''), c.ref);
-          entry.disabled = c.ambiguous;
+          entry.disabled = c.ambiguous || !c.pinCount;
           select.add(entry);
         }
         record.info = info;

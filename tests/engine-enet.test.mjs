@@ -34,6 +34,33 @@ test('位号清单按编号自然排序，重复项明确标注，未标号单�
   assert.equal(parseEnet(bytes, 'J11').pins.length, 2);
 });
 
+test('非目标器件的空引脚表列为零针，选作连接器时仍拒绝，也不能隐藏位号重复', () => {
+  const data = sample();
+  data.components.mount = { props: { Designator: 'MH1' }, pinInfoMap: {} };
+  const text = JSON.stringify(data);
+  assert.deepEqual(inspectEnet(text).components, [
+    { ref: 'CN1', pinCount: 2, ambiguous: false },
+    { ref: 'MH1', pinCount: 0, ambiguous: false },
+  ]);
+  assert.equal(parseEnet(text, 'CN1').pins.length, 2);
+  assert.throws(() => parseEnet(text, 'MH1'), { code: 'EMPTY_PIN_MAP' });
+
+  data.components.mount.props.Designator = 'CN1';
+  const duplicate = JSON.stringify(data);
+  assert.ok(inspectEnet(duplicate).components.every(entry => entry.ambiguous));
+  assert.throws(() => parseEnet(duplicate, 'CN1'), { code: 'AMBIGUOUS_REF' });
+});
+
+test('清单仅接受明确的空对象，字段缺失和类型错误不能伪装成零针', () => {
+  for (const pinInfoMap of [undefined, null, [], false, 0, '']) {
+    const data = sample();
+    data.components.mount = { props: { Designator: 'MH1' }, pinInfoMap };
+    const text = JSON.stringify(data);
+    assert.throws(() => inspectEnet(text), { code: 'EMPTY_PIN_MAP' });
+    assert.throws(() => parseEnet(text, 'MH1'), { code: 'EMPTY_PIN_MAP' });
+  }
+});
+
 test('JSON 读取器保留合法转义、内嵌标点与不同层的同名键，兼容 UTF-8 BOM', () => {
   const value = { '引号 " 与反斜杠 \\': '"}":{', steps: [{ pin: '1' }, { pin: '2', child: { pin: '3' } }] };
   const text = '\uFEFF' + JSON.stringify(value, null, 2);

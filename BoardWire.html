@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; style-src 'sha256-Yub5ZNPO9o/fEM8INLjuyS1BGJbuTF69IiQ3oxs0WJ4=' 'sha256-z8taMTAasAVUeS9gIJliw/eRbnBYPleUrLqNVyYZZWI='; script-src 'sha256-7hz4vs4ESKhp0nJxyljFp+7A2+WDtJX3L0lCxiftaww=' 'sha256-weBdPfu27KWWKra867LTMoMP1N56vYX+J/y0PFSlIAQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; style-src 'sha256-Yub5ZNPO9o/fEM8INLjuyS1BGJbuTF69IiQ3oxs0WJ4=' 'sha256-z8taMTAasAVUeS9gIJliw/eRbnBYPleUrLqNVyYZZWI='; script-src 'sha256-Ua96js6Vp4JbXZyF+mwzDvJ/9XNaV+UmAnBk5FCtgSo=' 'sha256-weBdPfu27KWWKra867LTMoMP1N56vYX+J/y0PFSlIAQ='">
 <title>板间对线 · BoardWire 工作台</title>
 <style>/* BoardWire offline workspace. The report keeps its own isolated stylesheet. */
 :root {
@@ -688,8 +688,8 @@ function* componentEntries(netlist) {
   }
 }
 
-function readPins(ref, component) {
-  if (!isRecord(component.pinInfoMap) || !Object.keys(component.pinInfoMap).length) {
+function readPins(ref, component, { allowEmpty = false } = {}) {
+  if (!isRecord(component.pinInfoMap) || (!allowEmpty && !Object.keys(component.pinInfoMap).length)) {
     throw problem('EMPTY_PIN_MAP', ref + ' 缺少可用的 pinInfoMap，请检查连接器的引脚定义。');
   }
   return Object.entries(component.pinInfoMap).map(([pin, info]) => pinEvidence(ref, pin, info));
@@ -707,7 +707,9 @@ function inspectEnet(text) {
       unlabeled++;
       continue;
     }
-    components.push({ ref, pinCount: readPins(ref, component).length });
+    // A labelled mechanical part can have zero pins. Retain its identity in
+    // the inventory without allowing an empty connector to pass lookup.
+    components.push({ ref, pinCount: readPins(ref, component, { allowEmpty: true }).length });
     occurrences.set(ref, (occurrences.get(ref) ?? 0) + 1);
   }
   for (const item of components) item.ambiguous = occurrences.get(item.ref) > 1;
@@ -2043,7 +2045,7 @@ function start({version, assets, frameAssets, files, entries, history}) {
       if (hasConfig && info) select.value = typeof ref === 'string' ? ref : '';
       $(side + '-info').textContent = !info ? '选择已保存的 JLCEDA 2.0.0 网表' :
         hasConfig && typeof ref === 'string' ? '配置指定位号 ' + ref :
-          '已找到 ' + info.components.length + ' 个标注器件，重复位号不能选取。';
+          '已找到 ' + info.components.length + ' 个标注器件，重复位号和零针器件不能选取。';
     }
   }
   async function chooseFile(input) {
@@ -2063,11 +2065,11 @@ function start({version, assets, frameAssets, files, entries, history}) {
         record.parsed = parseJsonStrict(text, '线束配置');
       } else {
         const info = inspectEnet(text);
-        if (!info.components.some(c => !c.ambiguous)) throw Error('没有可唯一定位的位号。');
+        if (!info.components.some(c => !c.ambiguous && c.pinCount > 0)) throw Error('没有可唯一定位且包含针脚的位号。');
         const select = $(side + '-ref');
         for (const c of info.components) {
           const entry = new Option(c.ref + ' · ' + c.pinCount + ' 针' + (c.ambiguous ? '（重复）' : ''), c.ref);
-          entry.disabled = c.ambiguous;
+          entry.disabled = c.ambiguous || !c.pinCount;
           select.add(entry);
         }
         record.info = info;
