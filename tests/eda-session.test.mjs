@@ -79,7 +79,7 @@ function fakeClient(changes = {}) {
     }
     assert.deepEqual(args, ['session', 'close', '--session', 'new', '--destroy']);
     trace.push('close');
-    if (!changes.stuck) current = undefined;
+    if (!changes.stuck) current = changes.afterClose;
     return { status: 'closed' };
   };
   return { cli, eda, trace };
@@ -140,6 +140,14 @@ test('EDA · 若没有进入离线模式或会话仍残留，不能交付网表'
   await assert.rejects(exportCopy(path, pagePath, cli), { code: 'EDA_MODE' });
   assert.deepEqual(trace, ['close']);
   await assert.rejects(exportCopy(path, pagePath, fakeClient({ stuck: true }).cli), { code: 'EDA_CLOSE' });
+});
+
+test('EDA · 关闭后路径消失仍须核对状态，只接受 closed 或会话不再存在', async () => {
+  const afterClose = { sessionId: 'new', path: null, status: 'alive', origin: 'cli', headless: true };
+  await assert.rejects(exportCopy(path, pagePath, fakeClient({ afterClose }).cli), { code: 'EDA_CLOSE' });
+  afterClose.status = 'closed';
+  const result = await exportCopy(path, pagePath, fakeClient({ afterClose }).cli);
+  assert.equal(result.meta.closed, true);
 });
 
 for (const stage of ['open', 'invoke', 'close']) {

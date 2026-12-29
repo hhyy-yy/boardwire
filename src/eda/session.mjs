@@ -150,7 +150,9 @@ export async function exportCopy(copy, pagePath, command, checkpoint = () => {})
     if (own.length === 1) {
       const closeId = String(own[0].sessionId);
       await command(['session', 'close', '--session', closeId, '--destroy']);
-      if (matching(await listSessions(command)).length) {
+      const remaining = await listSessions(command);
+      if (matching(remaining).length ||
+          remaining.some(row => String(row.sessionId) === closeId && row.status !== 'closed')) {
         throw new ExportError('EDA_CLOSE', '后台副本会话未正常结束，请核对客户端会话列表。');
       }
     } else if (id && rows.some(row => String(row.sessionId) === id && row.status !== 'closed')) {
