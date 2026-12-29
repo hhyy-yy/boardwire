@@ -37,3 +37,16 @@ node --test tests/workbench-bundle.test.mjs
 ```
 
 生成器使用仓库的规则、网表解析器、报告、编辑逻辑和提示预览，核对宿主历史后组合成一个文件。修改源码或示例后运行 `node tools/build-workbench.mjs` 更新。打包不安装依赖，不请求网络。
+
+## 可选的浏览器测试
+
+[测试脚本](../tools/verify-ui.py)会从本地文件打开工作台，逐个检查八个案例。它还会试换线序、重置、检查损坏输入、导出后重新导入，并在 360 像素宽的页面检查横向溢出。脚本使用临时的离线浏览器环境，会拦截工作台对其他资源的请求。
+
+只有开发者运行这组测试才需要 Python 3、[Playwright](https://playwright.dev/python/) 和浏览器。已安装 Chrome 时可执行以下命令。第一条安装 Python 测试依赖，需要联网。
+
+```sh
+python -m pip install playwright
+python tools/verify-ui.py --chrome
+```
+
+已有 Playwright 配套 Chromium 时可以省略 `--chrome`。末行出现 `BoardWire UI checks passed offline.` 即表示通过。
