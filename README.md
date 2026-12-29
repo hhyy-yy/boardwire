@@ -80,6 +80,8 @@ node --test "tests/*.test.mjs"
 
 ## 可选的模型解读
 
+[OpenAI 宿主四组解读与实际答复](docs/ai-real.md) · 运行 `node tools/verify-ai.mjs` 可离线检查归档与原报告是否对应。
+
 ```sh
 node bin/boardwire.mjs explain --report out/A03 --out out/ai/A03
 ```

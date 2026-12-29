@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "reportSha256": "802ed492abf7189ca12a78f981745fc5dcfbfe1119c8409f115f88d2e86b3eda",
+  "promptSha256": "867f8b74c3bf58145b1f869120607e98ee1bfd904591f41d793fd1fff0ae84d8",
+  "provider": "openai",
+  "model": "Codex GPT-6",
+  "via": "host",
+  "recordedAt": "2026-12-29T02:32:11.284Z",
+  "elapsedMs": null,
+  "state": "received",
+  "text": "线 2 的 J1.2 和 J2.2 都是 TX，线 3 的 J1.3 和 J2.3 都是 RX，两条线均有方向冲突。线 1 和线 4 通过。请核对子板版本、两端第 2 和第 3 针的收发定义及现用线束的实际对应关系，再复跑检查。\n",
+  "usage": null,
+  "returnedModel": null
+}

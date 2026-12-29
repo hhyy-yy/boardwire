@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "reportSha256": "fe17801eb5ed49f0c99ace8e3cc7b28a65d8b20e6709ec38acd60584343bd3ab",
+  "promptSha256": "d3adad87a13b9831d04d1864e08bf9bddc8f1f6226f706155e55261db8caf90e",
+  "provider": "openai",
+  "model": "Codex GPT-6",
+  "via": "host",
+  "recordedAt": "2026-12-29T02:32:11.746Z",
+  "elapsedMs": null,
+  "state": "received",
+  "text": "线 2 暂时无法确认。J1.2 已标为 TX，J2.2 的角色未知，不能根据同号直连推断它是接收端。请对照右板原理图或接口说明确认 J2.2 的实际方向，补齐角色后复查。其余三条线通过，整体仍待确认。\n",
+  "usage": null,
+  "returnedModel": null
+}

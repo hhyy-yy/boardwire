@@ -1,0 +1,348 @@
+{
+  "generator": "boardwire",
+  "schema": 1,
+  "version": "1.0.0",
+  "runId": "db462d11-02a5-4ba2-8eff-78df1aac35a9",
+  "createdAt": "2026-12-29T02:16:21.239Z",
+  "title": "主控板与传感器板",
+  "sample": "A02",
+  "source": {
+    "mode": "offline",
+    "configHash": "cfe27e13e95fc84be6fbcc3117fe2b7173f6019c3ff1063f594ea452af5571ef",
+    "left": {
+      "file": "host.enet",
+      "sha256": "ab862f1b33695ba938390e9450fa24ee0643c5a67927aadb5b3816c46c71a837",
+      "version": "2.0.0"
+    },
+    "right": {
+      "file": "sensor-a.enet",
+      "sha256": "8eacf259b0a1c82b785fb1577b73658aeb0b93ca81c13c7ca30787db50936031",
+      "version": "2.0.0"
+    }
+  },
+  "status": "conflict",
+  "counts": {
+    "pass": 2,
+    "conflict": 2,
+    "review": 0,
+    "missing": 0,
+    "total": 4
+  },
+  "left": {
+    "name": "主控板",
+    "ref": "J1",
+    "pins": [
+      {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "1",
+        "net": "+3V3",
+        "role": "power-out",
+        "domain": "V33",
+        "required": true
+      },
+      {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "2",
+        "net": "MCU_TX",
+        "role": "tx",
+        "domain": null,
+        "required": true
+      },
+      {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "3",
+        "net": "MCU_RX",
+        "role": "rx",
+        "domain": null,
+        "required": true
+      },
+      {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "4",
+        "net": "GND",
+        "role": "ground",
+        "domain": null,
+        "required": true
+      }
+    ]
+  },
+  "right": {
+    "name": "传感器板",
+    "ref": "J2",
+    "pins": [
+      {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "1",
+        "net": "VCC",
+        "role": "power-in",
+        "domain": "V33",
+        "required": true
+      },
+      {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "2",
+        "net": "SENSOR_RX",
+        "role": "rx",
+        "domain": null,
+        "required": true
+      },
+      {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "3",
+        "net": "SENSOR_TX",
+        "role": "tx",
+        "domain": null,
+        "required": true
+      },
+      {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "4",
+        "net": "GND",
+        "role": "ground",
+        "domain": null,
+        "required": true
+      }
+    ]
+  },
+  "wires": [
+    {
+      "id": "1",
+      "left": {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "1",
+        "net": "+3V3",
+        "role": "power-out",
+        "domain": "V33",
+        "required": true
+      },
+      "right": {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "4",
+        "net": "GND",
+        "role": "ground",
+        "domain": null,
+        "required": true
+      },
+      "status": "conflict",
+      "code": "POWER_GROUND",
+      "reason": "主控板 J1.1「+3V3」 的电源输出 与 传感器板 J2.4「GND」 的地相连。",
+      "suggestion": "保持断电，核对两端针号、插接方向及线束顺序。"
+    },
+    {
+      "id": "2",
+      "left": {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "2",
+        "net": "MCU_TX",
+        "role": "tx",
+        "domain": null,
+        "required": true
+      },
+      "right": {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "2",
+        "net": "SENSOR_RX",
+        "role": "rx",
+        "domain": null,
+        "required": true
+      },
+      "status": "pass",
+      "code": "UART_MATCH",
+      "reason": "UART 发送与接收配对，方向互补。",
+      "suggestion": "另行确认电平标准和串口参数。"
+    },
+    {
+      "id": "3",
+      "left": {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "3",
+        "net": "MCU_RX",
+        "role": "rx",
+        "domain": null,
+        "required": true
+      },
+      "right": {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "3",
+        "net": "SENSOR_TX",
+        "role": "tx",
+        "domain": null,
+        "required": true
+      },
+      "status": "pass",
+      "code": "UART_MATCH",
+      "reason": "UART 发送与接收配对，方向互补。",
+      "suggestion": "另行确认电平标准和串口参数。"
+    },
+    {
+      "id": "4",
+      "left": {
+        "board": "主控板",
+        "ref": "J1",
+        "pin": "4",
+        "net": "GND",
+        "role": "ground",
+        "domain": null,
+        "required": true
+      },
+      "right": {
+        "board": "传感器板",
+        "ref": "J2",
+        "pin": "1",
+        "net": "VCC",
+        "role": "power-in",
+        "domain": "V33",
+        "required": true
+      },
+      "status": "conflict",
+      "code": "POWER_GROUND",
+      "reason": "传感器板 J2.1「VCC」 的电源输入 与 主控板 J1.4「GND」 的地相连。",
+      "suggestion": "保持断电，核对两端针号、插接方向及线束顺序。"
+    }
+  ],
+  "missing": [],
+  "trial": {
+    "ids": [
+      "1",
+      "4"
+    ],
+    "changes": [
+      {
+        "id": "1",
+        "left": "1",
+        "before": "4",
+        "after": "1"
+      },
+      {
+        "id": "4",
+        "left": "4",
+        "before": "1",
+        "after": "4"
+      }
+    ],
+    "counts": {
+      "pass": 4,
+      "conflict": 0,
+      "review": 0,
+      "missing": 0,
+      "total": 4
+    },
+    "wires": [
+      {
+        "id": "1",
+        "left": {
+          "board": "主控板",
+          "ref": "J1",
+          "pin": "1",
+          "net": "+3V3",
+          "role": "power-out",
+          "domain": "V33",
+          "required": true
+        },
+        "right": {
+          "board": "传感器板",
+          "ref": "J2",
+          "pin": "1",
+          "net": "VCC",
+          "role": "power-in",
+          "domain": "V33",
+          "required": true
+        },
+        "status": "pass",
+        "code": "POWER_MATCH",
+        "reason": "电源输出与输入配对，两端均已声明电源域「V33」。",
+        "suggestion": "另行核实供电电压、电流和接口额定值。"
+      },
+      {
+        "id": "2",
+        "left": {
+          "board": "主控板",
+          "ref": "J1",
+          "pin": "2",
+          "net": "MCU_TX",
+          "role": "tx",
+          "domain": null,
+          "required": true
+        },
+        "right": {
+          "board": "传感器板",
+          "ref": "J2",
+          "pin": "2",
+          "net": "SENSOR_RX",
+          "role": "rx",
+          "domain": null,
+          "required": true
+        },
+        "status": "pass",
+        "code": "UART_MATCH",
+        "reason": "UART 发送与接收配对，方向互补。",
+        "suggestion": "另行确认电平标准和串口参数。"
+      },
+      {
+        "id": "3",
+        "left": {
+          "board": "主控板",
+          "ref": "J1",
+          "pin": "3",
+          "net": "MCU_RX",
+          "role": "rx",
+          "domain": null,
+          "required": true
+        },
+        "right": {
+          "board": "传感器板",
+          "ref": "J2",
+          "pin": "3",
+          "net": "SENSOR_TX",
+          "role": "tx",
+          "domain": null,
+          "required": true
+        },
+        "status": "pass",
+        "code": "UART_MATCH",
+        "reason": "UART 发送与接收配对，方向互补。",
+        "suggestion": "另行确认电平标准和串口参数。"
+      },
+      {
+        "id": "4",
+        "left": {
+          "board": "主控板",
+          "ref": "J1",
+          "pin": "4",
+          "net": "GND",
+          "role": "ground",
+          "domain": null,
+          "required": true
+        },
+        "right": {
+          "board": "传感器板",
+          "ref": "J2",
+          "pin": "4",
+          "net": "GND",
+          "role": "ground",
+          "domain": null,
+          "required": true
+        },
+        "status": "pass",
+        "code": "GROUND_MATCH",
+        "reason": "两端均标注为地。",
+        "suggestion": "核对两板是否允许共地。"
+      }
+    ],
+    "message": "仅在本次两份网表和已声明的角色下试算，交换这两条线的右端针号后，4 条线全部通过。此候选仅供纸面复核，未改动工程和线束，不能据此判断实物可上电。"
+  }
+}
