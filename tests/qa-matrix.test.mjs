@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { check } from '../src/engine.mjs';
+import { trialSwap } from '../src/trial.mjs';
 
 const L = ['A', '02', '2', 'P4'];
 const R = ['A', '02', '2', 'P4'];
@@ -45,9 +46,10 @@ for (const [version, nets, expected] of [
   ['初版', secondary, ['A', '02', '2', 'P4']],
   ['改版', ['feed-in', 'D1', 'D0', 'return'], ['A', '2', '02', 'P4']]
 ]) {
-  test(version + ' · 穷举 209 种完整及部分线序，交换两端复核', () => {
+  test(version + ' · 穷举 209 种完整及部分线序，交换两端复核并验证重排候选', () => {
     const tally = [0, 0, 0, 0, 0];
     const lengths = [0, 0, 0, 0, 0];
+    let candidates = 0;
     const left = enet(L, primary);
     const right = enet(R, nets);
     for (const wires of harnesses()) {
@@ -81,11 +83,28 @@ for (const [version, nets, expected] of [
       }, right, left);
       assert.deepEqual(mirrored.counts, result.counts, trace);
       assert.equal(mirrored.status, result.status, trace);
+
+      // A transposition can repair exactly two displaced endpoints when
+      // the four complementary roles are distinct and all pins are required.
+      const swap = trialSwap(input, left, right, result);
+      if (!missing.length && fault.length === 2) {
+        assert.ok(swap, trace);
+        assert.deepEqual(swap.ids.slice().sort(), fault.map(w => w.id).sort(), trace);
+        assert.equal(swap.counts.pass, L.length, trace);
+        assert.equal(swap.wires.length, L.length);
+        for (const row of swap.wires) {
+          assert.equal(row.right.pin, expected[L.indexOf(row.left.pin)], trace);
+        }
+        candidates++;
+      } else {
+        assert.equal(swap, null, trace);
+      }
       lengths[wires.length]++;
       if (wires.length === 4) tally[result.counts.conflict]++;
     }
     assert.deepEqual(lengths, [1, 16, 72, 96, 24]);
     assert.deepEqual(tally, [1, 0, 6, 8, 9]);
+    assert.equal(candidates, 6);
   });
 }
 

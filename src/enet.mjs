@@ -76,8 +76,7 @@ function pinEvidence(ref, pin, info) {
   return { pin, net: info.net };
 }
 
-export function parseEnet(text, ref) {
-  if (!isIdentifier(ref)) throw problem('INVALID_REF', '请指定非空的目标连接器位号。');
+function readEnet(text) {
   const netlist = parseJsonStrict(text, '网表');
   if (!isRecord(netlist) || !isRecord(netlist.components)) {
     throw problem('INVALID_ENET', '原生 .enet 网表必须包含 components 对象，请核对导出格式。');
@@ -86,7 +85,10 @@ export function parseEnet(text, ref) {
     throw problem('UNSUPPORTED_ENET', '网表版本缺失或暂不支持，请导出 2.0.0 版原生 .enet 网表。');
   }
 
-  let found;
+  return netlist;
+}
+
+function* componentEntries(netlist) {
   for (const component of Object.values(netlist.components)) {
     if (!isRecord(component) || !isRecord(component.props)) {
       throw problem('INVALID_COMPONENT', '网表含无法识别的元器件记录，请核对 components 和 props。');
@@ -95,14 +97,47 @@ export function parseEnet(text, ref) {
     if (designator !== undefined && designator !== '' && !isIdentifier(designator)) {
       throw problem('INVALID_REF', '网表中的元器件位号无效，请检查 Designator 是否含首尾空格或控制字符。');
     }
-    if (designator !== ref) continue;
-    if (found) throw problem('AMBIGUOUS_REF', '位号 ' + ref + ' 重复，无法唯一定位，请检查标注或分部件。');
-    found = component;
+    yield { ref: designator, component };
   }
-  if (!found) throw problem('REF_NOT_FOUND', '网表中未找到位号 ' + ref + '，请检查板版本、位号和大小写。');
-  if (!isRecord(found.pinInfoMap) || !Object.keys(found.pinInfoMap).length) {
+}
+
+function readPins(ref, component) {
+  if (!isRecord(component.pinInfoMap) || !Object.keys(component.pinInfoMap).length) {
     throw problem('EMPTY_PIN_MAP', ref + ' 缺少可用的 pinInfoMap，请检查连接器的引脚定义。');
   }
-  const pins = Object.entries(found.pinInfoMap).map(([pin, info]) => pinEvidence(ref, pin, info));
-  return { version: netlist.version, ref, pins };
+  return Object.entries(component.pinInfoMap).map(([pin, info]) => pinEvidence(ref, pin, info));
+}
+
+// Inventory and single-connector lookup share exactly the same interpretation
+// of a labelled component. Duplicate references remain visible for correction.
+export function inspectEnet(text) {
+  const netlist = readEnet(text);
+  const components = [];
+  const occurrences = new Map();
+  let unlabeled = 0;
+  for (const { ref, component } of componentEntries(netlist)) {
+    if (!ref) {
+      unlabeled++;
+      continue;
+    }
+    components.push({ ref, pinCount: readPins(ref, component).length });
+    occurrences.set(ref, (occurrences.get(ref) ?? 0) + 1);
+  }
+  for (const item of components) item.ambiguous = occurrences.get(item.ref) > 1;
+  const order = new Intl.Collator('zh-CN', { numeric: true });
+  components.sort((a, b) => order.compare(a.ref, b.ref));
+  return { version: netlist.version, components, unlabeled };
+}
+
+export function parseEnet(text, ref) {
+  if (!isIdentifier(ref)) throw problem('INVALID_REF', '请指定非空的目标连接器位号。');
+  const netlist = readEnet(text);
+  let found;
+  for (const entry of componentEntries(netlist)) {
+    if (entry.ref !== ref) continue;
+    if (found) throw problem('AMBIGUOUS_REF', '位号 ' + ref + ' 重复，无法唯一定位，请检查标注或分部件。');
+    found = entry.component;
+  }
+  if (!found) throw problem('REF_NOT_FOUND', '网表中未找到位号 ' + ref + '，请检查板版本、位号和大小写。');
+  return { version: netlist.version, ref, pins: readPins(ref, found) };
 }

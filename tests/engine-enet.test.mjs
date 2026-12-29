@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEnet, parseJsonStrict } from '../src/enet.mjs';
+import { inspectEnet, parseEnet, parseJsonStrict } from '../src/enet.mjs';
 
 function component(ref) {
   return {
@@ -15,6 +15,24 @@ function sample(target = component('CN1')) {
   return { version: '2.0.0', components: { gge7: target } };
 }
 const decode = value => parseEnet(JSON.stringify(value), 'CN1');
+
+test('位号清单按编号自然排序，重复项明确标注，未标号单列计数', () => {
+  const native = sample(component('J11'));
+  native.components.left = component('J2');
+  native.components.right = component('J2');
+  native.components.unlabeled = component('');
+  const bytes = Buffer.from(JSON.stringify(native));
+  assert.deepEqual(inspectEnet(bytes), {
+    version: '2.0.0', unlabeled: 1,
+    components: [
+      { ref: 'J2', pinCount: 2, ambiguous: true },
+      { ref: 'J2', pinCount: 2, ambiguous: true },
+      { ref: 'J11', pinCount: 2, ambiguous: false },
+    ],
+  });
+  assert.throws(() => parseEnet(bytes, 'J2'), { code: 'AMBIGUOUS_REF' });
+  assert.equal(parseEnet(bytes, 'J11').pins.length, 2);
+});
 
 test('JSON 读取器保留合法转义、内嵌标点与不同层的同名键，兼容 UTF-8 BOM', () => {
   const value = { '引号 " 与反斜杠 \\': '"}":{', steps: [{ pin: '1' }, { pin: '2', child: { pin: '3' } }] };
