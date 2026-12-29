@@ -16,6 +16,10 @@ const issues = {
   CONSISTENCY: '原理图画布未达到一致状态，已停止导出。',
   CHANGED: '活动文档与指定的工程或图页不一致，已停止导出。',
   EMPTY: '未取得本次原生网表，请检查原理图是否完整。',
+  DEMO_REMOVE: '示例副本中未找到预期导线，已停止本次换版。',
+  DEMO_ADD: '示例副本中导线创建失败，已停止本次换版。',
+  DEMO_PERSIST: '副本尚未可靠落盘，不能用作换版证据。',
+  DEMO_IMAGE: '无法从示例图页导出本次图像。',
 };
 
 const filled = value => typeof value === 'string' && value.trim().length > 0;
@@ -59,7 +63,7 @@ async function waitForTree(cli, id) {
   throw new ExportError('EDA_PROJECT', issues.PROJECT);
 }
 
-async function readSchematic(cli, id, expectedPageId) {
+async function readSchematic(cli, id, expectedPageId, consume) {
   const { projectId, pageId, board, schematic, page, editorVersion } = await waitForTree(cli, id);
   if (![projectId, pageId, board, schematic, page, editorVersion].every(filled)) {
     throw new ExportError('EDA_TREE', '工程、板或图页标识不完整，请核对工程树。');
@@ -67,7 +71,17 @@ async function readSchematic(cli, id, expectedPageId) {
   if (pageId !== expectedPageId) throw new ExportError('EDA_PAGE_MISMATCH', '编辑器图页与副本中的 .esch2 标识不符，已停止导出。');
   const { tabId } = await runInEditor(cli, id, openPage, { projectId, pageId });
   if (!filled(tabId)) throw new ExportError('EDA_DOCUMENT', issues.DOCUMENT);
-  const { text, bytes } = await runInEditor(cli, id, readNetlist, { projectId, pageId, tabId });
+  const target = Object.freeze({projectId, pageId, tabId, schematicName:schematic, pageName:page});
+  const capture = () => captureCurrent(cli, id, target, {board, schematic, page, editorVersion});
+  // Only the fixed, opt-in example replay uses the scoped callback. The main
+  // checker always takes the single read-only capture route.
+  if (!consume) return capture();
+  const invoke = (fn, data = {}) => runInEditor(cli, id, fn, { ...data, ...target });
+  return consume(Object.freeze({capture, invoke, pageId}));
+}
+
+async function captureCurrent(cli, id, target, meta) {
+  const { text, bytes } = await runInEditor(cli, id, readNetlist, target);
   if (!filled(text) || !Number.isSafeInteger(bytes) || bytes <= 0) throw new ExportError('EDA_EMPTY', issues.EMPTY);
   let parsed;
   try { parsed = parseJsonStrict(text, '原生网表'); } catch { /* bad file */ }
@@ -75,13 +89,17 @@ async function readSchematic(cli, id, expectedPageId) {
       typeof parsed.components !== 'object' || !Object.keys(parsed.components).length) {
     throw new ExportError('EDA_ENET', '未获取有效的 2.0.0 原生 .enet 网表，请核对图页和器件。');
   }
-  if (parsed.projectId !== projectId) throw new ExportError('EDA_CHANGED', issues.CHANGED);
-  return { text, meta: { board, schematic, page, editorVersion, netlistBytes: bytes } };
+  if (parsed.projectId !== target.projectId) throw new ExportError('EDA_CHANGED', issues.CHANGED);
+  return { text, meta: { ...meta, netlistBytes: bytes } };
+}
+
+export async function exportCopy(copy, pagePath, command, checkpoint = () => {}) {
+  return withReadyCopy(copy, pagePath, command, checkpoint);
 }
 
 // Claim only a new CLI session pointing at the exact private copy. Re-check
 // immediately before closing. A pre-existing or GUI session is never ours.
-export async function exportCopy(copy, pagePath, command, checkpoint = () => {}) {
+export async function withReadyCopy(copy, pagePath, command, checkpoint, consume) {
   const cli = args => {
     checkpoint();
     return command(args);
@@ -135,7 +153,7 @@ export async function exportCopy(copy, pagePath, command, checkpoint = () => {})
     if (String(mode?.sessionId) !== id || mode.mode !== 'OFFLINE' || opened.mode !== 'OFFLINE') {
       throw new ExportError('EDA_MODE', '后台副本未处于全离线模式，请检查 CLI 是否支持 --mode offline。');
     }
-    result = await readSchematic(cli, id, pages[0].uuid);
+    result = await readSchematic(cli, id, pages[0].uuid, consume);
     if (textOnly) result.meta.warnings = [
       '图页有 ' + errors.length + ' 项说明文字缺少删除线样式字段 strikeout。已记录提示，未修改源文件。',
     ];
