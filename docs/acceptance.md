@@ -83,6 +83,25 @@ node bin/boardwire.mjs check --left examples/netlists/host.enet --right examples
 node --test tests/qa-cli.test.mjs
 ```
 
+## 右板导出失败与恢复
+
+2026 年 12 月 29 日另做了一次约 38 秒的[实机故障测试](../evidence/export-failure.json)。故障只施加在一次性子板副本的 J2.2 导线上。三次检查共用同一个输出目录，每次均核对网页、JSON 和进程输出的运行编号。
+
+| 阶段 | 输入及操作 | 结果 |
+| --- | --- | --- |
+| 先有成功报告 | 从初版 A01 的已导出网表复检 | 退出码 0，四条通过 |
+| 右板导出受阻 | 实机导出左板，右板副本有一段 `LINE` 缺少 `startX` 坐标 | 专业版格式校验拒绝该图页，退出码 2，`right / EDA_PAGE_FORMAT`。新报告没有旧线、计数或试换建议 |
+| 再次复检 | 将临时图页恢复为原始字节并核对摘要，再按 A01 读取已导出的网表 | 退出码 0，四条通过，生成新编号 |
+
+故障发生在尝试取得右板原生网表前的源图页格式校验。只有中间一次要求安装专业版。完整的双板导出与恢复过程请另见[实测记录](../evidence/live.json)和[同一张图内的换版复现](revision.md)。运行 [故障脚本](../tools/verify-export-failure.mjs) 会创建独立的 `out/verify-export-随机编号/`，其中保留三份报告和一次 `verified.json` 记录。
+
+```sh
+node tools/verify-export-failure.mjs --live
+node --test tests/export-record.test.mjs tests/eda-session.test.mjs
+```
+
+第二条不需要客户端。它核对归档，并通过模拟响应单独检查导出返回空文件、损坏网表或其他工程数据时会否停止。
+
 ## 适用边界
 
 本次覆盖已保存的单板、单原理图、单图页工程和指定的点对点连接。A07 验证了位号不存在和无效网表两类错误。客户端崩溃、系统断电和实物故障不在这两套记录中。检查依赖用户确认的接线、网络角色和电源域，无法证明实物通断、电压电流裕量或上电安全，也不构成模型厂商兼容性验证。
