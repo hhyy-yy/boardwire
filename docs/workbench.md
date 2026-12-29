@@ -1,6 +1,6 @@
 # 不装软件，先核对一条线
 
-下载仓库 ZIP 并解压，双击根目录的 [BoardWire.html](../BoardWire.html)。如果在 GitHub 打开单个文件，可以用右上角的下载按钮保存原文件，再用新版 Edge 或 Chrome 本地打开。工作台不需要服务器、Node.js、EDA 客户端或模型密钥。
+下载[便携 ZIP](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-1.0.0.zip) 或[完整源码 ZIP](https://github.com/hhyy-yy/boardwire/archive/refs/tags/v1.0.0.zip) 并解压，双击根目录的 [BoardWire.html](../BoardWire.html)。如果在 GitHub 打开单个文件，可以用右上角的下载按钮保存原文件，再用新版 Edge 或 Chrome 本地打开。工作台不需要服务器、Node.js、EDA 客户端或模型密钥。
 
 ## 一分钟复核改版
 
@@ -48,6 +48,10 @@ node --test tests/workbench-bundle.test.mjs
 ```
 
 生成器使用仓库的规则、网表解析器、报告、编辑逻辑和提示预览，核对宿主历史后组合成一个文件。修改源码或示例后运行 `node tools/build-workbench.mjs` 更新。打包不安装依赖，不请求网络。
+
+## 核对便携文件
+
+便携包内的网页和四份示例输入与 v1.0.0 相同，另含中文说明和许可证。需要自行复核时，请在包含 `downloads/` 的主分支目录中运行 `python tools/pack-workbench.py --check`。脚本只用 Python 3 标准库，先核对源文件摘要，再比较 ZIP 的条目、未压缩字节和整包内容。运行时省略 `--check` 可补建缺失的便携包。
 
 ## 可选的浏览器测试
 
