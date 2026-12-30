@@ -159,3 +159,29 @@ test('提示规模有明确上限，未接网、无方向电源和未知名称�
   assert.equal(suggestRoles(many).length, 129);
   assert.throws(() => rolePrompt(many), { code: 'ROLE_LIMIT' });
 });
+
+test('手工消歧场景：两板的 TX 分属两条连线，不能把第二个 TX 当成第一个的接收端', () => {
+  const fleet = fixture(['HUB_TX', 'HUB_RX']);
+  fleet.boards.push(board('B', ['RADIO_RX', 'RADIO_TX']));
+  for (const [i, b] of fleet.boards.entries()) {
+    const pins = b.connectors[0].pins;
+    pins[1 - i].role = 'rx';
+    for (const p of pins) Object.assign(p, { domain: '3V3', bus: 'UART' });
+  }
+  fleet.harnesses.push({
+    id: 'H1', name: '串口', left: { board: 'A', ref: 'PRIVATE_J1' }, right: { board: 'B', ref: 'PRIVATE_J1' },
+    wires: ['1', '2'].map(id => ({ id, left: id, right: id }))
+  });
+  const { batch, items } = payload(fleet);
+  assert.deepEqual(items.map(row => row.hints), [['TX'], ['TX']]);
+  const answer = { batch, suggestions: [{ id: 'N1', role: 'tx' }, { id: 'N2', role: 'rx' }] };
+  assert.throws(() => parseRoleReply(fleet, JSON.stringify(answer)), { code: 'ROLE_CONFLICT' });
+  assert.equal(checkFleet(fleet).summary.review, 2);
+  answer.suggestions[1].role = 'unknown';
+  const [first] = parseRoleReply(fleet, JSON.stringify(answer));
+  const partial = confirmRole(fleet, first);
+  assert.equal(checkFleet(partial).summary.review, 1);
+  const [second] = suggestRoles(partial);
+  assert.deepEqual([second.board, second.net, second.role], ['B', 'RADIO_TX', 'tx']);
+  assert.equal(checkFleet(confirmRole(partial, second)).status, 'pass');
+});
