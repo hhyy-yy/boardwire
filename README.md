@@ -10,6 +10,8 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 **直接试用**　[工作台与示例网表 · ZIP，274 KiB](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-1.0.0.zip) · [完整项目 v1.0.0](https://github.com/hhyy-yy/boardwire/releases/tag/v1.0.0) · [图文操作说明](docs/workbench.md) · [实机验收记录](docs/acceptance.md)
 
+**模型解读复测**　[离线对照页 · ZIP](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-AI.zip) · [四份报告与两轮结果](docs/ai-guided.md)。解压后打开 `BoardWire-AI.html`，点「两轮对照」可查看同一案例的提示、原答与复核意见。
+
 先解压工作台 ZIP，再双击 `BoardWire.html`。默认案例 A03 会标出两条方向冲突。点「子板换版对照」查看初版和改版之间的变化。再回到「编辑线束」，将 J1.2 的右端选成 J2.3，再点「应用并复检」。两条交叉线重新匹配。网页全程离线，可导入自己的网表，导出报告与配置。
 
 ![板间对线工作台中，第 2 线两端都是发送，第 3 线两端都是接收](docs/images/workbench.png)

@@ -14,6 +14,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = (ROOT / "BoardWire.html").as_uri()
+REVIEW_URL = (ROOT / "downloads/BoardWire-AI.html").as_uri()
 EXPECTED = ("pass", "conflict", "conflict", "pass", "conflict", "review", "error", "pass")
 
 
@@ -181,11 +182,55 @@ def exercise(page):
         check(root.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "Mobile horizontal overflow")
 
 
+def exercise_reviews(page):
+    """Check the 32 published combinations. Never write to the system clipboard."""
+    print("Checking both rounds, 32 answers, exact prompts, comparison and narrow layout")
+    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+        value: {writeText: async text => { window.lastTestPrompt = text; }}
+    });""")
+    page.goto(REVIEW_URL)
+    ui = page.locator
+    reviews = json.loads((ROOT / "docs/ai-reviews.json").read_bytes())
+    evidence = ROOT / "evidence"
+    for mode in ("desktop", "guided"):
+        ui(f'#rounds [data-value="{mode}"]').click()
+        for case in ("A01", "A02", "A03", "A06"):
+            ui(f'#cases [data-value="{case}"]').click()
+            prompt_file = (evidence / "ai" / case / "prompt.txt" if mode == "desktop"
+                           else evidence / "guided/prompts" / (case + ".txt"))
+            prompt = prompt_file.read_text(encoding="utf8")
+            check(ui("#prompt").text_content() == prompt, "Wrong prompt displayed")
+            ui("#copy").click()
+            check(page.evaluate("window.lastTestPrompt") == prompt, "Copied prompt mismatch")
+            for provider in ("deepseek", "qwen", "glm", "openai"):
+                ui(f'#providers [data-value="{provider}"]').click()
+                first = "ai" if provider == "openai" else "desktop/" + provider
+                pair = [(evidence / part / case / "reply.txt").read_text(encoding="utf8")
+                        for part in (first, "guided/" + provider)]
+                response = pair[1 if mode == "guided" else 0]
+                check(ui("#output .answer").text_content() == response, "Wrong response displayed")
+                check(reviews[mode][provider][case] in ui("#output .judgment").text_content(),
+                      "Review does not match current response")
+                ui("#compareButton").click()
+                expect(ui("#compare")).to_be_visible()
+                check(ui("#pair .answer").all_text_contents() == pair, "Comparison order or text mismatch")
+                page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 320, "height": 760})
+    for case in ("A01", "A02", "A03", "A06"):
+        ui(f'#cases [data-value="{case}"]').click()
+        check(ui("html").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "Review page overflows")
+    ui("#how").click()
+    expect(ui("#method")).to_be_visible()
+    check("12.78" in ui("#method").inner_text(), "Missing desktop quota total")
+    page.keyboard.press("Escape")
+
+
 def run(chrome):
     failures = []
+    allowed = URL
 
     def guard(route):
-        if route.request.url == URL:
+        if route.request.url == allowed:
             return route.continue_()
         failures.append("Unexpected resource request")
         route.abort()
@@ -205,6 +250,9 @@ def run(chrome):
                 page.on("console", lambda msg: failures.append("Browser console error") if msg.type == "error" else None)
                 page.goto(URL)
                 exercise(page)
+                allowed = REVIEW_URL
+                page.set_viewport_size({"width": 1366, "height": 850})
+                exercise_reviews(page)
     if failures:
         raise Failure(failures[0])
 
