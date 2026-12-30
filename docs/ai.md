@@ -13,6 +13,16 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/host/A03
 
 核对第二条命令的输出，在选定模型的 Agent 宿主里新开对话，把 `out/ai/host/A03/prompt.txt` 的全文原样粘贴进去。记录界面显示的模型名与版本。回复应同时定位第 2 线 TX 接 TX 和第 3 线 RX 接 RX，并建议核对子板版本及线序。按下方路线一录入回复，再对照 `out/A03/report.html` 中的原始冲突。改测 A01、A02、A06 时只需替换案例编号。重复同一案例时，请给每次解读使用新的留证目录。
 
+## 追加复核要求
+
+[三家桌面实测](ai-desktop.md)中，有答复漏掉核对版本或把供电域当成信号线的必填条件。当前仓库的 CLI 可通过 `--prompt guided` 把一段[固定的复核要求](../src/explain/mode.mjs)附在原提示末尾。它适用于全部案例，提醒保持断电、核对版本和针序、限定供电域的适用范围。它不会改动本地判定，模型答复仍需逐项复核。
+
+```sh
+node bin/boardwire.mjs explain --report evidence/ai/A06 --out out/guided/A06 --prompt guided
+```
+
+录入答复或经确认发送 API 请求时，保留同一个 `--prompt guided` 和同一输出目录。工作台与已发布的 v1.0.0 使用标准提示。当前 CLI 省略该选项或指定 `--prompt standard` 时也沿用原文和摘要。两种模式与各自预览绑定，不能混用留证目录或确认码。引导模式在预览和解读记录内增加 `promptMode` 字段，值为 `guided`。
+
 ## 先看清会发出什么
 
 第二条命令在本机生成 `prompt.txt` 与 `preview.json`，不读取模型密钥。只想查看提示也可以运行 `node bin/boardwire.mjs explain --report out/A03/report.json`。检查结果为输入错误、解读所需字段有误、线与未接端点合计超过 128 项，都会停止预览。

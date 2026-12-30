@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, stat, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseJsonStrict } from './enet.mjs';
-import { buildPreview } from './explain/preview.mjs';
+import { buildPreview } from './explain/mode.mjs';
 import { providers, requestExplanation, validModel, validReply } from './explain/providers.mjs';
 
 export { buildPreview };
@@ -11,6 +11,7 @@ const help = `用法　node bin/boardwire.mjs explain --report 报告目录或JS
 
 默认只向终端输出脱敏提示，不联网。--out 指定单独的留证目录。
   --out DIR                         保存 prompt.txt 和 preview.json
+  --prompt standard|guided          默认 standard，guided 追加通用复核要求
   --provider 厂商 --model 模型ID      预览目标和确认码
   --send 确认码                      允许向所选厂商发送一次，需指定 --out
   --via host|desktop --reply 文件    录入人工取得的回复，需指定厂商、模型和原预览目录
@@ -25,7 +26,7 @@ const json = obj => JSON.stringify(obj, null, 2) + '\n';
 
 function parseOptions(args) {
   const opts = Object.create(null);
-  const allowed = ['report', 'out', 'provider', 'model', 'send', 'via', 'reply'];
+  const allowed = ['report', 'out', 'provider', 'model', 'send', 'via', 'reply', 'prompt'];
   for (let i = 0; i < args.length; i += 2) {
     const flag = args[i];
     const key = flag.slice(2);
@@ -35,6 +36,9 @@ function parseOptions(args) {
     opts[key] = value;
   }
   if (!opts.report) fail('请指定 --report 报告目录或 JSON 文件。');
+  if (opts.prompt && !['standard', 'guided'].includes(opts.prompt)) {
+    fail('--prompt 只能选择 standard 或 guided。');
+  }
   if (opts.via || opts.reply) {
     if (opts.send || !opts.reply || !['host', 'desktop'].includes(opts.via)) {
       fail('人工录入需要 --via host 或 --via desktop 及 --reply，不能同时指定 --send。');
@@ -61,18 +65,17 @@ async function readLimited(file, max) {
   }
 }
 
-async function loadReport(path) {
+async function loadReport(path, mode) {
   const file = (await stat(path)).isDirectory() ? join(path, 'report.json') : path;
   const bytes = await readLimited(file, 16 * 1024 * 1024);
   try {
     const report = parseJsonStrict(bytes);
     if (report.schema !== 1 || typeof report.version !== 'string' ||
         !/^\d+\.\d+\.\d+$/.test(report.version)) fail('需要版本有效的 BoardWire 1.0 报告。');
-    const prompt = buildPreview(report);
-    return {
-      prompt,
-      preview: { schema: 1, version: report.version, reportSha256: digest(bytes), promptSha256: digest(prompt) }
-    };
+    const prompt = buildPreview(report, mode);
+    const preview = { schema: 1, version: report.version, reportSha256: digest(bytes), promptSha256: digest(prompt) };
+    if (mode === 'guided') preview.promptMode = mode;
+    return { prompt, preview };
   } catch {
     fail('报告不可用。请检查版本、输入和原始错误，解读上限为实际线与未接端点合计 128 项。');
   }
@@ -110,7 +113,7 @@ export async function runExplain(argv, {
   try {
     if (argv.length === 1 && argv[0] === '--help') { output(help); return 0; }
     const opts = parseOptions(argv);
-    const { prompt, preview } = await loadReport(opts.report);
+    const { prompt, preview } = await loadReport(opts.report, opts.prompt);
     const { provider, model, out, via } = opts;
     const target = providers[provider];
     output(prompt);
