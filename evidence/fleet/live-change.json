@@ -1,0 +1,954 @@
+{
+  "version": "2.0.0",
+  "reference": "b583b952df816087",
+  "revisions": {
+    "hub": "hub",
+    "radio": "radio-b",
+    "sensor": "sensor-b"
+  },
+  "sources": [
+    {
+      "type": "live",
+      "file": "Fleet-hub.eprj3",
+      "sha256": "cffa99b6657d8d9414ab515280927ec229b7663a85f861574952a1d1f861385a",
+      "eda": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 34704,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "39bb9fe6ff0ab8969cac711501e4235ccd0ba25d8dd5d185f4a88cc016fe1683",
+        "projectHashAfter": "39bb9fe6ff0ab8969cac711501e4235ccd0ba25d8dd5d185f4a88cc016fe1683",
+        "projectFileCount": 5
+      },
+      "bindings": [
+        {
+          "kind": "example",
+          "board": "hub",
+          "design": "hub"
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "file": "Fleet-radio.eprj3",
+      "sha256": "14291bc5982ca3e2f8c20c382695c7b5a5243e97424f5617fb9fe243ceb3e81d",
+      "eda": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 18884,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "1640507b31b00e76798250f26619708804ded7f9316fa5495bb4d41057319fc0",
+        "projectHashAfter": "1640507b31b00e76798250f26619708804ded7f9316fa5495bb4d41057319fc0",
+        "projectFileCount": 5
+      },
+      "bindings": [
+        {
+          "kind": "example",
+          "board": "radio",
+          "design": "radio"
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "file": "Fleet-sensor.eprj3",
+      "sha256": "d56f81c5480f2ea4aa6a1fed1bcebdd72d74479d85d75279d7c618fd46f7142f",
+      "eda": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 16063,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "f7da3341aef8c120f890303d9012612dc8390ddcff8fe7d92d739044c032b9c9",
+        "projectHashAfter": "f7da3341aef8c120f890303d9012612dc8390ddcff8fe7d92d739044c032b9c9",
+        "projectFileCount": 5
+      },
+      "bindings": [
+        {
+          "kind": "example",
+          "board": "sensor",
+          "design": "sensor"
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "file": "Fleet-radio-b.eprj3",
+      "sha256": "35c2bdb554dafdbaf42b50eeff5ca92b8cb45285fe4fffc6fdebc6d17a39c663",
+      "eda": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 18884,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "22f2768d69be32ac50436c7ce87854cf8240e0dc003d0d995e2d2d7c509d9a60",
+        "projectHashAfter": "22f2768d69be32ac50436c7ce87854cf8240e0dc003d0d995e2d2d7c509d9a60",
+        "projectFileCount": 5
+      },
+      "bindings": [
+        {
+          "kind": "example",
+          "board": "radio",
+          "design": "radio-b"
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "file": "Fleet-sensor-b.eprj3",
+      "sha256": "2c8874b7d56ce02f4c04a336886a93331aa94adc24c03a22d423c9db303bb31f",
+      "eda": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 16063,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "b09037d85d64a46d7b42cd5512ccc295810dcd05a8c243053f5eb3f0792eaf85",
+        "projectHashAfter": "b09037d85d64a46d7b42cd5512ccc295810dcd05a8c243053f5eb3f0792eaf85",
+        "projectFileCount": 5
+      },
+      "bindings": [
+        {
+          "kind": "example",
+          "board": "sensor",
+          "design": "sensor-b"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "status": "conflict",
+    "summary": {
+      "total": 10,
+      "pass": 6,
+      "review": 0,
+      "conflict": 4,
+      "missing": 0
+    },
+    "wires": [
+      {
+        "harness": "H1",
+        "id": "1",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "1",
+          "net": "+3V3",
+          "role": "power-out",
+          "required": true,
+          "domain": "3V3"
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "1",
+          "net": "VCC_RADIO",
+          "role": "power-in",
+          "required": true,
+          "domain": "3V3"
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "POWER_MATCH",
+        "reason": "电源输出配输入，两端同域「3V3」。",
+        "suggestion": "另行核实额定电压、电流和实际供电方向。"
+      },
+      {
+        "harness": "H1",
+        "id": "2",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "2",
+          "net": "HUB_TX",
+          "role": "tx",
+          "required": true,
+          "domain": "3V3",
+          "bus": "UART"
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "2",
+          "net": "RADIO_TX",
+          "role": "tx",
+          "required": true,
+          "domain": "3V3",
+          "bus": "UART"
+        },
+        "locked": false,
+        "status": "conflict",
+        "code": "TX_TX",
+        "reason": "UART 发送接发送（TX 接 TX），方向不互补。",
+        "suggestion": "保持断电，核对两板版本、针脚定义、观察面和线序。"
+      },
+      {
+        "harness": "H1",
+        "id": "3",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "3",
+          "net": "HUB_RX",
+          "role": "rx",
+          "required": true,
+          "domain": "3V3",
+          "bus": "UART"
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "3",
+          "net": "RADIO_RX",
+          "role": "rx",
+          "required": true,
+          "domain": "3V3",
+          "bus": "UART"
+        },
+        "locked": false,
+        "status": "conflict",
+        "code": "RX_RX",
+        "reason": "UART 接收接接收（RX 接 RX），方向不互补。",
+        "suggestion": "保持断电，核对两板版本、针脚定义、观察面和线序。"
+      },
+      {
+        "harness": "H1",
+        "id": "4",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "4",
+          "net": "HUB_RTS",
+          "role": "output",
+          "required": true,
+          "domain": "3V3",
+          "bus": "RTS"
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "4",
+          "net": "RADIO_CTS",
+          "role": "input",
+          "required": true,
+          "domain": "3V3",
+          "bus": "RTS"
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "IO_MATCH",
+        "reason": "信号输出配输入，两端同域「3V3」，功能组均为「RTS」。",
+        "suggestion": "另行核实信号极性、阈值和驱动能力。"
+      },
+      {
+        "harness": "H1",
+        "id": "5",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "5",
+          "net": "HUB_CTS",
+          "role": "input",
+          "required": true,
+          "domain": "3V3",
+          "bus": "CTS"
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "5",
+          "net": "RADIO_RTS",
+          "role": "output",
+          "required": true,
+          "domain": "3V3",
+          "bus": "CTS"
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "IO_MATCH",
+        "reason": "信号输出配输入，两端同域「3V3」，功能组均为「CTS」。",
+        "suggestion": "另行核实信号极性、阈值和驱动能力。"
+      },
+      {
+        "harness": "H1",
+        "id": "6",
+        "left": {
+          "board": "hub",
+          "ref": "J1",
+          "pin": "6",
+          "net": "GND",
+          "role": "ground",
+          "required": true
+        },
+        "right": {
+          "board": "radio",
+          "ref": "J3",
+          "pin": "6",
+          "net": "GND",
+          "role": "ground",
+          "required": true
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "GROUND_MATCH",
+        "reason": "地配地。",
+        "suggestion": "核对图纸上的隔离要求和实际回流路径。"
+      },
+      {
+        "harness": "H2",
+        "id": "1",
+        "left": {
+          "board": "hub",
+          "ref": "J2",
+          "pin": "1",
+          "net": "+3V3",
+          "role": "power-out",
+          "required": true,
+          "domain": "3V3"
+        },
+        "right": {
+          "board": "sensor",
+          "ref": "J4",
+          "pin": "1",
+          "net": "VDD_ENV",
+          "role": "power-in",
+          "required": true,
+          "domain": "3V3"
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "POWER_MATCH",
+        "reason": "电源输出配输入，两端同域「3V3」。",
+        "suggestion": "另行核实额定电压、电流和实际供电方向。"
+      },
+      {
+        "harness": "H2",
+        "id": "2",
+        "left": {
+          "board": "hub",
+          "ref": "J2",
+          "pin": "2",
+          "net": "I2C_SCL",
+          "role": "scl",
+          "required": true,
+          "domain": "3V3",
+          "bus": "I2C"
+        },
+        "right": {
+          "board": "sensor",
+          "ref": "J4",
+          "pin": "2",
+          "net": "ENV_SDA",
+          "role": "sda",
+          "required": true,
+          "domain": "3V3",
+          "bus": "I2C"
+        },
+        "locked": false,
+        "status": "conflict",
+        "code": "I2C_LINE_MISMATCH",
+        "reason": "I²C 时钟线 SCL 与数据线 SDA 错接。",
+        "suggestion": "保持断电，核对两板版本、针脚定义、观察面和线序。"
+      },
+      {
+        "harness": "H2",
+        "id": "3",
+        "left": {
+          "board": "hub",
+          "ref": "J2",
+          "pin": "3",
+          "net": "I2C_SDA",
+          "role": "sda",
+          "required": true,
+          "domain": "3V3",
+          "bus": "I2C"
+        },
+        "right": {
+          "board": "sensor",
+          "ref": "J4",
+          "pin": "3",
+          "net": "ENV_SCL",
+          "role": "scl",
+          "required": true,
+          "domain": "3V3",
+          "bus": "I2C"
+        },
+        "locked": false,
+        "status": "conflict",
+        "code": "I2C_LINE_MISMATCH",
+        "reason": "I²C 时钟线 SCL 与数据线 SDA 错接。",
+        "suggestion": "保持断电，核对两板版本、针脚定义、观察面和线序。"
+      },
+      {
+        "harness": "H2",
+        "id": "4",
+        "left": {
+          "board": "hub",
+          "ref": "J2",
+          "pin": "4",
+          "net": "GND",
+          "role": "ground",
+          "required": true
+        },
+        "right": {
+          "board": "sensor",
+          "ref": "J4",
+          "pin": "4",
+          "net": "GND",
+          "role": "ground",
+          "required": true
+        },
+        "locked": false,
+        "status": "pass",
+        "code": "GROUND_MATCH",
+        "reason": "地配地。",
+        "suggestion": "核对图纸上的隔离要求和实际回流路径。"
+      }
+    ],
+    "missing": []
+  },
+  "plan": {
+    "status": "ready",
+    "code": "MINIMUM",
+    "reason": "整机复检通过，最少需变更 4 条线的右端。仅供纸面复核，请保持断电，核对实际版本、观察面和针序。",
+    "cost": 4,
+    "moves": [
+      {
+        "harness": "H1",
+        "id": "2",
+        "from": "2",
+        "to": "3"
+      },
+      {
+        "harness": "H1",
+        "id": "3",
+        "from": "3",
+        "to": "2"
+      },
+      {
+        "harness": "H2",
+        "id": "2",
+        "from": "2",
+        "to": "3"
+      },
+      {
+        "harness": "H2",
+        "id": "3",
+        "from": "3",
+        "to": "2"
+      }
+    ],
+    "ambiguous": false,
+    "candidate": {
+      "schema": 2,
+      "title": "两块外设同时换版",
+      "boards": [
+        {
+          "id": "hub",
+          "name": "主控板",
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": "1",
+                  "net": "+3V3",
+                  "role": "power-out",
+                  "required": true,
+                  "domain": "3V3"
+                },
+                {
+                  "pin": "2",
+                  "net": "HUB_TX",
+                  "role": "tx",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "UART"
+                },
+                {
+                  "pin": "3",
+                  "net": "HUB_RX",
+                  "role": "rx",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "UART"
+                },
+                {
+                  "pin": "4",
+                  "net": "HUB_RTS",
+                  "role": "output",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "RTS"
+                },
+                {
+                  "pin": "5",
+                  "net": "HUB_CTS",
+                  "role": "input",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "CTS"
+                },
+                {
+                  "pin": "6",
+                  "net": "GND",
+                  "role": "ground",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": "1",
+                  "net": "+3V3",
+                  "role": "power-out",
+                  "required": true,
+                  "domain": "3V3"
+                },
+                {
+                  "pin": "2",
+                  "net": "I2C_SCL",
+                  "role": "scl",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "I2C"
+                },
+                {
+                  "pin": "3",
+                  "net": "I2C_SDA",
+                  "role": "sda",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "I2C"
+                },
+                {
+                  "pin": "4",
+                  "net": "GND",
+                  "role": "ground",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "radio",
+          "name": "通信板",
+          "connectors": [
+            {
+              "ref": "J3",
+              "pins": [
+                {
+                  "pin": "1",
+                  "net": "VCC_RADIO",
+                  "role": "power-in",
+                  "required": true,
+                  "domain": "3V3"
+                },
+                {
+                  "pin": "2",
+                  "net": "RADIO_TX",
+                  "role": "tx",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "UART"
+                },
+                {
+                  "pin": "3",
+                  "net": "RADIO_RX",
+                  "role": "rx",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "UART"
+                },
+                {
+                  "pin": "4",
+                  "net": "RADIO_CTS",
+                  "role": "input",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "RTS"
+                },
+                {
+                  "pin": "5",
+                  "net": "RADIO_RTS",
+                  "role": "output",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "CTS"
+                },
+                {
+                  "pin": "6",
+                  "net": "GND",
+                  "role": "ground",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sensor",
+          "name": "环境板",
+          "connectors": [
+            {
+              "ref": "J4",
+              "pins": [
+                {
+                  "pin": "1",
+                  "net": "VDD_ENV",
+                  "role": "power-in",
+                  "required": true,
+                  "domain": "3V3"
+                },
+                {
+                  "pin": "2",
+                  "net": "ENV_SDA",
+                  "role": "sda",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "I2C"
+                },
+                {
+                  "pin": "3",
+                  "net": "ENV_SCL",
+                  "role": "scl",
+                  "required": true,
+                  "domain": "3V3",
+                  "bus": "I2C"
+                },
+                {
+                  "pin": "4",
+                  "net": "GND",
+                  "role": "ground",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "harnesses": [
+        {
+          "id": "H1",
+          "name": "串口与握手",
+          "left": {
+            "board": "hub",
+            "ref": "J1"
+          },
+          "right": {
+            "board": "radio",
+            "ref": "J3"
+          },
+          "wires": [
+            {
+              "id": "1",
+              "left": "1",
+              "right": "1"
+            },
+            {
+              "id": "2",
+              "left": "2",
+              "right": "3"
+            },
+            {
+              "id": "3",
+              "left": "3",
+              "right": "2"
+            },
+            {
+              "id": "4",
+              "left": "4",
+              "right": "4"
+            },
+            {
+              "id": "5",
+              "left": "5",
+              "right": "5"
+            },
+            {
+              "id": "6",
+              "left": "6",
+              "right": "6"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "name": "环境采集",
+          "left": {
+            "board": "hub",
+            "ref": "J2"
+          },
+          "right": {
+            "board": "sensor",
+            "ref": "J4"
+          },
+          "wires": [
+            {
+              "id": "1",
+              "left": "1",
+              "right": "1"
+            },
+            {
+              "id": "2",
+              "left": "2",
+              "right": "3"
+            },
+            {
+              "id": "3",
+              "left": "3",
+              "right": "2"
+            },
+            {
+              "id": "4",
+              "left": "4",
+              "right": "4"
+            }
+          ]
+        }
+      ]
+    },
+    "checked": 1,
+    "versions": 1
+  },
+  "matrix": [
+    {
+      "replaced": [],
+      "before": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 6,
+          "review": 0,
+          "conflict": 4,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H1",
+            "id": "2",
+            "code": "TX_TX"
+          },
+          {
+            "harness": "H1",
+            "id": "3",
+            "code": "RX_RX"
+          },
+          {
+            "harness": "H2",
+            "id": "2",
+            "code": "I2C_LINE_MISMATCH"
+          },
+          {
+            "harness": "H2",
+            "id": "3",
+            "code": "I2C_LINE_MISMATCH"
+          }
+        ],
+        "missing": []
+      },
+      "after": {
+        "status": "pass",
+        "summary": {
+          "total": 10,
+          "pass": 10,
+          "review": 0,
+          "conflict": 0,
+          "missing": 0
+        },
+        "issues": [],
+        "missing": []
+      },
+      "regression": false
+    },
+    {
+      "replaced": [
+        "radio"
+      ],
+      "before": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 8,
+          "review": 0,
+          "conflict": 2,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H2",
+            "id": "2",
+            "code": "I2C_LINE_MISMATCH"
+          },
+          {
+            "harness": "H2",
+            "id": "3",
+            "code": "I2C_LINE_MISMATCH"
+          }
+        ],
+        "missing": []
+      },
+      "after": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 8,
+          "review": 0,
+          "conflict": 2,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H1",
+            "id": "2",
+            "code": "TX_TX"
+          },
+          {
+            "harness": "H1",
+            "id": "3",
+            "code": "RX_RX"
+          }
+        ],
+        "missing": []
+      },
+      "regression": false
+    },
+    {
+      "replaced": [
+        "sensor"
+      ],
+      "before": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 8,
+          "review": 0,
+          "conflict": 2,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H1",
+            "id": "2",
+            "code": "TX_TX"
+          },
+          {
+            "harness": "H1",
+            "id": "3",
+            "code": "RX_RX"
+          }
+        ],
+        "missing": []
+      },
+      "after": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 8,
+          "review": 0,
+          "conflict": 2,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H2",
+            "id": "2",
+            "code": "I2C_LINE_MISMATCH"
+          },
+          {
+            "harness": "H2",
+            "id": "3",
+            "code": "I2C_LINE_MISMATCH"
+          }
+        ],
+        "missing": []
+      },
+      "regression": false
+    },
+    {
+      "replaced": [
+        "radio",
+        "sensor"
+      ],
+      "before": {
+        "status": "pass",
+        "summary": {
+          "total": 10,
+          "pass": 10,
+          "review": 0,
+          "conflict": 0,
+          "missing": 0
+        },
+        "issues": [],
+        "missing": []
+      },
+      "after": {
+        "status": "conflict",
+        "summary": {
+          "total": 10,
+          "pass": 6,
+          "review": 0,
+          "conflict": 4,
+          "missing": 0
+        },
+        "issues": [
+          {
+            "harness": "H1",
+            "id": "2",
+            "code": "TX_TX"
+          },
+          {
+            "harness": "H1",
+            "id": "3",
+            "code": "RX_RX"
+          },
+          {
+            "harness": "H2",
+            "id": "2",
+            "code": "I2C_LINE_MISMATCH"
+          },
+          {
+            "harness": "H2",
+            "id": "3",
+            "code": "I2C_LINE_MISMATCH"
+          }
+        ],
+        "missing": []
+      },
+      "regression": true
+    }
+  ],
+  "across": {
+    "status": "blocked",
+    "code": "NO_COMMON_MATCH",
+    "reason": "线束「H1」线「2」的左针「2」没有各版都匹配的已用右针。请核对各版针脚定义，必要时按版本区分线束。",
+    "moves": [],
+    "cost": null,
+    "ambiguous": false,
+    "candidate": null,
+    "checked": 0,
+    "versions": 4
+  },
+  "universal": null,
+  "measurement": null
+}
