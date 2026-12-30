@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="板间对线 BoardWire 2.0 实机演示。从嘉立创 EDA 的五份原生网表，复核三块板、两条线束的换版差异。#嘉立创EDA AI生态热身赛">
+<title>实机演示 · 板间对线 BoardWire 2.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f2d;--green:#076451;--deep:#103633;--line:#d3e1dc;--label:#4e6762}
+body{margin:0;color:var(--ink);background:#f4f7f5;font:1rem/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #c6861e;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.row,.brand,header nav,.cta,.dock,.chapter,.menu-head{display:flex;align-items:center}
+.row{justify-content:space-between;gap:20px}
+.wrap{max-width:1380px;width:93%;margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .row{min-height:73px}
+.brand{gap:10px;color:var(--deep);font-weight:760;font-size:1.22rem;letter-spacing:-.02em}
+.brand:hover,.cta:hover{text-decoration:none}
+.brand small{font:700 .83rem ui-monospace,Consolas,monospace;letter-spacing:.03em;color:#397561}
+.brand svg{width:36px;height:36px}
+header nav{gap:24px;font-size:.94rem;font-weight:600}
+.cta{background:var(--green);color:white;border-radius:8px;padding:10px 16px;gap:12px}
+.cta:hover{background:#064e40}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.6rem,2.55vw,2.45rem);letter-spacing:-.035em;line-height:1.28;text-wrap:balance}
+.lead{margin:32px 0 23px}
+.lead p{margin-top:9px;color:var(--label)}
+.hash{color:var(--green);white-space:nowrap;font-weight:600;font-size:.94rem}
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:20px;align-items:start}
+.media{overflow:hidden;border-radius:14px;background:white;border:1px solid var(--line);box-shadow:0 2px 6px #0c362d06}
+video{display:block;width:100%;aspect-ratio:16/9;background:var(--deep)}
+.dock{justify-content:space-between;gap:15px;padding:14px 19px;flex-wrap:wrap;font-size:.9rem;color:var(--label)}
+.dock a{font-weight:650}
+.dock div{display:flex;gap:18px}
+.chapters{border-radius:14px;background:#fff;border:1px solid var(--line);padding:10px}
+.menu-head{padding:6px 10px 13px;margin-bottom:5px;justify-content:space-between;border-bottom:1px solid #e2ece7}
+.menu-head span{font-size:.83rem;color:var(--label)}
+h2{font-size:1.13rem}
+.chapter{width:100%;text-align:left;gap:13px;border:0;background:transparent;cursor:pointer;padding:10px 11px;min-height:53px;border-radius:8px;font-size:.96rem}
+.chapter time{font:normal .92rem ui-monospace,Consolas,monospace;color:var(--label);font-variant-numeric:tabular-nums}
+.chapter:hover{background:#f0f6f3}
+.chapter[aria-current]{font-weight:670;background:#ddf3e9;color:var(--green)}
+.chapter[aria-current] time{color:var(--green);font-weight:bold}
+.chapter[aria-current]::after{content:"";margin-left:auto;border:5px solid transparent;border-left:8px solid var(--green)}
+.guide{margin:31px 0 0}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:13px}
+.case{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;display:block}
+.case:hover{border-color:#469881;text-decoration:none;box-shadow:0 3px 8px #173b3508}
+.case b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.08rem;color:var(--deep)}
+.case small{color:var(--label);font-size:.94rem;display:block;margin-top:8px}
+.case i{font-style:normal;color:var(--green)}
+footer{color:var(--label);font-size:.93rem;margin:28px 0;border-top:1px solid var(--line);padding:19px 0}
+footer a{white-space:nowrap}
+footer p+p{margin-top:10px}
+#fallback{padding:10px 19px;color:#8f3b1d;background:#fff3e1}
+@media(max-width:1120px){
+.watch{grid-template-columns:minmax(0,1fr) 252px;gap:13px}
+.chapter{font-size:.92rem;padding:8px 5px;gap:9px;min-height:44px}
+.chapter time{font-size:.87rem}
+.dock{padding:12px;gap:8px}
+}
+@media(max-width:930px){
+.watch{display:block}.chapters{margin-top:16px}
+#chapters{display:grid;grid-template-columns:1fr 1fr;gap:1px 9px}
+.lead{align-items:flex-start;flex-direction:column;gap:8px;margin:22px 0 17px}
+.hash{font-size:.87rem}
+.case{padding:14px}
+}
+@media(max-width:700px){
+.brand small,.source{display:none}
+.brand{font-size:1.08rem;gap:7px}.brand svg{width:31px;height:31px}
+header .row{min-height:63px;gap:8px}header nav{gap:13px;font-size:.875rem}
+.cta{padding:9px 12px;gap:6px}
+.lead p{font-size:.94rem}
+.links{grid-template-columns:1fr;gap:10px}
+.guide{margin-top:21px}
+.wrap{width:calc(100% - 28px)}
+.chapters{padding:9px}.chapter[aria-current]::after{display:none}
+.chapter{min-height:48px;padding:7px 6px;font-size:.9rem;line-height:1.42}
+.chapter time{font-size:.84rem}
+footer{font-size:.9rem}
+}
+@media(max-width:440px){
+header .offline{display:none}.chapter{align-items:flex-start;flex-direction:column;gap:3px;padding:9px 8px;min-height:60px}
+.dock{font-size:.875rem}.dock div{gap:15px}
+}
+
+#player{background:#0c302e}
+#player:fullscreen{display:flex;flex-flow:column;justify-content:center}
+#player:fullscreen video{min-height:0;max-height:calc(100vh - 56px);object-fit:contain}
+#player:fullscreen .tools{flex:none}
+.tools{display:flex;align-items:center;gap:16px;padding:5px 16px 9px;color:#fff;min-height:55px}
+.tools[hidden]{display:none}
+.tools button,.tools select{display:grid;place-items:center;padding:0;border:0;background:none;color:#effff8;min-height:38px;min-width:36px;border-radius:6px;cursor:pointer}
+.tools select{display:block;font:inherit;font-size:.9rem;min-height:34px;color:#ddf8f0}
+.tools option{color:#17332f;background:#fff}
+.tools button:hover,.tools select:hover{background:#23514c}
+.tools span{font:normal .9rem/1.4 ui-monospace,Consolas,monospace;white-space:nowrap;letter-spacing:.02em}
+.tools input{width:100%;min-width:32px;max-width:100%;flex:1;accent-color:#8be3bc;height:22px;cursor:pointer}
+.tools input:focus-visible,.tools select:focus-visible{outline:2px solid #ffb554}
+#video{cursor:pointer}
+#video:focus-visible{outline:3px solid #e9ab51;outline-offset:-4px}
+#player .hide{display:none}
+@media(max-width:540px){
+.tools{gap:5px;padding:3px 8px;min-height:48px}
+.tools span{font-size:.8rem;letter-spacing:0}
+.tools button{min-width:30px}
+.tools select{font-size:.8rem;max-width:57px}
+}
+@media(max-width:380px){.tools select{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+  <a class="brand" href="https://boardwire-lab.sizedspark32.chatgpt.site/">
+    <svg height="36" width="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#9be4c9"/><path d="M7 9h5v5H7zM7 22h5v5H7zM24 9h5v5h-5zM24 22h5v5h-5zM12 11.5c7 0 5 13 12 13m-12 0c7 0 5-13 12-13" stroke="#164336" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    板间对线 <small>BoardWire 2.0</small>
+  </a>
+  <nav aria-label="项目">
+    <a class="source" target="_blank" rel="noopener noreferrer" href="https://github.com/hhyy-yy/boardwire">GitHub 源码</a>
+    <a class="offline" href="https://boardwire-lab.sizedspark32.chatgpt.site/BoardWire-2.0.0.zip" download>下载离线包</a>
+    <a class="cta" href="https://boardwire-lab.sizedspark32.chatgpt.site/#change">打开工作台 <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="row lead">
+    <div><h1>换了两块板，旧线束还能用吗？</h1>
+      <p>用嘉立创 EDA 导出的五份网表，找出十根线里的四处错接，算出最少要改哪几针。</p>
+    </div>
+    <span class="hash">#嘉立创EDA AI生态热身赛</span>
+  </div>
+  <div class="watch">
+    <section class="media" aria-label="实机演示">
+      <div id="player">
+      <video controls playsinline preload="metadata" poster="images/boardwire-2-cover.png" id="video" aria-label="板间对线实机演示，中文字幕，无声" tabindex="0">
+        <source src="BoardWire-2-demo.mp4" type="video/mp4">
+        <a href="BoardWire-2-demo.mp4">下载 MP4</a>
+      </video>
+      <div class="tools" id="tools" hidden>
+        <button id="play" type="button" aria-label="播放" title="播放或暂停">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playmark" d="M6 3l15 9-15 9z"/><path id="pausemark" class="hide" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+        </button>
+        <span id="clock">00:00 / 02:06</span>
+        <input type="range" id="seek" min="0" value="0" max="125.76" step=".04" aria-label="视频进度">
+        <select id="rate" aria-label="播放速度"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        <button id="full" type="button" aria-label="全屏" title="全屏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+        </button>
+      </div>
+      </div>
+      <p id="fallback" hidden>此处未能播放。可下载 MP4，或打开下方的图文复现说明。</p>
+      <div class="dock"><span>实机演示　·　1080p　·　中文字幕，无声</span>
+        <div><a href="BoardWire-2-demo.mp4" download>下载视频</a><a href="BoardWire-2.zh-CN.srt" download>字幕 SRT</a></div>
+      </div>
+    </section>
+    <section class="chapters" aria-labelledby="chapters-h">
+      <div class="menu-head"><h2 id="chapters-h">演示章节</h2><span>共 2 分 06 秒</span></div>
+      <div id="chapters">
+        <button type="button" class="chapter" data-at="0" aria-current="true"><time>00:00</time><span>立项与双板验收</span></button>
+        <button type="button" class="chapter" data-at="9"><time>00:09</time><span>原理图与网表导入</span></button>
+        <button type="button" class="chapter" data-at="30.44"><time>00:30</time><span>换版后定位四处冲突</span></button>
+        <button type="button" class="chapter" data-at="45.84"><time>00:46</time><span>锁定端子与最少改针</span></button>
+        <button type="button" class="chapter" data-at="62.04"><time>01:02</time><span>能否跨版本共用</span></button>
+        <button type="button" class="chapter" data-at="84.40"><time>01:24</time><span>AI 原答回放与人工确认</span></button>
+        <button type="button" class="chapter" data-at="103.68"><time>01:44</time><span>模拟断路与复核单</span></button>
+        <button type="button" class="chapter" data-at="116.44"><time>01:56</time><span>终端复跑与源码</span></button>
+      </div>
+    </section>
+  </div>
+  <section class="guide">
+    <div class="row"><h2>亲手试一次</h2><a href="https://github.com/hhyy-yy/boardwire/blob/main/docs/judge-walkthrough.md">图文复现说明 ↗</a></div>
+    <div class="links">
+      <a class="case" href="https://boardwire-lab.sizedspark32.chatgpt.site/#change"><b>改线后能换回旧板吗？ <i>↗</i></b><small>切换「版本复检」，查看同一套线序在四组板卡中的结果。</small></a>
+      <a class="case" href="https://boardwire-lab.sizedspark32.chatgpt.site/#common"><b>单版改两针，通用呢？ <i>↗</i></b><small>在六针合成案例中比较两种目标，看看为何还会有同分解。</small></a>
+      <a class="case" href="https://boardwire-lab.sizedspark32.chatgpt.site/#unknown"><b>模型建议如何生效？ <i>↗</i></b><small>点「AI 辅助」载入已保存的宿主原答，校验后逐项确认。</small></a>
+    </div>
+  </section>
+  <footer>
+    <p><a href="https://boardwire-lab.sizedspark32.chatgpt.site/BoardWire-2.0.0.zip" download>下载工作台和示例网表</a>　·　<a href="https://github.com/hhyy-yy/boardwire/blob/main/docs/field-guide.md">换版实例详解</a>　·　<a href="https://github.com/hhyy-yy/boardwire/blob/main/docs/fleet-eda.md">工程与导出记录</a>　·　<a href="https://github.com/hhyy-yy/boardwire">GitHub 源码</a></p>
+    <p>视频使用实机导出的原理图、真实工作台操作和本机命令输出。通断记录为模拟数据。实际装配还需核对连接器观察面、通断及电气条件。</p>
+  </footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const video=get('video'),player=get('player'),slider=get('seek');
+const steps=Array.from(document.querySelectorAll('[data-at]'));
+const lost=get('fallback');
+const status=message=>{lost.textContent=message;lost.hidden=!message};
+const error=()=>status('视频未能载入。可点击「下载视频」，或打开下方图文复现说明。');
+const stamp=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+const duration=()=>Number.isFinite(video.duration)?video.duration:125.76;
+const highlight=()=>{
+  const t=video.currentTime;
+  const total=duration();
+  let chosen=steps[0];
+  for(const item of steps) if(+item.dataset.at<=t+.001) chosen=item;
+  for(const item of steps) {
+    if(item===chosen) item.setAttribute('aria-current','true');
+    else item.removeAttribute('aria-current');
+  }
+  slider.max=total;
+  slider.value=t;
+  slider.setAttribute('aria-valuetext',stamp(t)+'，共 '+stamp(Math.round(total)));
+  get('clock').textContent=stamp(video.ended?Math.round(total):t)+' / '+stamp(Math.round(total));
+  get('play').setAttribute('aria-label',video.paused?'播放':'暂停');
+  get('playmark').classList.toggle('hide',!video.paused);
+  get('pausemark').classList.toggle('hide',video.paused);
+};
+const start=async()=>{
+  try{await video.play()}catch(e){
+    if(e.name==='NotAllowedError')status('请点击播放按钮继续。');
+    else if(e.name!=='AbortError')error();
+  }
+};
+const toggle=()=>{if(video.paused)start();else video.pause()};
+let fullCopy,sequence=0;
+const canSeek=t=>{
+  for(let i=0;i<video.seekable.length;i++)
+    if(t>=video.seekable.start(i)&&t<=video.seekable.end(i)+.01)return true;
+  return false;
+};
+async function seek(t,playing){
+  const seq=++sequence;
+  const time=Math.max(0,Math.min(duration(),t));
+  try{
+    // A static server may only return a full MP4. On a seek, load that copy
+    // once if byte ranges are unavailable, then let the browser seek locally.
+    if(location.protocol!=='file:' && !video.src.startsWith('blob:') &&
+       time>0 && (fullCopy || !canSeek(time))){
+      video.pause();
+      status('正在载入完整视频，以便跳转章节…');
+      if(!fullCopy){
+        const src=video.querySelector('source').src;
+        fullCopy=fetch(src).then(r=>{if(!r.ok)throw Error();return r.blob()})
+          .then(b=>URL.createObjectURL(b)).catch(err=>{fullCopy=undefined;throw err});
+      }
+      const url=await fullCopy;
+      if(seq!==sequence)return;
+      video.src=url;
+      video.playbackRate=Number(get('rate').value);
+    }
+    if(seq!==sequence)return;
+    status('');
+    video.currentTime=time;
+    highlight();
+    if(playing)start();
+  }catch{if(seq===sequence)error()}
+}
+for(const item of steps) item.addEventListener('click',()=>{
+  seek(+item.dataset.at,true);
+  if(innerWidth<=930) player.scrollIntoView({block:'nearest'});
+});
+get('play').addEventListener('click',toggle);
+video.addEventListener('click',toggle);
+video.addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();seek(video.currentTime+(e.key==='ArrowRight'?5:-5),!video.paused);
+  }
+});
+get('rate').addEventListener('change',e=>video.playbackRate=Number(e.target.value));
+slider.addEventListener('input',()=>seek(Number(slider.value),!video.paused));
+get('full').addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(player.requestFullscreen)await player.requestFullscreen();
+    else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+  }catch{status('此浏览器暂时不能全屏，仍可在页面内观看。')}
+});
+if(!player.requestFullscreen&&!video.webkitEnterFullscreen)get('full').classList.add('hide');
+document.addEventListener('fullscreenchange',()=>{
+  get('full').setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏');
+});
+for(const ev of ['timeupdate','loadedmetadata','seeked','play','pause','ended'])video.addEventListener(ev,highlight);
+video.addEventListener('error',error);
+video.querySelector('source').addEventListener('error',error);
+video.addEventListener('playing',()=>status(''));
+video.controls=false;
+video.muted=true;
+get('tools').hidden=false;
+highlight();
+</script>
+</body>
+</html>
