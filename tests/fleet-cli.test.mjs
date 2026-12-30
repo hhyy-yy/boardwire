@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdtempSync,readFileSync,existsSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve, join} from 'node:path';
@@ -89,6 +90,57 @@ test('独立网表 init 只给未知角色，替换与对照使用显式路径',
   assert.ok(!existsSync(dir('check/candidate.json')));
   assert.ok(!read(dir('check/sheet.html')).includes('端子变更表'));
   assert.match(run([...args,'--board','hub',master,'J1'],2).stderr,/FLEET_USAGE/);
+});
+
+test('换版终端保留原配置标题，用板号、用途和摘要区分同名网表，报告与候选可原样重放', t => {
+  const dir = work(t), alt = work(t);
+  run(['demo','initial','--out',dir('initial')],0);
+  const input = dir('initial/fleet.json');
+  const title = data(input).title;
+  const file = '通信板.enet';
+  writeFileSync(dir(file),readFileSync(resolve(root,'evidence/fleet/eda/radio-b.enet')));
+  writeFileSync(alt(file),readFileSync(resolve(root,'evidence/fleet/eda/radio.enet')));
+  const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12);
+  const flags = ['--bind','radio',dir(file),'--alt','radio',alt(file)];
+  const result = run(['check',input,...flags,'--out',dir('bound')],1);
+  assert.ok(result.stdout.includes('原配置标题 "' + title + '"'));
+  assert.ok(result.stdout.includes('当前绑定 --bind  板号 "radio" / "通信板.enet"  文件摘要前 12 位 ' + hash(dir(file))));
+  assert.ok(result.stdout.includes('对照版 --alt  板号 "radio" / "通信板.enet"  文件摘要前 12 位 ' + hash(alt(file))));
+  assert.ok(result.stdout.includes('未重新绑定的板沿用原配置快照'));
+  assert.ok(!result.stdout.includes(dir('')) && !result.stdout.includes(alt('')));
+  assert.equal(data(dir('bound/fleet.json')).title,title);
+  const after = data(dir('bound/audit.json'));
+  assert.equal(after.report.summary.conflict,2);
+  assert.equal(after.report.wires[1].right.net,'RADIO_TX');
+  run(['check',dir('bound/fleet.json'),'--alternatives',dir('bound/alternatives.json'),'--out',dir('replay')],1);
+  assert.equal(data(dir('replay/audit.json')).reference,after.reference);
+  for (const name of ['fleet.json','candidate.json','continuity.csv','candidate-continuity.csv','sheet.html']) {
+    assert.ok(readFileSync(dir('bound/' + name)).equals(readFileSync(dir('replay/' + name))),name);
+  }
+});
+
+test('单独提供对照板或数组也标明来源，显示时转义控制符，原始文件名不变', t => {
+  const dir = work(t);
+  const suffix = process.platform === 'win32' ? '' : '\x1b[31m\n';
+  const file = '对照\u202e\u0085\u2028' + suffix + '.json';
+  writeFileSync(dir(file),readFileSync(resolve(root,other)));
+  const report = run(['check',config,'--alternatives',dir(file),'--out',dir('report')],1);
+  assert.ok(report.stdout.includes('原配置标题 "' + data(resolve(root,config)).title + '"'));
+  assert.ok(report.stdout.includes('对照板数组 --alternatives  板号 "B" / "对照\\u{202e}\\u{85}\\u{2028}'));
+  assert.doesNotMatch(report.stdout,/[\u202e\u0085\u2028\u001b]/u);
+  assert.ok(!report.stdout.includes(dir('')));
+  assert.equal(data(dir('report/audit.json')).sources.find(s => s.type === 'alternatives').file,file);
+  const result = run(['check',dir('report/fleet.json')],1);
+  assert.doesNotMatch(result.stdout,/原配置标题|当前绑定|对照板数组/);
+  run(['demo','initial','--out',dir('initial')],0);
+  const alone = run(['check',dir('initial/fleet.json'),'--alt','sensor','evidence/fleet/eda/sensor-b.enet'],0);
+  assert.match(alone.stdout,/原配置标题 "初版整机"/);
+  assert.match(alone.stdout,/对照版 --alt  板号 "sensor" \/ "sensor-b\.enet"/);
+  assert.doesNotMatch(alone.stdout,/当前绑定 --bind/);
+  const current = run(['check',dir('initial/fleet.json'),'--bind','sensor','evidence/fleet/eda/sensor-b.enet'],1);
+  assert.match(current.stdout,/原配置标题 "初版整机"/);
+  assert.match(current.stdout,/当前绑定 --bind  板号 "sensor" \/ "sensor-b\.enet"/);
+  assert.doesNotMatch(current.stdout,/对照版 --alt|对照板数组/);
 });
 
 test('无歧义输入、白名单选项和异常文件均有退出码，CLI 不能由配置注入', t => {

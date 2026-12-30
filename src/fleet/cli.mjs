@@ -21,6 +21,7 @@ const usage = [
   'node bin/boardwire.mjs fleet init --board 板号 文件 J1,J2 --board 板号 文件 J3',
   '    [--link 线束号 左板号 左位号 右板号 右位号] [--title 名称] [--out 新目录]',
   '可重复提供 --board、--link、--bind、--alt。工程为已保存的 .eprj3，可加 --cli 可执行文件。',
+  '换版时保留原配置标题。请核对终端列出的当前绑定、对照板号和来源文件。',
   'init 仅生成未知角色的草稿。--link 明确要求两座按同针号接线，实际压接顺序仍须核对。',
   '只在指定 --out 时写出文件。每次选择新目录，按当前版判定返回 0 匹配、1 冲突、3 待确认，错误返回 2。',
   '若带 --measure，实测和设计取较严重结果。纸面匹配不表示实物安全。',
@@ -184,6 +185,35 @@ function resolveDesign(opts, boardPaths, input) {
   return {fleet,alternatives};
 }
 
+// Escape the display only. The audit, replayable design and continuity
+// template must keep their original file names, title and content hashes.
+function quoted(value) {
+  return JSON.stringify(value).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,
+    ch => '\\u{' + ch.codePointAt(0).toString(16) + '}');
+}
+
+function bindingNotes(opts, records, alternatives) {
+  if (!opts.bind.length && !opts.alt.length && !opts.alternatives) return [];
+  const source = r => quoted(r.file) + '  ' + (r.type === 'live' ? '导出网表' : '文件') +
+    '摘要前 12 位 ' + r.sha256.slice(0,12);
+  const lines = ['原配置  ' + source(records.find(r => r.type === 'path')) + '  未重新绑定的板沿用原配置快照。'];
+  for (const kind of ['bind','alt']) {
+    for (const record of records) {
+      for (const binding of record.bindings ?? []) {
+        if (binding.kind !== kind) continue;
+        const label = kind === 'bind' ? '当前绑定 --bind' : '对照版 --alt';
+        lines.push(label + '  板号 ' + quoted(binding.board) + ' / ' + source(record));
+      }
+    }
+  }
+  const array = records.find(r => r.type === 'alternatives');
+  if (array) {
+    const ids = alternatives.map(board => quoted(board.id)).join('、');
+    lines.push('对照板数组 --alternatives  ' + (ids ? '板号 ' + ids : '空数组') + ' / ' + source(array));
+  }
+  return lines;
+}
+
 export async function runFleet(args) {
   if (!args.length || args.includes('--help') || args.includes('-h')) { console.log(usage); return 0; }
   const opts = parse([...args]);
@@ -207,8 +237,11 @@ export async function runFleet(args) {
     const measurement = opts.measure ? checkMeasurements(fleet, inputs.documents.csv) : null;
     const statuses = [report.status,measurement?.status];
     code = statuses.includes('conflict') ? 1 : statuses.includes('review') ? 3 : 0;
-    messages.push('板间对线  ' + fleet.title + '  /  ' + fleet.boards.length + ' 块板  ' +
+    const notes = bindingNotes(opts, inputs.records, alternatives);
+    const label = notes.length ? '原配置标题 ' + quoted(fleet.title) : fleet.title;
+    messages.push('板间对线  ' + label + '  /  ' + fleet.boards.length + ' 块板  ' +
       fleet.harnesses.length + ' 条线束  ' + report.summary.total + ' 根线');
+    messages.push(...notes);
     messages.push('当前线序  ' + verdictText(report));
     for (const w of report.wires) {
       if (w.status === 'pass') continue;
@@ -246,7 +279,7 @@ export async function runFleet(args) {
     for (const [name, text] of files) {
       await writeFile(join(target,name),text,{flag:'wx', mode:0o600});
     }
-    messages.push('新建 ' + files.size + ' 个文件  ' + target);
+    messages.push('新建 ' + files.size + ' 个文件  输出目录 ' + quoted(isAbsolute(opts.out) ? basename(target) : opts.out));
   }
   console.log(messages.join('\n'));
   return code;
