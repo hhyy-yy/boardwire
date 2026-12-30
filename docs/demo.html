@@ -138,7 +138,7 @@ header .offline{display:none}.chapter{align-items:flex-start;flex-direction:colu
   <div class="watch">
     <section class="media" aria-label="实机演示">
       <div id="player">
-      <video controls playsinline preload="metadata" poster="images/boardwire-2-cover.png" id="video" aria-label="板间对线实机演示，中文字幕，无声" tabindex="0">
+      <video controls playsinline preload="none" poster="images/boardwire-2-cover.png" id="video" aria-label="板间对线实机演示，中文字幕，无声" tabindex="0">
         <source src="BoardWire-2-demo.mp4" type="video/mp4">
         <a href="BoardWire-2-demo.mp4">下载 MP4</a>
       </video>
@@ -155,8 +155,8 @@ header .offline{display:none}.chapter{align-items:flex-start;flex-direction:colu
       </div>
       </div>
       <p id="fallback" hidden>此处未能播放。可下载 MP4，或打开下方的图文复现说明。</p>
-      <div class="dock"><span>实机演示　·　1080p　·　中文字幕，无声</span>
-        <div><a href="BoardWire-2-demo.mp4" download>下载视频</a><a href="BoardWire-2.zh-CN.srt" download>字幕 SRT</a></div>
+      <div class="dock"><span>实机演示　·　中文字幕，无声</span>
+        <div><a href="BoardWire-2-demo.mp4" download>下载视频 1080p</a><a href="BoardWire-2.zh-CN.srt" download>字幕 SRT</a></div>
       </div>
     </section>
     <section class="chapters" aria-labelledby="chapters-h">
@@ -219,39 +219,174 @@ const start=async()=>{
   }
 };
 const toggle=()=>{if(video.paused)start();else video.pause()};
-let fullCopy,sequence=0;
-const canSeek=t=>{
-  for(let i=0;i<video.seekable.length;i++)
-    if(t>=video.seekable.start(i)&&t<=video.seekable.end(i)+.01)return true;
-  return false;
-};
-async function seek(t,playing){
+// Keep the full MP4 available as a download and as a native fallback. On a
+// static host, short independently decodable fragments allow random access
+// even if the host always serves whole files instead of HTTP byte ranges.
+let stream=null;
+let nextAt=null;
+let sequence=0;
+function nativeVideo(time=0,resume=false){
+  if(stream)stream.stop=true;
+  stream=null;
+  nextAt=null;
+  if(time>0&&location.protocol!=='file:'){
+    // Switching away from a MediaSource must preserve the viewer's chapter
+    // even on a server that cannot seek inside an ordinary remote MP4.
+    seek(time,resume,true);
+    return;
+  }
+  video.preload='metadata';
+  video.src=video.querySelector('source').src;
+  video.playbackRate=Number(get('rate').value);
+  video.currentTime=time;
+  if(resume)start();
+}
+async function readPart(file,asJson=false,job={}){
+  if(!/^(index\.json|(?:init|clip-\d+)-[a-f0-9]{10}\.mp4)$/.test(file))throw Error('Invalid part name');
+  for(let attempt=0;attempt<2;attempt++){
+    const ac=new AbortController();
+    job.abort=()=>{job.cancelled=true;ac.abort()};
+    const timer=setTimeout(()=>ac.abort(),38000);
+    try{
+      const r=await fetch('stream/'+file+(asJson?'?v=3':''),{signal:ac.signal});
+      if(!r.ok)throw Error('Video response '+r.status);
+      return asJson?await r.json():await r.arrayBuffer();
+    }catch(err){if(attempt||job.cancelled)throw err}
+    finally{clearTimeout(timer)}
+  }
+}
+function fallback(){
+  const current=nextAt??video.currentTime, resume=!video.paused;
+  status('正在切换至完整视频…');
+  nativeVideo(current,resume);
+}
+function runStream(){
+  if(location.protocol==='file:'||!window.MediaSource){nativeVideo();return}
+  const media=new MediaSource();
+  const s={media,done:new Set(),pending:new Map(),queue:[],stop:false,append:null};
+  stream=s;
+  const fail=()=>{if(stream===s&&!s.stop)fallback()};
+  function drain(){
+    // A network response can arrive between update and updateend. Keep the
+    // fragment ID reserved until its own updateend has been processed.
+    if(!s.append||s.stop||s.writing!==undefined||s.append.updating||!s.queue.length||media.readyState==='closed')return;
+    const [key,buf]=s.queue.shift();
+    s.writing=key;
+    try{s.append.appendBuffer(buf)}catch{fail()}
+  }
+  function request(index){
+    if(s.stop||index<0||index>=s.list.length||s.done.has(index)||s.pending.has(index))return;
+    const job={};
+    s.pending.set(index,job);
+    readPart(s.list[index][1],false,job).then(buf=>{
+      job.received=true;
+      if(!s.stop&&!job.cancelled){s.queue.push([index,buf]);drain()}
+    }).catch(()=>{if(!job.cancelled)fail()});
+  }
+  s.fill=()=>{
+    if(!s.list||s.stop)return;
+    const t=nextAt??video.currentTime;
+    let index=0;
+    while(index+1<s.list.length&&s.list[index+1][0]<=t+.001)index++;
+    // Let the requested chapter reach the decoder before prefetching.
+    // Cancel obsolete transfers when a viewer moves the playhead.
+    for(const [key,job] of s.pending){
+      if(!job.received && (key<index || key>index+2 || (!s.done.has(index)&&key!==index))){
+        job.abort();
+        s.pending.delete(key);
+      }
+    }
+    request(index);
+    if(!s.done.has(index)||video.paused)return;
+    request(index+1);
+    if(s.done.has(index+1))request(index+2);
+  };
+  media.addEventListener('sourceopen',async()=>{
+    try{
+      const map=await readPart('index.json',true);
+      const mime='video/mp4; codecs="'+map.codec+'"';
+      if(!MediaSource.isTypeSupported(mime)||!Array.isArray(map.parts)||!map.parts.length||map.duration!==125.76)throw Error();
+      if(s.stop)return;
+      const buf=media.addSourceBuffer(mime);
+      s.append=buf;
+      buf.addEventListener('error',fail);
+      buf.addEventListener('updateend',()=>{
+        if(s.stop)return;
+        const key=s.writing;
+        s.writing=undefined;
+        if(key===-1){
+          media.duration=map.duration;
+          s.list=map.parts;
+          if(nextAt!==null)video.currentTime=nextAt;
+          s.fill();
+        }else{
+          s.done.add(key);
+          s.pending.delete(key);
+          s.fill();
+          // A viewer may jump straight to the last chapter. Close that
+          // timeline too. A later append automatically reopens the source.
+          if(!s.pending.size && s.done.has(s.list.length-1) && media.readyState==='open')media.endOfStream();
+        }
+        drain();
+      });
+      s.queue.push([-1,await readPart(map.init)]);
+      drain();
+    }catch{fail()}
+  },{once:true});
+  video.preload='auto';
+  video.src=URL.createObjectURL(media);
+}
+let fullCopy;
+async function seek(t,playing,full=false){
   const seq=++sequence;
   const time=Math.max(0,Math.min(duration(),t));
   try{
-    // A static server may only return a full MP4. On a seek, load that copy
-    // once if byte ranges are unavailable, then let the browser seek locally.
-    if(location.protocol!=='file:' && !video.src.startsWith('blob:') &&
-       time>0 && (fullCopy || !canSeek(time))){
-      video.pause();
-      status('正在载入完整视频，以便跳转章节…');
-      if(!fullCopy){
+    if(stream){
+      nextAt=time;
+      if(stream.list)video.currentTime=time;
+      stream.fill();
+    }else{
+      // Native video on a server without range support needs one local copy.
+      if(full || (location.protocol!=='file:'&&!video.src.startsWith('blob:')&&
+         time>0&&(!video.seekable.length||video.seekable.end(video.seekable.length-1)<time))){
+        video.pause();
+        status('正在载入完整视频，以便跳转章节…');
         const src=video.querySelector('source').src;
-        fullCopy=fetch(src).then(r=>{if(!r.ok)throw Error();return r.blob()})
+        video.removeAttribute('src');video.preload='none';video.load();
+        fullCopy??=fetch(src).then(r=>{if(!r.ok)throw Error();return r.blob()})
           .then(b=>URL.createObjectURL(b)).catch(err=>{fullCopy=undefined;throw err});
+        const url=await fullCopy;
+        if(seq!==sequence)return;
+        video.preload='auto';
+        video.src=url;
+        video.playbackRate=Number(get('rate').value);
       }
-      const url=await fullCopy;
       if(seq!==sequence)return;
-      video.src=url;
-      video.playbackRate=Number(get('rate').value);
+      status('');
+      video.currentTime=time;
     }
-    if(seq!==sequence)return;
-    status('');
-    video.currentTime=time;
     highlight();
     if(playing)start();
   }catch{if(seq===sequence)error()}
 }
+for(const ev of ['timeupdate','play','waiting','seeking','loadedmetadata']){
+  video.addEventListener(ev,()=>{if(stream)stream.fill()});
+}
+video.addEventListener('seeked',()=>{
+  if(nextAt!==null&&Math.abs(nextAt-video.currentTime)<.16)nextAt=null;
+  if(stream)stream.fill();
+});
+video.addEventListener('waiting',()=>{
+  if(video.ended)return;
+  status('正在载入所选片段…');
+  const time=video.currentTime;
+  if(duration()-time<.21)setTimeout(()=>{
+    if(stream?.media.readyState==='ended' && !video.paused && !video.seeking &&
+       video.readyState<3 && video.currentTime===time)video.currentTime=duration();
+  },650);
+});
+video.addEventListener('ended',()=>status(''));
+video.addEventListener('canplay',()=>status(''));
 for(const item of steps) item.addEventListener('click',()=>{
   seek(+item.dataset.at,true);
   if(innerWidth<=930) player.scrollIntoView({block:'nearest'});
@@ -278,12 +413,13 @@ document.addEventListener('fullscreenchange',()=>{
   get('full').setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏');
 });
 for(const ev of ['timeupdate','loadedmetadata','seeked','play','pause','ended'])video.addEventListener(ev,highlight);
-video.addEventListener('error',error);
+video.addEventListener('error',()=>{if(stream)fallback();else error()});
 video.querySelector('source').addEventListener('error',error);
 video.addEventListener('playing',()=>status(''));
 video.controls=false;
 video.muted=true;
 get('tools').hidden=false;
+runStream();
 highlight();
 </script>
 </body>
