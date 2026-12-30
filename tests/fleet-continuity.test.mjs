@@ -192,3 +192,25 @@ test('纸面判定和手填记录独立，通断一致不能覆盖缺项或电�
   assert.equal(result.summary.total, 1);
   assert.deepEqual(checkFleet(f), before);
 });
+
+test('1024 行模板可往返，512 端观测只影响同一座的记录，拒绝第 513 端', () => {
+  const fleet = fixture();
+  for (const b of fleet.boards) b.connectors = [];
+  fleet.harnesses = [];
+  const pins = Array.from({ length: 512 }, (_, i) => String(i));
+  for (let i = 0; i < 8; i++) {
+    const ref = 'J' + i;
+    for (const b of fleet.boards) b.connectors.push(connector(ref, pins));
+    fleet.harnesses.push({
+      id: '线束' + i, name: '多座', left: site('L', ref), right: site('R', ref),
+      wires: pins.slice(0, 128).map(id => ({ id, left: id, right: id })),
+    });
+  }
+  const answers = Array.from({ length: 1024 }, (_, i) => String(i % 128));
+  assert.equal(checkMeasurements(fleet, fill(fleet, answers, '\r\n') + '\r\n').summary.pass, 1024);
+  answers[0] = pins.join('|');
+  assert.deepEqual(checkMeasurements(fleet, fill(fleet, answers)).summary,
+    { total: 1024, pass: 896, review: 0, conflict: 128 });
+  answers[0] += '|extra';
+  assert.throws(() => checkMeasurements(fleet, fill(fleet, answers)), { code: 'INVALID_MEASUREMENT' });
+});

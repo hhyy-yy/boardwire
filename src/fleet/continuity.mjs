@@ -34,7 +34,7 @@ function expected(fleet) {
 }
 
 function quote(cell) {
-  return /[",]/.test(cell) ? '"' + cell.replaceAll('"', '""') + '"' : cell;
+  return /[",;]/.test(cell) ? '"' + cell.replaceAll('"', '""') + '"' : cell;
 }
 
 export function measurementTemplate(fleet) {
@@ -150,11 +150,17 @@ function verdict(record, right) {
 export function checkMeasurements(fleet, csvText) {
   const sheet = expected(fleet);
   const records = recordsFor(fleet, sheet, csvText);
-  const claims = new Map();
-  function claim(row, end, pin) {
-    const key = JSON.stringify([end.board, end.ref, pin]);
-    if (!claims.has(key)) claims.set(key, []);
-    claims.get(key).push(row);
+  const claims = new Map(), repeated = new Set();
+  // Store a board and connector ID once per socket, not once per reported
+  // contact. A multi-contact record may name as many as 512 targets.
+  function claim(row, end, pins) {
+    const key = JSON.stringify([end.board, end.ref]);
+    if (!claims.has(key)) claims.set(key, new Map());
+    const socket = claims.get(key);
+    for (const pin of pins) {
+      if (socket.has(pin)) repeated.add(socket.get(pin)).add(row);
+      else socket.set(pin, row);
+    }
   }
   const rows = sheet.map(item => {
     const { harness, id, left, right } = item.wire;
@@ -162,13 +168,11 @@ export function checkMeasurements(fleet, csvText) {
     const [status, reason] = verdict(record, right.pin);
     const row = { harness, id, left: left.pin, right: right.pin, measured: record?.measured ?? '', status, reason };
     if (record?.pins?.length) {
-      claim(row, left, left.pin);
-      for (const target of record.pins) claim(row, right, target);
+      claim(row, left, [left.pin]);
+      claim(row, right, record.pins);
     }
     return row;
   });
-  const repeated = new Set();
-  for (const group of claims.values()) if (group.length > 1) for (const row of group) repeated.add(row);
   for (const row of repeated) {
     row.reason = (row.status === 'conflict' ? row.reason : '') + '多条导通记录共用同一物理针，请复核重复落针或短接。';
     row.status = 'conflict';
