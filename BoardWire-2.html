@@ -1,0 +1,2973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-FwU4kUmpDxHZkNZ9lnKma3/PExrLgo6HxmgEwQB6fho='; style-src 'sha256-mkGjYspb9kwHCIQx+D8NMaTOUsjglrYVlfjMZMCFGfE='; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="从嘉立创 EDA 网表检查多板线束，核对方向、电压域、共网和版本兼容性，计算最少需要改动的端子。">
+<title>板间对线 · BoardWire</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23086153'/%3E%3Cpath d='M7 12h8l10 16h8M7 28h8l10-16h8' stroke='%23bbffcf' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;--base:#f3f6f5;--ink:#152f2e;--mint:#066a57;--line:#dce5e2;--slate:#546b67;--panel:#fff;--pale:#e6f3ed;--focus:#07836c;--red:#b93720;--orange:#875604;--dark:#102f2d;--rail:213px;--gap:20px;font-size:16px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--base);font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);line-height:1.55;scrollbar-gutter:stable}
+body,p,h1,h2,h3,ul{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:4px}
+button:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,.filepick:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #4598ee;outline-offset:2px}
+h1{font-size:1.72rem;line-height:1.3;letter-spacing:.01em}
+h1:focus{outline:none}
+h2{font-size:1.12rem;display:flex;gap:9px;align-items:center;line-height:1.45}
+h3{font-size:1.04rem;display:flex;align-items:center;gap:9px}
+p,h1,h2,h3,code,small,span,td,th,label,b,strong,.item{overflow-wrap:anywhere}
+small{display:block;color:var(--slate);font-size:.84rem;line-height:1.55}
+b,strong{font-weight:650}
+code{font:500 .91rem/1.55 "Cascadia Code",Consolas,ui-monospace,monospace}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.ic{display:inline-block;flex:none;vertical-align:middle;pointer-events:none}
+.muted,.subtitle{color:var(--slate)}.brief{font-size:.875rem}.mini{font-size:.92rem}.red{color:var(--red)!important}.amber{color:var(--orange)}
+.btn,.icon,.filepick,.select select,input[type=text],textarea{border:1px solid #ccd9d5;background:white;border-radius:8px}
+.btn,.icon,.filepick{padding:9px 14px;min-height:40px;font-size:.92rem;line-height:1.3;font-weight:550;white-space:nowrap}
+.icon{padding:8px;background:transparent;border-color:transparent;color:var(--slate)}
+.btn:hover:not(:disabled),.icon:hover:not(:disabled),.filepick:hover{background:#eff5f2;border-color:#afc9bf}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:white;box-shadow:0 1px 2px #00473518}
+.btn.primary:hover:not(:disabled){background:#045646;border-color:#045646}
+.btn.mutedbtn{background:white}
+.btn.wide{width:100%;min-height:44px}
+.btn.textbtn{border:0;padding:5px 6px;color:var(--mint);background:none;font-size:.9rem;min-height:33px}
+.btn.textbtn:hover{background:var(--pale)}
+.select{display:inline-flex;position:relative;align-items:center;max-width:100%;min-width:0;vertical-align:middle}
+.select select{appearance:none;cursor:pointer;padding:8px 34px 8px 12px;font-size:.92rem;line-height:1.55;max-width:100%;width:100%;text-overflow:ellipsis;min-height:40px}
+.select .ic{position:absolute;right:11px;pointer-events:none;color:var(--slate)}
+.row,.actions,.item,.bar,.top,.context,.planhead{display:flex;align-items:center;gap:10px}
+.row,.actions{flex-wrap:wrap}
+.item,.bar,.top,.context,.planhead{justify-content:space-between}
+#side{position:fixed;left:0;top:0;height:100dvh;width:var(--rail);padding:28px 14px 22px;background:var(--dark);color:#f6fffc;display:flex;flex-direction:column;z-index:5;overflow:auto}
+.brand{padding:0 9px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.2rem;letter-spacing:.04em}
+.brandmark{display:grid;place-items:center;width:41px;height:41px;border-radius:11px;background:#9de6c7;color:#0c4335}
+.brand small{color:#b3cbc3;font-weight:500;font-size:.8rem;letter-spacing:.01em}
+.brand small b{background:#2a4e45;padding:1px 5px;color:#c7f9dc;border-radius:4px;margin-left:3px;font:500 .73rem Consolas,monospace}
+nav{display:grid;gap:5px;margin:42px 0 35px}
+.nav{display:flex;align-items:center;justify-content:flex-start;width:100%;color:#bed6cf;gap:13px;font-size:.98rem;font-weight:500;line-height:1.4;padding:14px 17px;border-radius:9px;text-decoration:none}
+.nav.active{background:#235448;color:#fff;font-weight:650}.nav.active .ic{color:#98e7c1}
+.nav:hover{background:#244941;color:white}
+.sidebot{margin-top:auto}
+.sidebot .nav{padding:12px 15px;font-size:.92rem}
+.localnote{font-size:.9rem;padding:15px 14px 18px;color:#c5e7d9;border-bottom:1px solid #ffffff20;margin:0 0 13px;display:flex;gap:10px;align-items:flex-start}
+.localnote small{font-size:.78rem;color:#abc5bf;margin-top:3px}.localnote .ic{color:#94dfb9}
+main{margin-left:var(--rail);min-width:0}
+.top{background:var(--panel);padding:13px clamp(20px,3.3vw,60px);border-bottom:1px solid var(--line);min-height:72px}
+.top .toolbar{gap:7px;flex-wrap:nowrap;min-width:0}
+.top .select{max-width:29vw}
+.top .select select{font-weight:650;line-height:1.4;font-size:1rem;border-color:transparent;background:none;padding-left:4px}
+.top .select select:hover{background:var(--base)}
+.sample,.edited,.step{padding:3px 8px;color:#315e53;background:#e9f2ee;border-radius:6px;font-size:.81rem;font-weight:550;white-space:nowrap}
+#quickhelp{display:none}
+.container{max-width:1520px;padding:26px clamp(20px,3.3vw,60px) 38px;margin:auto}
+.context{margin-bottom:22px;gap:12px}
+.subtitle{font-size:.95rem;margin-top:5px}
+.tools{flex-shrink:0}
+.panel{border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 5px #19383203;min-width:0}
+.inset{padding:20px 23px}
+.panel>.inset p,.panel.inset p{margin:9px 0 0}
+.panel.inset .row:not(:first-child){margin:15px 0 0}
+.stats{display:grid;align-items:center;grid-template-columns:minmax(245px,1.72fr) repeat(4,1fr);padding:19px 0;min-height:96px}
+.design-meta{display:flex;align-items:center;gap:15px;padding-left:24px}
+.design-meta strong{font-size:1.02rem}
+.design-meta small{font-size:.9rem;margin-top:4px}
+.design-meta i{margin:0 4px;color:#6f8a80;font-style:normal}
+.tile-icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#e5f4ed;color:var(--mint)}
+.stat{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:clamp(18px,3.2vw,55px);border-left:1px solid var(--line);gap:3px;line-height:1.35;color:#526863}
+.stat b{font-size:1.72rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.18}
+.stat span{font-size:.9rem;color:var(--slate)}
+.stat.conflict b,.stat.missing b{color:var(--red)}.stat.pass b{color:var(--mint)}.stat.review b{color:var(--orange)}
+.workgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,25vw,370px);gap:var(--gap);margin-top:var(--gap);align-items:start}
+.bar{padding:17px 22px;min-height:64px}
+.panel>.bar+.inset{padding-top:0}
+.cabtabs{display:flex;overflow-x:auto;padding:0 20px;border-bottom:1px solid var(--line);gap:22px}
+.cabtab{white-space:nowrap;display:inline-flex;gap:6px;font-weight:500;color:#516d65;border-bottom:3px solid transparent;padding:6px 2px 11px;font-size:.95rem}
+.cabtab b{font-family:Consolas,monospace;font-size:1rem}
+.cabtab.on,.cabtab:hover{color:var(--mint)}
+.cabtab.on{border-color:var(--mint);font-weight:650}
+.traces{background-color:#f7faf9;background-image:radial-gradient(circle,#ceddd8 0.8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);padding:16px;border-radius:11px;overflow:auto;max-height:630px}
+.traces svg{display:block;width:100%;min-width:584px;height:auto}
+.traces [data-trace]{cursor:pointer}
+.traces [data-trace]:hover{opacity:.83}
+.wiring .traces{margin:18px 20px 14px}
+.detail{border-radius:9px;margin:0 20px 20px;padding:13px 15px;color:#33574f;background:#eaf7f1}
+.detail>div{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:.93rem}
+.detail p{font-size:.92rem;line-height:1.7;margin-top:6px}
+.detail.conflict{background:#fff3ee;color:#803c2c}.detail.review{background:#fff7dc;color:#634814}
+.detail code{opacity:.89;font-size:.85rem}
+.flag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;font-size:.86rem;line-height:1.4;font-weight:600}
+.flag.pass{color:#086953;background:#def3e9}.flag.review{color:#805409;background:#fff0c9}.flag.conflict{color:#ad321f;background:#ffe5db}
+.plan{padding:17px 20px 20px}
+.planhead{margin-bottom:15px}.planhead h2 .ic{color:var(--mint)}
+.planhead .icon{min-height:32px;padding:5px}
+.switch{display:flex;gap:2px;border-radius:9px;background:#edf2f0;padding:4px}
+.switch .btn{flex:1;font-size:.91rem;border:1px solid transparent;background:none;color:var(--slate);min-height:35px;padding:6px 0}
+.switch .btn.on{background:white;border-color:#dbe5df;box-shadow:0 1px 3px #16372f10;color:var(--mint);font-weight:650}
+.planresult{background:#eaf7f0;color:#125344;padding:16px 17px;margin:15px 0;border-radius:11px;font-size:.95rem}
+.planresult.stop{color:#764917;background:#fff4df}
+.planresult p:last-child{font-size:.89rem}
+.planresult h3{margin-bottom:7px}
+.big{font-size:1.03rem;margin:0 0 6px;font-weight:600}
+.big b{font-size:2.25rem;font-weight:650;line-height:1.32;vertical-align:-.08em;margin-right:4px}
+.moves{list-style:none;padding:0;font-size:.93rem;margin:10px 0 15px;max-height:300px;overflow:auto}
+.moves li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid #e6ece9;padding:9px 2px;color:#4c625c}
+.moves li:last-child{border-bottom:0}.moves b{color:#233e39}
+.moves code{font-size:.96rem}.moves code strong{color:var(--mint);font-weight:700}
+.moves code span{color:#6a807a}
+.minoralert{width:100%;border-radius:8px;color:#805212;background:#fff6df;padding:11px 13px;gap:10px;text-align:left;justify-content:flex-start;font-size:.88rem}
+.minoralert .ic{align-self:flex-start;margin-top:2px}.minoralert:hover{background:#ffefc9}
+.planfoot{display:grid;margin-top:17px;gap:10px}.plan .amber{font-size:.9rem;margin-bottom:12px}
+.ledger,.duo,.notice{margin-top:var(--gap)}
+.ledger,.panel{overflow:hidden}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.duo .btn{margin-top:15px}
+.notice{border-radius:10px;display:flex;align-items:flex-start;gap:10px;background:#e2f0eb;border:1px solid #c6ddd4;color:#2d584c;padding:13px 17px;font-size:.94rem}
+.notice .ic{margin-top:2px}.notice.alert,.problem{color:#8b391e;background:#fff1e6;border-color:#f5d4b7}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;line-height:1.55;font-size:.92rem}
+th{background:#f5f8f7;color:var(--slate);font-weight:550;white-space:nowrap;font-size:.88rem}
+td,th{padding:12px 18px;border-bottom:1px solid #e6ecea;vertical-align:middle}
+td{max-width:330px}
+td small{margin-top:2px}.lines td b{font:600 .96rem Consolas,monospace}
+.lines .select{min-width:96px}.lines select{font:500 .9rem Consolas,monospace}
+.wireid{padding:3px 10px;font:600 .98rem/1.6 Consolas,monospace;color:#145444;background:#e6f2ed;border-radius:5px}
+.lines{min-width:750px}
+.marked,.lines tr:hover{background:#f7faf9}
+.lines .icon[aria-pressed=true]{background:#ffeac1;color:#755525}
+td .btn{font-size:.89rem}
+td .statusbtn{padding:0;white-space:nowrap}
+.version-table,.roles-table,.metertable{min-width:760px}
+.version-table td:first-child{max-width:315px}
+.version-table td .flag{margin:2px 0}
+.roles-table .unresolved{background:#fffbec}
+.rolehead{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap}
+.rolehead.panel.inset .row{margin:0}
+footer{display:flex;justify-content:space-between;gap:12px;margin-top:24px;color:#5d746d;font-size:.84rem;flex-wrap:wrap}
+label{font-size:.92rem;font-weight:550;display:grid;gap:8px;min-width:0}
+label.inline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;color:#34544a;cursor:pointer}
+input,textarea{min-width:0}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--mint);margin:0}
+input[type=text],textarea{padding:10px 12px;font-weight:400;font-size:1rem;width:100%;line-height:1.5}
+textarea{resize:vertical;font:400 .9rem/1.65 Consolas,monospace;white-space:pre-wrap}
+.filepick{position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.filepick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#feedback{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border-radius:10px;z-index:9;display:none;color:white;background:#123f34;box-shadow:0 3px 12px #0e343331;font-size:.93rem;max-width:min(560px,90vw);width:max-content;overflow-wrap:anywhere}
+#feedback.show{padding:12px 20px;display:block}#feedback.problem{background:#872c18}
+dialog{border:1px solid #ccdcd6;width:min(700px,calc(100vw - 30px));max-width:100%;border-radius:17px;max-height:90dvh;color:var(--ink);padding:0;box-shadow:0 20px 75px #0c292c22;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+body:has(dialog[open]){overflow:hidden}
+dialog::backdrop{background:#0b24276e;backdrop-filter:blur(2px)}
+.dlgtitle{display:flex;justify-content:space-between;align-items:center;padding:15px 19px 15px 25px;border-bottom:1px solid var(--line)}
+.dlgtitle h2{font-size:1.16rem}.dlgbody{padding:21px 25px 26px;overflow-y:auto;overscroll-behavior:contain}
+.dlgbody>:first-child{margin-top:0}.dlgbody>:last-child{margin-bottom:0}
+.dlgbody p{color:#3c5751;margin:10px 0;line-height:1.75}
+.dlgbody p.notice{margin-top:15px}
+.dlgbody .bar{padding:0;min-height:44px;margin:5px 0}
+.dlgbody .row{margin:18px 0 13px}
+.dlgbody h3{margin-top:18px}.dlgbody .bar h3{margin:0}
+.dlgbody .select{width:100%}.dlgbody>label{margin-top:17px}
+.dlgbody .moves{background:#f5f9f8;padding:6px 14px;border-radius:8px}
+.dlgbody .traces{margin:12px 0 20px}
+.dlgbody .traces svg{min-width:560px}
+.item{padding:14px 0;border-bottom:1px solid var(--line);gap:16px}
+.item>div{min-width:0}
+.item div small{margin-top:4px}
+#dialog-alert:not(:empty){padding:12px 22px;background:#fff5df;color:#7a450d;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+.actions{justify-content:flex-end;margin-top:22px}
+.parts{max-height:270px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px;margin:14px 0;padding:3px}
+.parts label{background:#f3f7f5;padding:11px;border-radius:7px}
+.parts label:has(:checked){background:#def4e7;color:#115d47}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.choose button{justify-content:flex-start;text-align:left;align-items:flex-start;padding:15px;border-radius:10px;border:1px solid var(--line);gap:12px}
+.choose button .ic{color:var(--mint);margin-top:3px}.choose small{margin-top:5px}
+.choose button:hover{background:#eef7f3}
+.edit-lines table{min-width:493px}.edit-lines{max-height:48vh}
+.edit-lines input[type=text]{min-width:50px;padding:8px;max-width:94px}
+.edit-lines td,.edit-lines th{padding:7px}
+.edit-lines select{max-width:189px}.edit-lines .select{min-width:128px}
+@media(min-width:1600px){.workgrid{grid-template-columns:minmax(0,1fr) 360px}.wiring .traces{margin:20px 25px}.detail{margin:0 25px 22px}}
+@media(max-width:1350px){:root{--rail:191px;--gap:16px}.brand{gap:9px}.container{padding:24px 26px}.top{padding:13px 26px}.workgrid{grid-template-columns:minmax(0,1fr) 293px}
+.plan{padding:15px 17px 17px}.wiring .traces{margin:14px;padding:11px}.detail{margin:0 14px 14px}.stat{padding-left:24px}
+td,th{padding:11px 14px}.bar{padding:15px 18px;min-height:57px}.traces svg{min-width:535px}}
+@media(max-width:1150px){:root{--rail:0px}
+#side{position:relative;width:100%;height:auto;flex-direction:row;align-items:center;padding:11px 23px;justify-content:space-between;overflow:visible}
+nav{display:flex;margin:0;gap:3px}.nav{font-size:.91rem;white-space:nowrap;padding:12px 15px;gap:7px;width:auto}
+.brand{padding:0;font-size:1.08rem}.brandmark{width:36px;height:36px}.brand small{font-size:.72rem}
+.sidebot{display:none}#quickhelp{display:inline-flex}.top{min-height:62px;padding:10px 23px}.container{padding:20px 22px}.context{margin-bottom:18px}
+.stats{padding:14px 0;min-height:81px}.traces svg{min-width:489px}.stat b{font-size:1.58rem}}
+@media(max-width:950px){.workgrid{grid-template-columns:1fr}
+.plan{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px 25px}
+.planhead,.planresult,.planfoot,.plan .moves,.plan .amber{margin:0}.planresult{align-self:stretch}
+.planfoot{grid-column:1/-1;grid-template-columns:1fr 1fr}.plan .minoralert,.plan .amber{grid-column:1/-1}.plan .minoralert br{display:none}.minoralert u{margin-left:14px}
+.top .select{max-width:40vw}.stats{grid-template-columns:minmax(222px,1.65fr) repeat(4,1fr)}.design-meta{padding-left:16px;gap:11px}
+.stat{padding-left:19px}.tile-icon{width:38px;height:38px}.nav{padding:11px 12px}.traces svg{min-width:0}
+.wiring .traces{padding:12px 17px}.detail p{margin-top:4px}.inset{padding:17px 18px}.duo{grid-template-columns:1fr}.dlgbody .duo{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+#side{display:block;padding:12px 14px 0}.brand{display:flex;gap:10px}.brand>span:last-child{display:flex;align-items:baseline;gap:9px}
+.brandmark{width:30px;height:30px;border-radius:8px}.brandmark .ic{width:23px}
+nav{margin-top:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.nav{padding:9px 1px 11px;justify-content:center;border-radius:7px 7px 0 0;font-size:.9rem}
+.nav .ic{width:17px}.top{padding:11px 14px}.btn,.filepick{font-size:.9rem;padding:8px 11px;gap:6px}
+.top .row{gap:5px;flex-wrap:nowrap}.top .sample{display:none}.top .select{max-width:40vw}
+.top .select select{padding:6px 22px 6px 0;font-size:.93rem}.top .select .ic{right:2px}
+#quickhelp{position:absolute;top:7px;right:10px;z-index:6;color:white}
+.container{padding:18px 13px 26px}.context{align-items:flex-start;margin-bottom:15px}.context .row{gap:5px}
+.tools{flex-shrink:1;min-width:max-content;flex-direction:column;align-items:flex-end}
+h1{font-size:1.38rem}h2{font-size:1.03rem}.subtitle{font-size:.88rem}.tools .btn{font-size:.88rem}
+.stats{grid-template-columns:repeat(4,1fr);gap:11px 0;padding:12px 0}
+.design-meta{grid-column:1/-1;padding-left:14px;gap:8px}.design-meta>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.design-meta strong,.design-meta small{font-size:.87rem;margin:0}
+.tile-icon{width:23px;height:23px;border-radius:6px;background:none}.tile-icon .ic{width:19px}
+.stat{padding-left:0;align-items:center}.stat:nth-child(2){border:0}.stat span{font-size:.84rem}.stat b{font-size:1.38rem}
+.rolehead .row{width:100%}.roles-table td,.lines td{font-size:.88rem}
+:root{--gap:13px}
+.bar{padding:11px 13px;min-height:49px}.cabtabs{padding:0 12px;gap:14px}.cabtab{font-size:.87rem;padding-bottom:9px;gap:4px}
+.wiring .traces{padding:7px;margin:10px}.traces{max-height:470px}.detail{margin:0 10px 12px;padding:11px 12px}
+.panel{border-radius:12px}.plan{gap:12px}.planhead{margin:0}
+.dlgbody{padding:15px}.dlgbody .traces{padding:6px}.dlgbody .traces svg{min-width:0}
+.dlgtitle{padding:9px 10px 9px 15px}.choose{grid-template-columns:1fr}.dlgbody td,.dlgbody th{padding:7px 6px}
+.dlgbody .scroll table{min-width:450px}
+.fieldgroup{gap:10px}.dlgbody .duo{grid-template-columns:1fr}
+}
+@media(max-width:545px){
+.nav{font-size:.85rem}.nav .ic{display:none}.top .btn{min-height:37px;padding:7px 10px}
+.top .toolbar .icon{padding:5px}
+.top .row:last-child{flex-shrink:0}
+.plan{display:block}.plan .switch,.planfoot,.planresult,.plan .moves,.plan .minoralert{margin-top:12px}.plan .amber{margin-top:10px}
+.planfoot{grid-template-columns:1fr}.planfoot .btn{font-size:.94rem}
+.minoralert u{margin-left:8px}.detail p{font-size:.87rem}
+.choose button{padding:11px}.dlgbody p{font-size:.94rem}.inset{padding:15px}
+.dlgbody .moves code{font-size:.85rem}.dlgbody .moves{padding:5px 9px}.actions{gap:7px}
+.cabtabs{gap:12px}.version-table,.roles-table,.metertable{min-width:645px}
+td,th{padding:11px}.top .icon{min-height:32px}
+footer{font-size:.8rem}
+}
+@media(max-width:390px){.top .btn .ic,.tools .ic,.design-meta .tile-icon{display:none}.design-meta>div{gap:2px 8px}.container{padding-inline:9px}.top{padding-inline:10px}.top .select{max-width:44vw}.nav{font-size:.81rem}.cabtab{font-size:.81rem}.design-meta small,.design-meta strong{font-size:.82rem}#side{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.sticky{position:sticky;bottom:-2px;padding:15px 0 4px;background:white;box-shadow:0 -6px 12px #ffffffee}
+.dlgbody:has(.sticky){padding-bottom:12px}
+.traces svg{min-width:0}
+@media(min-width:1351px){.planresult{padding:14px 16px}.wiring .traces{margin:16px 19px}.moves li{padding-block:8px}}
+@media(min-width:546px) and (max-width:950px){
+.plan .btn[data-act=preview]{grid-row:3;grid-column:1}
+.plan .moves{grid-column:2;grid-row:2/4}.plan .planfoot{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+.dlgbody .actions.sticky{bottom:-2px;padding:10px 0 2px}.sticky .btn{font-size:.85rem;padding-inline:8px}
+.dlgbody .actions.sticky .ic{display:none}
+main .scroll:not(.edit-lines){overflow:visible}
+main .scroll table{display:block;min-width:0;width:100%}
+main .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main .scroll tbody{display:grid;padding:0 12px 8px}
+main .scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:15px 6px;border-bottom:1px solid var(--line)}
+main .scroll tr.marked{background:#ebf6f1;border-radius:7px}
+main .scroll td{min-width:0;display:block;border-bottom:0;padding:0;max-width:none}
+main .scroll td::before{content:attr(data-col);display:block;font-size:.8rem;color:#546963;margin-bottom:4px}
+main .scroll td small{font-size:.82rem}
+main .lines td:first-child,main .lines td:last-child{display:flex;align-items:center;gap:10px}
+main .lines td:last-child{grid-column:2;grid-row:1;justify-content:flex-end}
+main .lines td:nth-child(5){display:flex;align-items:center;justify-content:flex-end;gap:10px}
+main .lines td:first-child::before,main .lines td:last-child::before,main .lines td:nth-child(5)::before{margin-bottom:0}
+main .lines td:nth-child(4){display:flex;align-items:center;gap:7px;white-space:nowrap}
+.lines .select{min-width:0}.lines select{padding-left:8px}
+main .version-table tr,main .roles-table tr,main .metertable tr{grid-template-columns:1fr}
+main .version-table td,main .roles-table td,main .metertable td{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:start;justify-items:start}
+main .roles-table td small,main .version-table td small{grid-column:2}
+main .version-table td::before,main .roles-table td::before,main .metertable td::before{margin-top:2px}
+main .version-table .textbtn,main .roles-table .textbtn{background:#e5f3ed;padding-inline:14px}
+}
+@media(max-width:390px){main .lines td:nth-child(4){display:block}main .lines td:nth-child(5){align-items:flex-end}.top .select{max-width:46vw}
+.dlgbody .actions.sticky{gap:4px}.sticky .btn{padding:6px;font-size:.8rem}.design-meta>div{gap:5px}}
+.brand small{white-space:nowrap}
+@media(min-width:1151px) and (max-width:1350px){.brand{padding-inline:5px}.brand small{font-size:.76rem}}
+@media(min-width:950px) and (max-width:1350px){.wiring .traces{padding-block:6px}}
+@media(max-width:680px){.top .toolbar .icon{padding:4px}.top .select{max-width:50vw}}
+</style>
+</head>
+<body>
+<noscript>请在支持 JavaScript 的浏览器里打开工作台，或使用项目的命令行入口。</noscript>
+<div id="root"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="feedback" role="status" aria-live="polite"></div>
+<script>(()=>{
+"use strict";const lib=Object.create(null);
+lib["enet.mjs"] = (() => {
+// Keep file parsing independent of the editor. Only fields actually used for
+// connector identity and connectivity are carried into a BoardWire report.
+function problem(code, message) {
+  return Object.assign(new Error(message), { code });
+}
+
+// Syntax belongs to JSON.parse. On valid input, only a string followed by ':' is
+// an object key. A second, non-recursive pass prevents duplicate-key overwrite.
+function rejectDuplicateKeys(text, label) {
+  const objects = [];
+  for (let i = 0; i < text.length; i++) {
+    const token = text[i];
+    if (token === '{') objects.push(new Set());
+    if (token === '}') objects.pop();
+    if (token !== '"') continue;
+    const start = i;
+    while (text[++i] !== '"') {
+      if (text[i] === '\\') i++;
+    }
+    let at = i + 1;
+    while (at < text.length && /\s/.test(text[at])) at++;
+    if (text[at] !== ':') continue;
+
+    const key = JSON.parse(text.slice(start, i + 1));
+    const seen = objects.at(-1);
+    if (seen.has(key)) {
+      throw problem('DUPLICATE_KEY', label + ' 含重复的 JSON 键（第 ' + (start + 1) + ' 个字符），请核对原文件。');
+    }
+    seen.add(key);
+  }
+}
+
+function parseJsonStrict(input, label = '输入') {
+  let text, value;
+  try {
+    if (typeof input === 'string') text = input.replace(/^\uFEFF/, '');
+    else if (input instanceof Uint8Array) text = new TextDecoder('utf-8', { fatal: true }).decode(input);
+    else throw new TypeError();
+    value = JSON.parse(text);
+  } catch {
+    // V8's native SyntaxError can contain a fragment of a private input.
+    throw problem('INVALID_JSON', label + ' 不是有效的 UTF-8 JSON 文件，请检查编码、逗号和括号。');
+  }
+  rejectDuplicateKeys(text, label);
+  return value;
+}
+
+// Identifiers are literal. Treat invisible controls and padding as errors
+// rather than silently changing the network to which a role would apply.
+function isIdentifier(value) {
+  return typeof value === 'string' && value.length > 0 && value.trim() === value &&
+    !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+}
+
+function pinEvidence(ref, pin, info) {
+  if (!isIdentifier(pin) || !isRecord(info)) {
+    throw problem('INVALID_PIN', ref + ' 的 pinInfoMap 含无效的针号或引脚数据。');
+  }
+  const endpoint = ref + '.' + pin;
+  if (info.number !== pin || (Object.hasOwn(info, 'props') && (
+    !isRecord(info.props) ||
+    (Object.hasOwn(info.props, 'Pin Number') && info.props['Pin Number'] !== pin)
+  ))) {
+    throw problem('PIN_NUMBER_MISMATCH', endpoint + ' 的针号记录不一致，请核对 pinInfoMap 键、number 和 Pin Number。');
+  }
+  // An explicit NC is evidence. A missing net field is a malformed export.
+  if (info.net === '' || info.net === null) return { pin, net: '' };
+  if (!isIdentifier(info.net)) {
+    throw problem('INVALID_NET', endpoint + ' 缺少有效的 net 字段，请重新导出原生网表。');
+  }
+  return { pin, net: info.net };
+}
+
+function readEnet(text) {
+  const netlist = parseJsonStrict(text, '网表');
+  if (!isRecord(netlist) || !isRecord(netlist.components)) {
+    throw problem('INVALID_ENET', '原生 .enet 网表必须包含 components 对象，请核对导出格式。');
+  }
+  if (netlist.version !== '2.0.0') {
+    throw problem('UNSUPPORTED_ENET', '网表版本缺失或暂不支持，请导出 2.0.0 版原生 .enet 网表。');
+  }
+
+  return netlist;
+}
+
+function* componentEntries(netlist) {
+  for (const component of Object.values(netlist.components)) {
+    if (!isRecord(component) || !isRecord(component.props)) {
+      throw problem('INVALID_COMPONENT', '网表含无法识别的元器件记录，请核对 components 和 props。');
+    }
+    const designator = component.props.Designator;
+    if (designator !== undefined && designator !== '' && !isIdentifier(designator)) {
+      throw problem('INVALID_REF', '网表中的元器件位号无效，请检查 Designator 是否含首尾空格或控制字符。');
+    }
+    yield { ref: designator, component };
+  }
+}
+
+function readPins(ref, component, { allowEmpty = false } = {}) {
+  if (!isRecord(component.pinInfoMap) || (!allowEmpty && !Object.keys(component.pinInfoMap).length)) {
+    throw problem('EMPTY_PIN_MAP', ref + ' 缺少可用的 pinInfoMap，请检查连接器的引脚定义。');
+  }
+  return Object.entries(component.pinInfoMap).map(([pin, info]) => pinEvidence(ref, pin, info));
+}
+
+// Inventory and single-connector lookup share exactly the same interpretation
+// of a labelled component. Duplicate references remain visible for correction.
+function inspectEnet(text) {
+  const netlist = readEnet(text);
+  const components = [];
+  const occurrences = new Map();
+  let unlabeled = 0;
+  for (const { ref, component } of componentEntries(netlist)) {
+    if (!ref) {
+      unlabeled++;
+      continue;
+    }
+    // A labelled mechanical part can have zero pins. Retain its identity in
+    // the inventory without allowing an empty connector to pass lookup.
+    components.push({ ref, pinCount: readPins(ref, component, { allowEmpty: true }).length });
+    occurrences.set(ref, (occurrences.get(ref) ?? 0) + 1);
+  }
+  for (const item of components) item.ambiguous = occurrences.get(item.ref) > 1;
+  const order = new Intl.Collator('zh-CN', { numeric: true });
+  components.sort((a, b) => order.compare(a.ref, b.ref));
+  return { version: netlist.version, components, unlabeled };
+}
+
+function parseEnet(text, ref) {
+  if (!isIdentifier(ref)) throw problem('INVALID_REF', '请指定非空的目标连接器位号。');
+  const netlist = readEnet(text);
+  let found;
+  for (const entry of componentEntries(netlist)) {
+    if (entry.ref !== ref) continue;
+    if (found) throw problem('AMBIGUOUS_REF', '位号 ' + ref + ' 重复，无法唯一定位，请检查标注或分部件。');
+    found = entry.component;
+  }
+  if (!found) throw problem('REF_NOT_FOUND', '网表中未找到位号 ' + ref + '，请检查板版本、位号和大小写。');
+  return { version: netlist.version, ref, pins: readPins(ref, found) };
+}
+
+return {parseJsonStrict,isIdentifier,isRecord,inspectEnet,parseEnet};
+})();
+lib["fleet/contracts.mjs"] = (() => {
+const { isIdentifier, isRecord } = lib["enet.mjs"];
+
+const ROLE_NAMES = Object.freeze([
+  'power-in', 'power-out', 'ground', 'tx', 'rx', 'input', 'output', 'sda', 'scl', 'unknown',
+]);
+
+function reject(code, message) {
+  throw Object.assign(new Error(message), { code });
+}
+
+function fields(value, path, names) {
+  if (!isRecord(value)) reject('INVALID_CONFIG', path + ' 必须是 JSON 对象。');
+  const extra = Object.keys(value).find(key => !names.includes(key));
+  if (extra !== undefined) reject('UNKNOWN_FIELD', path + ' 含未知字段「' + extra.slice(0, 256) + '」。');
+}
+
+function list(value, path, code, minimum = 0, maximum = Infinity) {
+  if (!Array.isArray(value) || value.length < minimum) {
+    reject(code, path + ' 必须是' + (minimum ? '非空' : '') + '数组。');
+  }
+  if (value.length > maximum) reject('FLEET_LIMIT', path + ' 不得超过 ' + maximum + ' 项。');
+}
+
+function label(value, path, code = 'INVALID_IDENTIFIER') {
+  if (typeof value === 'string' && value.length > 256) reject('FLEET_LIMIT', path + ' 长度不得超过 256 个 UTF-16 码元。');
+  if (!isIdentifier(value)) reject(code, path + ' 必须是非空字符串，不能带首尾空格或控制字符。');
+}
+
+function unique(index, id, path, code) {
+  label(id, path);
+  if (index.has(id)) reject(code, path + '「' + id + '」重复。');
+}
+
+function flag(record, key, fallback, path) {
+  if (!Object.hasOwn(record, key)) return fallback;
+  if (typeof record[key] !== 'boolean') reject('INVALID_FLAG', path + ' 的 ' + key + ' 必须是布尔值。');
+  return record[key];
+}
+
+function readPin(data, board, ref, pins, nets) {
+  const path = '板「' + board + '」的 ' + ref;
+  fields(data, path + ' 引脚', ['pin', 'net', 'role', 'domain', 'bus', 'required']);
+  unique(pins, data.pin, path + ' 针号', 'DUPLICATE_PIN');
+  const at = path + '.' + data.pin;
+  if (data.net !== null) label(data.net, at + ' 的 net（无网用 null）', 'INVALID_NET');
+  if (!ROLE_NAMES.includes(data.role)) reject('INVALID_ROLE', at + ' 缺少有效的角色，请选用 ' + ROLE_NAMES.join('、') + '。');
+  const end = { board, ref, pin: data.pin, net: data.net, role: data.role, required: flag(data, 'required', true, at) };
+  for (const key of ['domain', 'bus']) {
+    if (!Object.hasOwn(data, key)) continue;
+    label(data[key], at + ' 的 ' + key, key === 'domain' ? 'INVALID_DOMAIN' : 'INVALID_BUS');
+    end[key] = data[key];
+  }
+  // Pins sharing a board-local net may differ in requiredness, never in
+  // electrical meaning. Unconnected pads do not constitute a common net.
+  if (end.net !== null) {
+    const first = nets.get(end.net);
+    if (first && (first.role !== end.role || first.domain !== end.domain || first.bus !== end.bus)) {
+      reject('NET_CONTRACT_MISMATCH', at + ' 与 ' + first.ref + '.' + first.pin +
+        ' 在同一网络「' + end.net + '」，请统一角色、电压域与功能组。');
+    }
+    nets.set(end.net, end);
+  }
+  pins.set(end.pin, end);
+  return end;
+}
+
+function readBoards(boards, endpoints) {
+  list(boards, '板清单 boards', 'INVALID_BOARDS', 1);
+  const index = new Map();
+  for (const board of boards) {
+    fields(board, '板', ['id', 'name', 'connectors']);
+    unique(index, board.id, '板标识 id', 'DUPLICATE_BOARD');
+    label(board.name, '板名 name');
+    const connectors = new Map(), nets = new Map();
+    index.set(board.id, connectors);
+    list(board.connectors, '板「' + board.id + '」连接器清单', 'INVALID_CONNECTORS', 1, 64);
+    for (const socket of board.connectors) {
+      fields(socket, '连接器', ['ref', 'pins']);
+      unique(connectors, socket.ref, '板「' + board.id + '」位号', 'DUPLICATE_REF');
+      list(socket.pins, socket.ref + ' 针脚清单', 'INVALID_PINS', 1, 512);
+      if (endpoints.length + socket.pins.length > 8192) reject('FLEET_LIMIT', '全组针脚不得超过 8192 个。');
+      const pins = new Map();
+      connectors.set(socket.ref, pins);
+      for (const data of socket.pins) endpoints.push(readPin(data, board.id, socket.ref, pins, nets));
+    }
+  }
+  return index;
+}
+
+function lookupSocket(index, side, path) {
+  fields(side, path, ['board', 'ref']);
+  label(side.board, path + ' 的 board');
+  label(side.ref, path + ' 的 ref');
+  const connectors = index.get(side.board);
+  if (!connectors) reject('BOARD_NOT_FOUND', path + ' 引用了不存在的板「' + side.board + '」。');
+  const pins = connectors.get(side.ref);
+  if (!pins) reject('REF_NOT_FOUND', path + ' 引用了板「' + side.board + '」上不存在的位号 ' + side.ref + '。');
+  return pins;
+}
+
+function takePin(pins, pin, path, used) {
+  label(pin, path + ' 针号');
+  const end = pins.get(pin);
+  if (!end) reject('PIN_NOT_FOUND', path + ' 引用了不存在的针号「' + pin + '」。');
+  if (used.has(end)) reject('REUSED_PIN', path + ' 重复分配了板「' + end.board + '」的 ' + end.ref + '.' + pin + '。');
+  used.add(end);
+  return end;
+}
+
+// Resolve each physical pad once. Canonical endpoint objects are safe Set
+// keys even when board IDs, references or pin names contain separators.
+function resolveFleet(fleet) {
+  fields(fleet, '配置', ['schema', 'title', 'boards', 'harnesses']);
+  if (fleet.schema !== 2) reject('UNSUPPORTED_SCHEMA', '多板配置 schema 必须为数字 2。');
+  label(fleet.title, '标题 title');
+  const endpoints = [], wires = [];
+  const index = readBoards(fleet.boards, endpoints);
+  const harnesses = new Set(), used = new Set();
+  list(fleet.harnesses, '线束清单 harnesses', 'INVALID_HARNESSES');
+  for (const harness of fleet.harnesses) {
+    fields(harness, '线束', ['id', 'name', 'left', 'right', 'wires']);
+    unique(harnesses, harness.id, '线束标识 id', 'DUPLICATE_HARNESS');
+    harnesses.add(harness.id);
+    const path = '线束「' + harness.id + '」';
+    label(harness.name, path + ' 名称 name');
+    const left = lookupSocket(index, harness.left, path + ' 左端');
+    const right = lookupSocket(index, harness.right, path + ' 右端');
+    if (left === right) reject('SAME_CONNECTOR', path + ' 两端必须是不同的连接器。');
+    list(harness.wires, path + ' 的 wires', 'INVALID_WIRES', 0, 128);
+    if (wires.length + harness.wires.length > 1024) reject('FLEET_LIMIT', '全组实际连线不得超过 1024 条。');
+    const ids = new Set();
+    for (const wire of harness.wires) {
+      fields(wire, path + ' 的连线', ['id', 'left', 'right', 'locked']);
+      unique(ids, wire.id, path + ' 线号', 'DUPLICATE_WIRE');
+      ids.add(wire.id);
+      const at = path + ' 线「' + wire.id + '」';
+      wires.push({
+        harness: harness.id, id: wire.id,
+        left: takePin(left, wire.left, at + ' 左端', used),
+        right: takePin(right, wire.right, at + ' 右端', used),
+        locked: flag(wire, 'locked', false, at),
+      });
+    }
+  }
+  return { wires, missing: endpoints.filter(end => end.required && !used.has(end)) };
+}
+
+return {ROLE_NAMES,reject,resolveFleet};
+})();
+lib["fleet/engine.mjs"] = (() => {
+const { ROLE_NAMES, reject, resolveFleet } = lib["fleet/contracts.mjs"];
+
+const ROLES = ROLE_NAMES;
+
+function validateFleet(fleet) {
+  resolveFleet(fleet);
+  return fleet;
+}
+
+const power = new Set(['power-in', 'power-out']);
+const i2c = new Set(['sda', 'scl']);
+const pass = (code, reason, suggestion) => ({ status: 'pass', code, reason, suggestion });
+const review = (code, reason, suggestion) => ({ status: 'review', code, reason, suggestion });
+const conflict = (code, reason, suggestion) => ({ status: 'conflict', code, reason, suggestion });
+
+const pairs = new Map([
+  ['power-out', ['power-in', 'POWER_MATCH', '电源输出配输入', '另行核实额定电压、电流和实际供电方向。']],
+  ['tx', ['rx', 'UART_MATCH', 'UART 发送配接收', '另行核对串口定义、逻辑电平与通信参数。']],
+  ['output', ['input', 'IO_MATCH', '信号输出配输入', '另行核实信号极性、阈值和驱动能力。']],
+  ['sda', ['sda', 'I2C_MATCH', 'I²C 数据线 SDA 配 SDA', '另行核对总线上拉、地址和器件负载。']],
+  ['scl', ['scl', 'I2C_MATCH', 'I²C 时钟线 SCL 配 SCL', '另行核对总线上拉、时钟速率和器件负载。']],
+  ['ground', ['ground', 'GROUND_MATCH', '地配地', '核对图纸上的隔离要求和实际回流路径。']],
+]);
+
+const sameDirection = new Map([
+  ['power-out', ['POWER_OUT_OUT', '电源输出接电源输出']],
+  ['power-in', ['POWER_IN_IN', '电源输入接电源输入']],
+  ['tx', ['TX_TX', 'UART 发送接发送（TX 接 TX）']],
+  ['rx', ['RX_RX', 'UART 接收接接收（RX 接 RX）']],
+  ['output', ['OUTPUT_OUTPUT', '信号输出接输出']],
+  ['input', ['INPUT_INPUT', '信号输入接输入']],
+]);
+
+function incompatible(a, b) {
+  const hint = '保持断电，核对两板版本、针脚定义、观察面和线序。';
+  if (a === b && sameDirection.has(a)) {
+    const [code, reason] = sameDirection.get(a);
+    return conflict(code, reason + '，方向不互补。', hint);
+  }
+  if ((power.has(a) && b === 'ground') || (power.has(b) && a === 'ground')) {
+    return conflict('POWER_GROUND', '电源与地错接。', hint);
+  }
+  if (i2c.has(a) && i2c.has(b)) {
+    return conflict('I2C_LINE_MISMATCH', 'I²C 时钟线 SCL 与数据线 SDA 错接。', hint);
+  }
+  return conflict('TYPE_MISMATCH', '两端声明的角色「' + a + '」与「' + b + '」不配对。', hint);
+}
+
+// A local verdict is also the planner's eligibility test. Passing this step
+// alone says nothing about other harnesses connected to the same board nets.
+function judgePair(left, right) {
+  const a = left?.role, b = right?.role;
+  if (!ROLES.includes(a) || !ROLES.includes(b)) reject('INVALID_ROLE', '端点角色无效，无法核对线序。');
+  if (left.net === null || right.net === null) {
+    return conflict('NO_NET', '线束使用了网表中明确未接网的针脚。', '断电核对空脚用途、端子和针序。');
+  }
+  if (a === 'unknown' || b === 'unknown') {
+    const side = a === b ? '两端' : a === 'unknown' ? '左端' : '右端';
+    return review('ROLE_UNKNOWN', side + '电气角色未确认。', '查阅对应版本原图，按实际网络补全角色后再复检。');
+  }
+  const pair = pairs.get(a)?.[0] === b ? pairs.get(a) : pairs.get(b)?.[0] === a ? pairs.get(b) : null;
+  if (!pair) return incompatible(a, b);
+
+  // A proven mismatch takes precedence over missing optional evidence.
+  if (left.domain && right.domain && left.domain !== right.domain) {
+    return conflict('DOMAIN_MISMATCH', '声明的' + (a === 'ground' ? '地隔离域' : '名义电压域') +
+      '「' + left.domain + '」与「' + right.domain + '」不同。', '保持断电，核对接口定义和域标注。');
+  }
+  if (left.bus && right.bus && left.bus !== right.bus) {
+    return conflict('BUS_MISMATCH', '功能组「' + left.bus + '」与「' + right.bus + '」不同。', '核对端口用途、通道归属与接线表。');
+  }
+  const needsDomain = a !== 'ground' && (!left.domain || !right.domain);
+  const needsBus = Boolean(left.bus) !== Boolean(right.bus);
+  if (needsDomain || needsBus) {
+    const missing = [needsDomain && '名义电压域', needsBus && '功能组'].filter(Boolean).join('和');
+    return review(needsDomain ? 'DOMAIN_UNKNOWN' : 'BUS_UNKNOWN', pair[2] + '，' + missing + '标注不全。',
+      '查阅两端图纸，确认' + missing + '后再复检。');
+  }
+  const domain = left.domain && right.domain ? '，两端同域「' + left.domain + '」' : '';
+  const bus = left.bus ? '，功能组均为「' + left.bus + '」' : '';
+  return pass(pair[1], pair[2] + domain + bus + '。', pair[3]);
+}
+
+const drivers = new Map([
+  ['power-out', ['POWER_MULTI_SOURCE', '供电输出', '保持断电，核对供电隔离与并联设计。']],
+  ['tx', ['UART_MULTI_DRIVER', 'UART 发送', '核对发送使能、串口通道和驱动时序。']],
+  ['output', ['IO_MULTI_DRIVER', '信号输出', '核对输出类型、使能条件和驱动时序。']],
+]);
+
+function groupFinding(nodes) {
+  const outputs = nodes.filter(node => drivers.has(node.role));
+  if (outputs.length > 1) {
+    const [code, kind, suggestion] = drivers.get(outputs[0].role);
+    const evidence = outputs.slice(0, 2).map(node => '板「' + node.board + '」的「' + node.net + '」');
+    return review(code, '同一连通组包含 ' + outputs.length + ' 个独立' + kind + '网络，包括' + evidence.join('、') + '。', suggestion);
+  }
+  // Individually acceptable ground links can bridge two explicitly distinct
+  // isolation domains through one or more unlabelled ground nets.
+  if (nodes[0].role === 'ground') {
+    const domains = new Set(nodes.map(node => node.domain).filter(Boolean));
+    if (domains.size > 1) {
+      const [a, b] = domains;
+      return conflict('GROUP_DOMAIN_MISMATCH', '共网地线跨接了不同的隔离域「' + a + '」与「' + b + '」。',
+        '保持断电，核对各板的地隔离要求和跨线束连接。');
+    }
+  }
+}
+
+function relatedFinding(source) {
+  const isConflict = source.status === 'conflict';
+  const finding = review(isConflict ? 'SHARED_NET_CONFLICT' : 'SHARED_NET_REVIEW',
+    '该线两端可配，但同一连通组中的线束「' + source.harness + '」线「' + source.id + '」' +
+      (isConflict ? '有冲突' : '尚待确认') + '（' + source.code + '）。',
+    '保持断电，先核对关联线与共网针脚，再对全部线束复检。');
+  return { ...finding, related: { harness: source.harness, id: source.id, code: source.code } };
+}
+
+function checkGroups(wires) {
+  const links = new Map(), issues = new Map();
+  const key = end => JSON.stringify([end.board, end.net]);
+  for (const wire of wires) {
+    for (const end of [wire.left, wire.right]) {
+      if (end.net === null) continue;
+      const k = key(end);
+      // A problematic wire affects neighbouring nets without making them
+      // equivalent. Preserve its own finding and never traverse it as a link.
+      if (wire.status !== 'pass') {
+        if (!issues.has(k) || (issues.get(k).status === 'review' && wire.status === 'conflict')) issues.set(k, wire);
+        continue;
+      }
+      if (!links.has(k)) links.set(k, []);
+      links.get(k).push(wire);
+    }
+  }
+  // Visit each participating net once and each edge from each side. The Set
+  // iterator follows new discoveries without recursion, even for long chains.
+  for (const start of wires) {
+    if (start.status !== 'pass' || !links.has(key(start.left))) continue;
+    const group = new Set([start]), nodes = [];
+    let source;
+    for (const wire of group) {
+      for (const end of [wire.left, wire.right]) {
+        const k = key(end), adjacent = links.get(k);
+        if (!adjacent) continue;
+        links.delete(k);
+        nodes.push(end);
+        const issue = issues.get(k);
+        if (issue && (!source || (source.status === 'review' && issue.status === 'conflict'))) source = issue;
+        for (const next of adjacent) group.add(next);
+      }
+    }
+    const finding = groupFinding(nodes) ?? (source && relatedFinding(source));
+    if (finding) for (const wire of group) {
+      wire.pairCode = wire.code;
+      Object.assign(wire, finding);
+    }
+  }
+}
+
+function checkFleet(fleet) {
+  const { wires, missing } = resolveFleet(fleet);
+  if (!wires.length && !missing.length) reject('EMPTY_CHECK', '请至少指定一根实际线或一个必接端点。');
+  for (const wire of wires) Object.assign(wire, judgePair(wire.left, wire.right));
+  checkGroups(wires);
+  const summary = { total: wires.length, pass: 0, review: 0, conflict: 0, missing: missing.length };
+  for (const wire of wires) summary[wire.status]++;
+  const status = summary.conflict || summary.missing ? 'conflict' : summary.review ? 'review' : 'pass';
+  return { status, summary, wires, missing };
+}
+
+return {ROLES,validateFleet,judgePair,checkFleet};
+})();
+lib["fleet/planner.mjs"] = (() => {
+const { checkFleet, judgePair, validateFleet } = lib["fleet/engine.mjs"];
+
+// Bounded exact search. A limit is never a proof of infeasibility or uniqueness.
+const LIMIT = Symbol('planner limit');
+const MAX_MATCHES = 1024;
+const MAX_COLUMNS = 32_000_000;
+const MAX_CHECKS = 256;
+const MAX_CHECKED_WIRES = 65_536;
+
+function blocked(code, reason, checked = 0) {
+  return { status: 'blocked', code, reason, moves: [], cost: null, ambiguous: false, candidate: null, checked };
+}
+
+function prerequisites(report) {
+  if (report.summary.missing) {
+    const p = report.missing[0];
+    return blocked('MISSING_REQUIRED', '板「' + p.board + '」' + p.ref + '.' + p.pin +
+      ' 等必接端点未接。只重排已用右端无法补线，请先核对完整线束。');
+  }
+  for (const wire of report.wires) {
+    const label = '线束「' + wire.harness + '」线「' + wire.id + '」';
+    for (const pin of [wire.left, wire.right]) {
+      if (!pin.net) return blocked('NO_NET', label + '用到未接网的针脚，请先核对原理图。');
+      if (pin.role === 'unknown') return blocked('ROLE_UNKNOWN', label + '的端点角色未知，请先确认角色。');
+      if (pin.role !== 'ground' && !pin.domain) {
+        return blocked('DOMAIN_UNKNOWN', label + '的端点缺少电压域，请先核对并补充。');
+      }
+    }
+    if (wire.locked) {
+      const verdict = judgePair(wire.left, wire.right);
+      if (verdict.code === 'BUS_UNKNOWN') return blocked('BUS_UNKNOWN', label + '已锁定且只有一端声明功能组。');
+      if (verdict.status !== 'pass') {
+        return blocked('LOCKED_CONFLICT', label + '已锁定且当前两端不匹配。保留该锁时无法通过。');
+      }
+    }
+  }
+  return null;
+}
+
+// Hungarian shortest augmenting paths. Column j is the right pin originally
+// owned by row j, so each non-diagonal edge costs exactly one changed wire.
+// Forbidden edges never enter the slack calculation. Equal slacks keep input order.
+function match(allowed, budget) {
+  if (++budget.matches > MAX_MATCHES) throw LIMIT;
+  const n = allowed.length;
+  const owner = new Int32Array(n + 1), previous = new Int32Array(n + 1);
+  const u = new Int32Array(n + 1), v = new Int32Array(n + 1);
+  for (let row = 1; row <= n; row++) {
+    owner[0] = row;
+    let j = 0;
+    const seen = new Uint8Array(n + 1);
+    const slack = new Float64Array(n + 1).fill(Infinity);
+    do {
+      budget.columns += n;
+      if (budget.columns > MAX_COLUMNS) throw LIMIT;
+      seen[j] = 1;
+      const i = owner[j];
+      let delta = Infinity, next = 0;
+      for (let k = 1; k <= n; k++) {
+        if (seen[k]) continue;
+        if (allowed[i - 1][k - 1]) {
+          const reduced = (i === k ? 0 : 1) - u[i] - v[k];
+          if (reduced < slack[k]) {
+            slack[k] = reduced;
+            previous[k] = j;
+          }
+        }
+        if (slack[k] < delta) {
+          delta = slack[k];
+          next = k;
+        }
+      }
+      if (delta === Infinity) return null;
+      for (let k = 0; k <= n; k++) {
+        if (seen[k]) {
+          u[owner[k]] += delta;
+          v[k] -= delta;
+        } else slack[k] -= delta;
+      }
+      j = next;
+    } while (owner[j]);
+    do {
+      const k = previous[j];
+      owner[j] = owner[k];
+      j = k;
+    } while (j);
+  }
+  const to = new Int32Array(n);
+  let cost = 0;
+  for (let j = 1; j <= n; j++) {
+    to[owner[j] - 1] = j - 1;
+    if (owner[j] !== j) cost++;
+  }
+  return { allowed, to, cost };
+}
+
+// Each child differs at the first specified row where it departs from this
+// assignment. Its predecessors are fixed. These disjoint subproblems share
+// every unaffected harness and all unmodified matrix rows.
+function* branches(node, rows, budget) {
+  const prefix = node.parts.slice();
+  for (const [h, i] of rows) {
+    const part = prefix[h], j = part.to[i];
+    const options = part.allowed[i];
+    if (!options.some((ok, k) => ok && k !== j)) continue;
+    const allowed = part.allowed.slice();
+    allowed[i] = options.slice();
+    allowed[i][j] = 0;
+    const alternate = match(allowed, budget);
+    if (!alternate) continue;
+    const parts = prefix.slice();
+    parts[h] = alternate;
+    yield { parts, cost: node.cost - part.cost + alternate.cost };
+    const fixed = part.allowed.slice();
+    fixed[i] = new Uint8Array(options.length);
+    fixed[i][j] = 1;
+    prefix[h] = { ...part, allowed: fixed };
+  }
+}
+
+function materialize(fleet, parts) {
+  // Two harnesses may reuse the same JS array as a template. Give each row
+  // its own record even in that case, just as a serialized fleet would.
+  const harnesses = fleet.harnesses.map(h => ({ ...h, wires: h.wires.map(w => ({ ...w })) }));
+  const candidate = structuredClone({ ...fleet, harnesses });
+  const moves = [], changed = [];
+  for (const [h, harness] of fleet.harnesses.entries()) {
+    for (const [i, wire] of harness.wires.entries()) {
+      const j = parts[h].to[i];
+      if (i === j) continue;
+      const to = harness.wires[j].right;
+      candidate.harnesses[h].wires[i].right = to;
+      moves.push({ harness: harness.id, id: wire.id, from: wire.right, to });
+      changed.push([h, i]);
+    }
+  }
+  return { candidate, moves, changed };
+}
+
+function ready(best, ambiguous, checked) {
+  const reason = '整机复检通过，最少需变更 ' + best.moves.length + ' 条线的右端。' +
+    (ambiguous ? '存在同样少改的其他排法，只展示其中一种。' : '') +
+    '仅供纸面复核，请保持断电，核对实际版本、观察面和针序。';
+  return {
+    status: 'ready', code: ambiguous ? 'MULTIPLE_MINIMA' : 'MINIMUM', reason,
+    cost: best.moves.length, moves: best.moves, ambiguous, candidate: best.candidate, checked
+  };
+}
+
+function noMatch(label, wires, free, across) {
+  if (!across) return blocked('NO_MATCH', label + '的已用右端无法与左端一一匹配，请核对版本和端点定义。');
+  const i = free.findIndex(row => !row.some(Boolean));
+  const j = wires.findIndex((_, col) => !free.some(row => row[col]));
+  const detail = i !== -1 ? '线「' + wires[i].id + '」的左针「' + wires[i].left.pin + '」没有各版都匹配的已用右针。'
+    : j !== -1 ? '右针「' + wires[j].right.pin + '」没有各版都匹配的左针。'
+    : '的已用端点无法在所有版次中同时一一匹配。';
+  return blocked('NO_COMMON_MATCH', label + detail + '请核对各版针脚定义，必要时按版本区分线束。');
+}
+
+function search(fleet, versions, budget) {
+  const total = versions[0].report.summary.total;
+  const tables = versions.map(({ report, replaced }) => {
+    const rows = new Map(fleet.harnesses.map(h => [h.id, new Map()]));
+    for (const wire of report.wires) rows.get(wire.harness).set(wire.id, wire);
+    return { rows, replaced };
+  });
+  const positions = new Map();
+  const parts = [];
+  for (const [h, harness] of fleet.harnesses.entries()) {
+    positions.set(harness.id, new Map(harness.wires.map((wire, i) => [wire.id, [h, i]])));
+    // At most four distinct endpoint pairs per harness. Substitutions on
+    // other boards can still affect global connectivity, checked below.
+    const variants = tables.filter(t => t.replaced.every(id => id === harness.left.board || id === harness.right.board))
+      .map(t => harness.wires.map(w => t.rows.get(harness.id).get(w.id)));
+    const wires = variants[0];
+    // A crossed pair may appear to lack bus labels, yet reordering can
+    // reunite two labelled pins and two intentionally unlabelled pins.
+    const label = '线束「' + harness.id + '」';
+    if (variants.some(v => v.filter(w => w.left.bus).length !== v.filter(w => w.right.bus).length)) {
+      return blocked('BUS_UNKNOWN', label + '两端声明功能组的针数不一致，请先核对两侧标注。');
+    }
+    const free = wires.map((_, i) => Uint8Array.from(wires, (_, j) =>
+      variants.every(v => judgePair(v[i].left, v[j].right).status === 'pass')));
+    const locked = wires.some(w => w.locked);
+    const allowed = locked ? free.map((row, i) => row.map((ok, j) =>
+      ok && (i === j || (!wires[i].locked && !wires[j].locked)))) : free;
+    const part = match(allowed, budget);
+    if (!part) {
+      if (locked && match(free, budget)) {
+        return blocked('LOCKED_CONFLICT', label + '受锁定限制，不能完成逐线匹配。解除限制后仍需整机复核。');
+      }
+      return noMatch(label, wires, free, versions.length > 1);
+    }
+    parts.push(part);
+  }
+
+  // A branch iterator has its parent's cost as a lower bound. Expand lazily
+  // so a second verified optimum can stop even a very large family of ties.
+  const queue = [{ parts, cost: parts.reduce((sum, p) => sum + p.cost, 0) }];
+  let best = null;
+  while (queue.length) {
+    let first = queue.length - 1;
+    for (let k = first - 1; k >= 0; k--) if (queue[k].cost < queue[first].cost) first = k;
+    const [node] = queue.splice(first, 1);
+    if (best && node.cost > best.moves.length) break;
+    if (node.expand) {
+      const item = node.expand.next();
+      if (!item.done) queue.push(node, item.value);
+      continue;
+    }
+    const next = budget.checked + versions.length;
+    if (next > MAX_CHECKS || next * total > MAX_CHECKED_WIRES) throw LIMIT;
+    const trial = materialize(fleet, node.parts);
+    let failed = null;
+    for (const { boards, replaced } of versions) {
+      const input = replaced.length ? { ...trial.candidate, boards } : trial.candidate;
+      const after = checkFleet(input);
+      budget.checked++;
+      if (after.status !== 'pass' || after.summary.pass !== total || after.summary.review ||
+          after.summary.conflict || after.summary.missing) failed ??= after;
+    }
+    if (!failed) {
+      if (best) return ready(best, true, budget.checked);
+      best = trial;
+      // A different assignment retaining every changed row would cost more.
+      queue.push({ cost: node.cost, expand: branches(node, trial.changed, budget) });
+    } else {
+      // A connected group containing multiple drivers or incompatible domains
+      // stays invalid while all its edges remain. At least one must change.
+      const bad = failed.wires.filter(w => w.status !== 'pass');
+      if (!bad.length) return blocked('RECHECK_FAILED', '整机复核未通过，无法确认可行排法。', budget.checked);
+      const movable = bad.filter(w => !w.locked).map(w => positions.get(w.harness).get(w.id));
+      if (!movable.length) {
+        const w = bad[0];
+        return blocked('LOCKED_GROUP', '线束「' + w.harness + '」线「' + w.id +
+          '」所在的异常共网组已锁定，保留锁定无法通过整机复核。', budget.checked);
+      }
+      queue.push({ cost: node.cost, expand: branches(node, movable, budget) });
+    }
+  }
+  if (best) return ready(best, false, budget.checked);
+  const hint = versions.length > 1 ? '请核对各版共网关系，必要时按版本区分线束。' : '';
+  return blocked('NO_GLOBAL_MATCH', '保留各线束的已用右端与锁定条件时，没有能通过整机共网复核的排法。' +
+    hint, budget.checked);
+}
+
+function differentPins(original, revision) {
+  for (const [from, to, event] of [[original, revision, '缺少'], [revision, original, '新增']]) {
+    const sockets = new Map(to.connectors.map(c => [c.ref, new Set(c.pins.map(p => p.pin))]));
+    for (const { ref, pins } of from.connectors) {
+      const other = sockets.get(ref);
+      for (const p of pins) {
+        if (!other?.has(p.pin)) {
+          const kind = p.required === false ? '可选' : '必接';
+          return blocked('TERMINALS_CHANGED', '板「' + original.id + '」对照版' + event + kind + '端点 ' +
+            ref + '.' + p.pin + '。端子集合不同，请先核对接口或按版本区分线束。');
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function solve(fleet, alternatives) {
+  const current = checkFleet(fleet);
+  const slots = alternatives.map(a => fleet.boards.findIndex(b => b.id === a?.id));
+  if (slots.includes(-1) || new Set(slots).size !== slots.length) {
+    throw Object.assign(new Error('每块对照板须对应不同的当前板号。'), { code: 'BAD_REVISION' });
+  }
+  if (alternatives.length) {
+    validateFleet({ ...fleet, boards: alternatives, harnesses: [] });
+    for (const [i, board] of alternatives.entries()) {
+      const problem = differentPins(fleet.boards[slots[i]], board);
+      if (problem) return problem;
+    }
+  }
+  const versions = [];
+  for (let mask = 0; mask < 2 ** alternatives.length; mask++) {
+    const boards = fleet.boards.slice(), replaced = [];
+    for (const [i, slot] of slots.entries()) {
+      if (mask & (1 << i)) {
+        boards[slot] = alternatives[i];
+        replaced.push(boards[slot].id);
+      }
+    }
+    const report = mask ? checkFleet({ ...fleet, boards }) : current;
+    const problem = prerequisites(report);
+    if (problem) {
+      if (mask) problem.reason = '换用「' + replaced.join('、') + '」对照版时，' + problem.reason;
+      return problem;
+    }
+    versions.push({ boards, replaced, report });
+  }
+  if (versions.every(v => v.report.status === 'pass')) {
+    return { status: 'unchanged', code: 'ALREADY_PASS', reason: '原接法已通过纸面检查，无需重排。',
+      cost: 0, moves: [], ambiguous: false, candidate: null, checked: 0 };
+  }
+  const budget = { matches: 0, columns: 0, checked: 0 };
+  try {
+    return search(fleet, versions, budget);
+  } catch (error) {
+    if (error !== LIMIT) throw error;
+    return blocked('SEARCH_LIMIT', '已达到精确搜索上限，无法确认最少改动或同分情况。此次未提供方案，不能据此判断无解。', budget.checked);
+  }
+}
+
+function planAcross(fleet, alternatives = []) {
+  if (!Array.isArray(alternatives) || alternatives.length > 4) {
+    throw Object.assign(new Error('对照版须为数组，最多同时对照四块板。'), { code: 'BAD_REVISION' });
+  }
+  const result = solve(fleet, alternatives);
+  result.versions = 2 ** alternatives.length;
+  if (alternatives.length && result.status !== 'blocked') {
+    result.reason = result.versions + ' 个版本组合均已核对。' + result.reason;
+  }
+  return result;
+}
+
+function planFleet(fleet) {
+  return planAcross(fleet);
+}
+
+return {planAcross,planFleet};
+})();
+lib["fleet/ports.mjs"] = (() => {
+// Only the selected designators leave the loader. No unselected component, path,
+// or inferred role becomes part of a design. A physical pin and a net carry
+// different invariants when the same board is replaced by a new revision.
+const {validateFleet} = lib["fleet/engine.mjs"];
+
+const {inspectEnet, isIdentifier, parseEnet} = lib["enet.mjs"];
+
+function problem(code, message) {
+  throw Object.assign(new Error(message), {code});
+}
+
+function extractBoard(id, name, source, refs, previous = null) {
+  if (!isIdentifier(id) || !isIdentifier(name)) problem('INVALID_BOARD', '请填写板号和板名。');
+  if (!Array.isArray(refs) || !refs.length || refs.length > 64 ||
+      !refs.every(isIdentifier) || new Set(refs).size !== refs.length) {
+    problem('INVALID_CONNECTORS', '每块板选择 1 到 64 个不重复的连接器。');
+  }
+  if (previous && previous.id !== id) problem('WRONG_BOARD', '不能跨板继承角色。');
+  // Bound the work on dense designs. The original v1 reader validates all
+  // designators, duplicates and pin identities on every selected connector.
+  const size = typeof source === 'string' ? new TextEncoder().encode(source).length : source?.byteLength;
+  if (!size || size > 64 * 1024 ** 2 || size * refs.length > 128 * 1024 ** 2) {
+    problem('IMPORT_LIMIT', '单份网表上限 64 MiB，大小乘以选择的连接器数不得超过 128 MiB。');
+  }
+  const roles = new Map();
+  const old = new Map();
+  if (previous) {
+    for (const c of previous.connectors) {
+      old.set(c.ref, new Map(c.pins.map(p => [p.pin, p.required ?? true])));
+      for (const p of c.pins) {
+        if (!p.net) continue;
+        const {role, domain, bus} = p;
+        roles.set(p.net, {role, ...(domain && {domain}), ...(bus && {bus})});
+      }
+    }
+    if (old.size !== refs.length || refs.some(ref => !old.has(ref))) {
+      problem('REF_SET_CHANGED', '换版时须保留原连接器集合。换位号请重新导入。');
+    }
+  }
+  const connectors = refs.map(ref => {
+    const {pins} = parseEnet(source, ref);
+    const before = old.get(ref);
+    if (pins.length > 512) problem('IMPORT_LIMIT', '单个连接器最多支持 512 个引脚。');
+    if (before && [...before.keys()].some(pin => !pins.some(p => p.pin === pin))) {
+      problem('PIN_REMOVED', '新网表的 ' + ref + ' 有原针号消失，请重新核对线序和必接针。');
+    }
+    return {ref, pins:pins.map(({pin, net}) => ({
+      pin, net:net || null, ...(roles.get(net) ?? {role:'unknown'}),
+      required:before?.get(pin) ?? true,
+    }))};
+  });
+  return {id, name, connectors};
+}
+
+function availablePorts(source) {
+  const data = inspectEnet(source);
+  return data.components.filter(c => !c.ambiguous && c.pinCount > 0 && c.pinCount <= 512);
+}
+
+function connectorAt(fleet, site) {
+  const port = fleet.boards.find(b => b.id === site.board)?.connectors.find(c => c.ref === site.ref);
+  if (!port) problem('MISSING_CONNECTOR', '找不到选定的板或连接器，请核对位号。');
+  return port;
+}
+
+// Explicitly requested convenience operation. Never guess by array position.
+// A missing counterpart remains a visible unconnected endpoint.
+function straightHarness(fleet, id, name, left, right) {
+  const source = connectorAt(fleet, left);
+  const target = new Set(connectorAt(fleet, right).pins.map(p => p.pin));
+  const wires = source.pins.filter(p => target.has(p.pin))
+    .map(({pin}) => ({id:pin, left:pin, right:pin}));
+  if (!wires.length) problem('NO_COMMON_PIN', '两座没有同号端子，请使用手工配线。');
+  return {id, name, left:{...left}, right:{...right}, wires};
+}
+
+function swapTarget(fleet, harness, wireId, target) {
+  const next = structuredClone(fleet);
+  const cable = next.harnesses.find(h => h.id === harness);
+  const wire = cable?.wires.find(w => w.id === wireId);
+  if (!wire) problem('WIRE_NOT_FOUND', '请重新选择线号。');
+  if (!connectorAt(next, cable.right).pins.some(p => p.pin === target)) {
+    problem('PIN_NOT_FOUND', '目标针脚不在当前连接器中。');
+  }
+  const occupied = cable.wires.find(w => w.right === target);
+  if (wire.locked || occupied?.locked) problem('LOCKED_CONFLICT', '有锁定的端子，请先核对锁定原因。');
+  if (occupied) occupied.right = wire.right;
+  wire.right = target;
+  return validateFleet(next);
+}
+
+// A change to a net is made once, across all of its connector occurrences.
+// Required is a property of a physical pin, so the role editor never changes it.
+function editNet(fleet, board, net, contract) {
+  if (!net) problem('EMPTY_NET', '未接网端子不能指定电气角色。');
+  const next = structuredClone(fleet);
+  const target = next.boards.find(b => b.id === board);
+  let count = 0;
+  for (const c of target?.connectors ?? []) {
+    for (const p of c.pins) {
+      if (p.net !== net) continue;
+      p.role = contract.role;
+      for (const key of ['domain', 'bus']) {
+        if (contract[key]) p[key] = contract[key];
+        else delete p[key];
+      }
+      count++;
+    }
+  }
+  if (!count) problem('NET_NOT_FOUND', '该网络已变化，请重新选择。');
+  return validateFleet(next);
+}
+
+return {extractBoard,availablePorts,connectorAt,straightHarness,swapTarget,editNet};
+})();
+lib["fleet/matrix.mjs"] = (() => {
+const {checkFleet, validateFleet} = lib["fleet/engine.mjs"];
+
+const {extractBoard} = lib["fleet/ports.mjs"];
+
+function stop(code, message) {
+  throw Object.assign(new Error(message), {code});
+}
+
+function reviseBoard(fleet, id, enet) {
+  const original = validateFleet(fleet).boards.find(board => board.id === id);
+  if (!original) stop('BAD_REVISION', '请从本次检查中选择换版的板。');
+  const replacement = extractBoard(id, original.name, enet, original.connectors.map(c => c.ref), original);
+  const next = structuredClone(fleet);
+  next.boards[next.boards.findIndex(b => b.id === id)] = replacement;
+  return validateFleet(next);
+}
+
+// Derive the candidate from its delta, not the planner's candidate object.
+// This compares the same ordered inputs end to end. A mismatched, stale or
+// incomplete delta never becomes a change sheet.
+function verifiedCandidate(fleet, plan) {
+  validateFleet(fleet);
+  const bad = () => stop('INVALID_CHANGESET', '改线记录未通过独立复算，请从当前输入重新规划。');
+  if (plan?.status !== 'ready' || !Array.isArray(plan.moves) || !plan.moves.length ||
+      plan.moves.length !== plan.cost) bad();
+  const candidate = structuredClone(fleet);
+  const used = new Set();
+  for (const change of plan.moves) {
+    const cable = candidate.harnesses.find(h => h.id === change?.harness);
+    const wire = cable?.wires.find(w => w.id === change.id);
+    if (!wire || wire.locked || used.has(wire) || wire.right !== change.from || change.from === change.to) bad();
+    used.add(wire);
+    wire.right = change.to;
+  }
+  for (const [index, h] of fleet.harnesses.entries()) {
+    const original = new Set(h.wires.map(w => w.right));
+    if (candidate.harnesses[index].wires.some(w => !original.has(w.right))) bad();
+  }
+  const after = checkFleet(candidate);
+  if (after.status !== 'pass' || JSON.stringify(candidate) !== JSON.stringify(plan.candidate)) bad();
+  return candidate;
+}
+
+function tally(fleet) {
+  const {status, summary, wires, missing} = checkFleet(fleet);
+  const issues = wires.filter(w => w.status !== 'pass').map(({harness, id, code}) => ({harness, id, code}));
+  return {status, summary, issues, missing:missing.map(({board, ref, pin}) => ({board, ref, pin}))};
+}
+
+// Substitutions are boards, never alternate wiring or gain-of-information
+// from another version. Every cell reruns the complete interconnect graph.
+function versionMatrix(fleet, plan, alternatives = []) {
+  validateFleet(fleet);
+  const candidate = plan?.status === 'ready' ? verifiedCandidate(fleet, plan) : null;
+  if (!Array.isArray(alternatives) || alternatives.length > 4 ||
+      new Set(alternatives.map(b => b.id)).size !== alternatives.length) {
+    stop('BAD_REVISION', '每块板只可提供一个对照版，最多四块板同时对照。');
+  }
+  const slot = alternatives.map(b => fleet.boards.findIndex(t => t.id === b.id));
+  if (slot.includes(-1)) stop('BAD_REVISION', '对照版的板号与当前设计不符。');
+  const rows = [];
+  for (let mask = 0; mask < 2 ** slot.length; mask++) {
+    const boards = [...fleet.boards];
+    const replaced = [];
+    for (const [i, index] of slot.entries()) {
+      if (!(mask & (1 << i))) continue;
+      boards[index] = alternatives[i];
+      replaced.push(alternatives[i].id);
+    }
+    const before = tally({...fleet, boards});
+    const after = candidate ? tally({...candidate, boards}) : null;
+    rows.push({replaced, before, after, regression:before.status === 'pass' && !!after && after.status !== 'pass'});
+  }
+  return rows;
+}
+
+function pinDelta(a, b) {
+  if (a.id !== b.id) stop('BAD_REVISION', '对照版的板号不同。');
+  const events = [];
+  for (const c of b.connectors) {
+    const old = a.connectors.find(o => o.ref === c.ref);
+    for (const p of c.pins) {
+      const before = old?.pins.find(q => q.pin === p.pin);
+      if (!before || before.net !== p.net) {
+        events.push({board:b.id, ref:c.ref, pin:p.pin, before:before?.net ?? null, after:p.net});
+      }
+    }
+  }
+  return events;
+}
+
+return {reviseBoard,verifiedCandidate,versionMatrix,pinDelta};
+})();
+lib["fleet/analyze.mjs"] = (() => {
+const {checkFleet} = lib["fleet/engine.mjs"];
+
+const {planFleet, planAcross} = lib["fleet/planner.mjs"];
+
+const {versionMatrix, verifiedCandidate} = lib["fleet/matrix.mjs"];
+
+const EDITION = '2.0.0';
+
+function analyze(fleet, alternatives = []) {
+  const report = checkFleet(fleet);
+  const plan = planFleet(fleet);
+  const matrix = versionMatrix(fleet, plan, alternatives);
+  const across = alternatives.length ? planAcross(fleet, alternatives) : null;
+  const universal = across?.status === 'ready' ? versionMatrix(fleet, across, alternatives) : null;
+  if (universal?.some(row => row.after?.status !== 'pass') ||
+      (across?.status === 'unchanged' && matrix.some(row => row.before.status !== 'pass'))) {
+    throw Object.assign(new Error('通用线序逐组复核失败，未输出通用候选。'), {code:'ACROSS_RECHECK'});
+  }
+  return {report, plan, matrix, across, universal};
+}
+
+function chosenPlan(audit, common = false) {
+  if (common && !audit.across) throw Object.assign(new Error('没有可比较的版次。'), {code:'NO_REVISIONS'});
+  return common ? audit.across : audit.plan;
+}
+
+function previewPlan(fleet, audit, common = false) {
+  const plan = chosenPlan(audit, common);
+  if (plan.status !== 'ready') return null;
+  const candidate = verifiedCandidate(fleet, plan);
+  return {candidate, after:checkFleet(candidate), moves:plan.moves};
+}
+
+return {EDITION,analyze,chosenPlan,previewPlan};
+})();
+lib["fleet/continuity.mjs"] = (() => {
+const { isIdentifier } = lib["enet.mjs"];
+
+const { reject, resolveFleet } = lib["fleet/contracts.mjs"];
+
+const columns = ['线束ID', '线号', '固定左针', '期望右针', '实测右针'];
+const openCircuit = new Set(['断路', '开路', 'OPEN']);
+const maxBytes = 8 * 1024 * 1024;
+
+// The workbook label detects stale or mixed sheets. It is not a signature.
+// Explicit tuples ignore object field order and normalize omitted defaults.
+function sheetId(fleet) {
+  const boards = fleet.boards.map(b => [b.id, b.name, b.connectors.map(c => [
+    c.ref, c.pins.map(p => [p.pin, p.net, p.role, p.domain ?? null, p.bus ?? null, p.required ?? true]),
+  ])]);
+  const harnesses = fleet.harnesses.map(h => [
+    h.id, h.name, h.left.board, h.left.ref, h.right.board, h.right.ref,
+    h.wires.map(w => [w.id, w.left, w.right, w.locked ?? false]),
+  ]);
+  const bytes = new TextEncoder().encode(JSON.stringify([fleet.schema, fleet.title, boards, harnesses]));
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of bytes) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  return 'M1-' + hash.toString(16).padStart(16, '0');
+}
+
+function expected(fleet) {
+  const { wires } = resolveFleet(fleet);
+  if (!wires.length) reject('NO_MEASURABLE_WIRES', '当前未声明实际连线，没有可对照的线号。');
+  const tag = sheetId(fleet);
+  // Text prefixes preserve leading zeroes and keep every exported cell
+  // inert even if an ID starts with an Excel formula marker.
+  return wires.map(wire => ({
+    wire,
+    fixed: ['H:' + wire.harness + ' [' + tag + ']', 'W:' + wire.id, 'P:' + wire.left.pin, 'P:' + wire.right.pin],
+  }));
+}
+
+function quote(cell) {
+  return /[",;]/.test(cell) ? '"' + cell.replaceAll('"', '""') + '"' : cell;
+}
+
+function measurementTemplate(fleet) {
+  const records = expected(fleet).map(({ fixed }) => fixed.map(quote).join(',') + ',');
+  return '\uFEFF' + [columns.join(','), ...records].join('\r\n') + '\r\n';
+}
+
+// Identifiers reject newlines, so one record always occupies one physical
+// line. Accept standard double-quoted cells and doubled embedded quotes.
+function readLine(line, number) {
+  function malformed() {
+    reject('INVALID_MEASUREMENT_CSV', 'CSV 第 ' + number + ' 行格式错误，请保留五列并核对双引号。');
+  }
+  if (line.length > 80 * 1024) malformed();
+  const cells = [];
+  let i = 0;
+  for (;;) {
+    if (cells.length === columns.length) malformed();
+    let value = '';
+    if (line[i] === '"') {
+      i++;
+      for (;;) {
+        const end = line.indexOf('"', i);
+        if (end < 0) malformed();
+        value += line.slice(i, end);
+        i = end + 1;
+        if (line[i] !== '"') break;
+        value += '"';
+        i++;
+      }
+    } else {
+      const comma = line.indexOf(',', i);
+      const end = comma === -1 ? line.length : comma;
+      value = line.slice(i, end);
+      if (value.includes('"')) malformed();
+      i = end;
+    }
+    if (value.length > 32767) malformed();
+    cells.push(value);
+    if (i === line.length) break;
+    if (line[i++] !== ',') malformed();
+  }
+  if (cells.length !== columns.length) malformed();
+  return cells;
+}
+
+function targets(value, number) {
+  const at = 'CSV 第 ' + number + ' 行';
+  if (value === '') return null;
+  if (openCircuit.has(value)) return [];
+  if (/^\s*[=+@\-＝＋＠－]/u.test(value)) {
+    reject('MEASUREMENT_FORMULA', at + ' 的实测值带公式前缀，特殊针号请使用 P: 前缀或 JSON 字符串数组。');
+  }
+  const invalid = () => reject('INVALID_MEASUREMENT', at + ' 的实测针号无效，请填针号、多端列表或“断路”。');
+  if (!isIdentifier(value)) invalid();
+  let pins;
+  if (value.startsWith('[')) {
+    try { pins = JSON.parse(value); } catch { invalid(); }
+  } else {
+    pins = value.split('|').map(pin => pin.startsWith('P:') ? pin.slice(2) : pin);
+  }
+  if (!Array.isArray(pins) || !pins.length || pins.length > 512 ||
+      pins.some(pin => !isIdentifier(pin) || pin.length > 256)) invalid();
+  if (new Set(pins).size !== pins.length) reject('DUPLICATE_MEASUREMENT_PIN', at + ' 多端列表内的实测针号重复。');
+  return pins;
+}
+
+function recordsFor(fleet, rows, text) {
+  if (typeof text !== 'string' || text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) {
+    reject('MEASUREMENT_SIZE', '请提供不超过 8 MiB 的 UTF-8 通断记录 CSV 文本。');
+  }
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/, 1027);
+  if (lines.at(-1) === '') lines.pop();
+  if (lines.length < 2 || lines.length > 1025 || readLine(lines[0], 1).some((cell, i) => cell !== columns[i])) {
+    reject('MEASUREMENT_HEADER', '请使用五列原始模板，保留表头和 1 至 1024 条记录。');
+  }
+  const key = cells => JSON.stringify([cells[0], cells[1]]);
+  const byId = new Map(rows.map(row => [key(row.fixed), row]));
+  // A real connector might have both "1" and "P:1". In that case reading
+  // "P:1" as a formatting prefix could wrongly confirm a different pin.
+  const reserved = new Set();
+  for (const b of fleet.boards) for (const c of b.connectors) for (const { pin } of c.pins) {
+    if (pin.startsWith('P:') || pin.startsWith('[')) reserved.add(JSON.stringify([b.id, c.ref, pin]));
+  }
+  const records = new Map();
+  for (let i = 1; i < lines.length; i++) {
+    const cells = readLine(lines[i], i + 1);
+    const row = byId.get(key(cells));
+    if (!row || row.fixed.some((cell, j) => cell !== cells[j])) {
+      reject('MEASUREMENT_TEMPLATE_MISMATCH', 'CSV 第 ' + (i + 1) + ' 行的模板标识、线号或期望针脚与当前配置不同，请重新导出核对。');
+    }
+    if (records.has(row)) reject('DUPLICATE_MEASUREMENT', 'CSV 第 ' + (i + 1) + ' 行重复记录了同一线束的同一线号。');
+    const { board, ref } = row.wire.right;
+    if (reserved.size && reserved.has(JSON.stringify([board, ref, cells[4]]))) {
+      reject('AMBIGUOUS_MEASUREMENT', 'CSV 第 ' + (i + 1) + ' 行的实测值与真实针号和格式前缀重合，请用明确的 JSON 字符串数组。');
+    }
+    records.set(row, { measured: cells[4], pins: targets(cells[4], i + 1) });
+  }
+  return records;
+}
+
+function verdict(record, right) {
+  if (!record) return ['review', 'CSV 缺少本行记录。'];
+  if (!record.pins) return ['review', '实测右针尚未填写。'];
+  if (!record.pins.length) return ['conflict', '记录为断路，未达到预期连接。'];
+  if (record.pins.length > 1) return ['conflict', '记录有多个右端导通，请复核是否存在意外短接。'];
+  if (record.pins[0] !== right) return ['conflict', '实测右针与当前线序的期望右针不同。'];
+  return ['pass', '所填通断记录与本行期望针脚一致。'];
+}
+
+// Compare only supplied observations. A matching record does not override
+// the independent electrical report or establish that a measurement occurred.
+function checkMeasurements(fleet, csvText) {
+  const sheet = expected(fleet);
+  const records = recordsFor(fleet, sheet, csvText);
+  const claims = new Map(), repeated = new Set();
+  // Store a board and connector ID once per socket, not once per reported
+  // contact. A multi-contact record may name as many as 512 targets.
+  function claim(row, end, pins) {
+    const key = JSON.stringify([end.board, end.ref]);
+    if (!claims.has(key)) claims.set(key, new Map());
+    const socket = claims.get(key);
+    for (const pin of pins) {
+      if (socket.has(pin)) repeated.add(socket.get(pin)).add(row);
+      else socket.set(pin, row);
+    }
+  }
+  const rows = sheet.map(item => {
+    const { harness, id, left, right } = item.wire;
+    const record = records.get(item);
+    const [status, reason] = verdict(record, right.pin);
+    const row = { harness, id, left: left.pin, right: right.pin, measured: record?.measured ?? '', status, reason };
+    if (record?.pins?.length) {
+      claim(row, left, [left.pin]);
+      claim(row, right, record.pins);
+    }
+    return row;
+  });
+  for (const row of repeated) {
+    row.reason = (row.status === 'conflict' ? row.reason : '') + '多条导通记录共用同一物理针，请复核重复落针或短接。';
+    row.status = 'conflict';
+  }
+  const summary = { total: rows.length, pass: 0, conflict: 0, review: 0 };
+  for (const row of rows) summary[row.status]++;
+  const status = summary.conflict ? 'conflict' : summary.review ? 'review' : 'pass';
+  return { status, summary, rows };
+}
+
+return {measurementTemplate,checkMeasurements};
+})();
+lib["fleet/roles.mjs"] = (() => {
+const { isIdentifier, isRecord, parseJsonStrict } = lib["enet.mjs"];
+
+const { ROLES, validateFleet } = lib["fleet/engine.mjs"];
+
+function fail(code, message) {
+  throw Object.assign(new Error(message), { code });
+}
+
+function fields(value, required, optional = []) {
+  return isRecord(value) && required.every(key => Object.hasOwn(value, key)) &&
+    Object.keys(value).every(key => required.includes(key) || optional.includes(key));
+}
+
+// Only tokens from this table can enter a prompt. Never copy a matched
+// substring, prefix, part number or numeric suffix from an actual net.
+const clues = [
+  [/^(?:US?ART\d*)?TXD?\d*$/, 'TX', 'tx', 'TX 发送标记'],
+  [/^(?:US?ART\d*)?RXD?\d*$/, 'RX', 'rx', 'RX 接收标记'],
+  [/^(?:[ADPS]?GND|GND[AD])\d*$/, 'GND', 'ground', '地线标记'],
+  [/^(?:I2C\d*)?SDA\d*$/, 'SDA', 'sda', 'I²C 数据标记'],
+  [/^(?:I2C\d*)?SCL\d*$/, 'SCL', 'scl', 'I²C 时钟标记'],
+  [/^(?:V|PWR|POWER|VBUS|VCC|VDD)IN\d*$/, 'VIN', 'power-in', '明确的受电方向标记'],
+  [/^(?:V|PWR|POWER|VBUS|VCC|VDD)OUT\d*$/, 'VOUT', 'power-out', '明确的供电方向标记'],
+  [/^(?:DI|DIN|INPUT|GPIOIN)\d*$/, 'DIN', 'input', '输入标记'],
+  [/^(?:DO|DOUT|OUTPUT|GPIOOUT)\d*$/, 'DOUT', 'output', '输出标记'],
+  // A bare direction is weaker than a dedicated digital input/output name.
+  // Leave it for the optional second opinion and explicit human review.
+  [/^IN\d*$/, 'IN', 'input', '仅有 IN 方向线索，需核对是否为普通信号'],
+  [/^OUT\d*$/, 'OUT', 'output', '仅有 OUT 方向线索，需核对是否为普通信号']
+];
+const supply = /^(?:VCC|VDD|VSS|VBUS|VBAT|PWR|POWER|[0-9]+V[0-9]*)$/;
+
+function classify(net) {
+  if (!/^[A-Za-z0-9_+./-]{1,128}$/.test(net)) return;
+  const words = net.toUpperCase().split(/[_+./-]+/).filter(Boolean);
+  if (words.some(word => /^(?:CAN|ETH|USB|RS485|HDMI|SPI|LVDS|MIPI|I2S|JTAG|SWD)\d*$/.test(word))) return;
+  const parts = words.filter(word => !/^\d+$/.test(word));
+  const found = parts.map(word => clues.find(([pattern]) => pattern.test(word)));
+  const item = found.at(-1);
+  // E.g. TX_RX, TX_ENABLE, VOUT_SENSE and VCC have no unique terminal clue.
+  if (!item || found.some(other => other && other !== item)) return;
+  const rails = parts.filter(word => supply.test(word));
+  if (rails.length) {
+    if (rails.length !== 1 || rails[0] !== parts.at(-2) ||
+        !/^(?:VCC|VDD|VBUS|PWR|POWER)$/.test(rails[0]) || !['IN', 'OUT'].includes(item[1])) return;
+    return clues.find(([, hint]) => hint === 'V' + item[1]);
+  }
+  return item;
+}
+
+// Scope is kept on the local suggestion only. JSON tuples preserve exact
+// endpoint identity even if labels contain dots, separators or "__proto__".
+function pending(fleet) {
+  validateFleet(fleet);
+  const links = new Map();
+  for (const h of fleet.harnesses) {
+    for (const wire of h.wires) {
+      const left = [h.left.board, h.left.ref, wire.left];
+      const right = [h.right.board, h.right.ref, wire.right];
+      links.set(JSON.stringify(left), [h.id, wire.id, right]);
+      links.set(JSON.stringify(right), [h.id, wire.id, left]);
+    }
+  }
+  const groups = [];
+  for (const board of fleet.boards) {
+    const nets = new Map();
+    for (const { ref, pins } of board.connectors) {
+      for (const { pin, net, role, domain, bus } of pins) {
+        if (net === null || role !== 'unknown') continue;
+        if (!nets.has(net)) nets.set(net, { domain, bus, members: [] });
+        const link = links.get(JSON.stringify([board.id, ref, pin]));
+        nets.get(net).members.push([ref, pin, link ?? null]);
+      }
+    }
+    for (const [net, { domain, bus, members }] of nets) {
+      const clue = classify(net);
+      if (!clue) continue;
+      const [, hint, role, label] = clue;
+      const scope = JSON.stringify([board.id, net, domain ?? null, bus ?? null, members]);
+      groups.push({ board: board.id, net, domain, bus, scope, hint, role, label });
+    }
+  }
+  return groups;
+}
+
+function proposal(group, source) {
+  const { board, net, scope, role, label, hint } = group;
+  if (source === 'local' && (hint === 'IN' || hint === 'OUT')) return;
+  const prefix = source === 'local' ? '本地网名包含' : '模型依据匿名线索建议，匹配';
+  return { board, net, role, source, reason: prefix + label + '。请按本板原图确认。', scope };
+}
+
+function suggestRoles(fleet) {
+  return pending(fleet).map(group => proposal(group, 'local')).filter(Boolean);
+}
+
+// FNV-1a is a repeatable mix-up check, not a signature or an access token.
+// Only the short batch label leaves the device. Individual scopes stay local.
+function batchLabel(groups) {
+  let hash = 0xcbf29ce484222325n;
+  const bytes = new TextEncoder().encode(JSON.stringify(groups.map(group => group.scope)));
+  for (const byte of bytes) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  return 'R1-' + hash.toString(16).padStart(16, '0');
+}
+
+function request(fleet) {
+  const groups = pending(fleet);
+  if (!groups.length) fail('ROLE_EMPTY', '没有带可用线索的待确认网络，请按原图手动填写。');
+  if (groups.length > 128) fail('ROLE_LIMIT', '每次模型建议限 128 个网络，请先人工核对部分网络。');
+  const items = groups.map(({ hint }, index) => ({ id: 'N' + (index + 1), hints: [hint] }));
+  return { groups, payload: { batch: batchLabel(groups), items } };
+}
+
+function rolePrompt(fleet) {
+  const { payload } = request(fleet);
+  return [
+    '请仅根据下方匿名网名线索，建议各网络相对本板的电气角色。线索经过归类，不能据此认定真实接线。',
+    '角色限 power-in（受电）、power-out（供电）、ground、tx、rx、input、output、sda、scl 或 unknown。',
+    '供电方向需要明确的供电线索。IN、OUT 仅提示方向。判断不足时用 unknown，不猜电压、功能组或对端接法。',
+    '只返回一个 JSON 对象，不要 Markdown、解释、工具或额外字段。原样回显 batch，每个 id 恰好出现一次。',
+    '格式 {"batch":"原值","suggestions":[{"id":"匿名编号","role":"角色"}]}',
+    JSON.stringify(payload)
+  ].join('\n');
+}
+
+function parseRoleReply(fleet, text) {
+  const { groups, payload } = request(fleet);
+  if (typeof text !== 'string' || text.length > 65536 || new TextEncoder().encode(text).length > 65536) {
+    fail('ROLE_REPLY_SIZE', '请粘贴不超过 64 KiB 的 JSON 文字。');
+  }
+  const data = parseJsonStrict(text, '模型建议');
+  if (!fields(data, ['batch', 'suggestions']) || !Array.isArray(data.suggestions)) {
+    fail('ROLE_REPLY', '回复只允许 batch 与 suggestions 数组。');
+  }
+  if (data.batch !== payload.batch) fail('ROLE_STALE', '回复与当前待确认网络不匹配，请重新生成提示。');
+  const decisions = new Map();
+  for (const row of data.suggestions) {
+    if (!fields(row, ['id', 'role']) || typeof row.id !== 'string' ||
+        decisions.has(row.id) || !ROLES.includes(row.role)) {
+      fail('ROLE_REPLY', '每项只能包含唯一的匿名编号 id 与受支持的 role。');
+    }
+    decisions.set(row.id, row.role);
+  }
+  if (decisions.size !== groups.length || payload.items.some(item => !decisions.has(item.id))) {
+    fail('ROLE_COVERAGE', '回复有遗漏或未知编号，请逐项核对。');
+  }
+  const suggestions = [];
+  for (const [i, { id }] of payload.items.entries()) {
+    const role = decisions.get(id);
+    if (role === 'unknown') continue;
+    if (role !== groups[i].role) fail('ROLE_CONFLICT', id + ' 的建议与本地线索不符，本次回复未采用。');
+    suggestions.push(proposal(groups[i], 'model'));
+  }
+  return suggestions;
+}
+
+// This explicit one-network operation is the only write path. A model reply
+// has no fields for domain, bus, required pins, cables, or approval state.
+function confirmRole(fleet, suggestion) {
+  if (!fields(suggestion, ['board', 'net', 'role', 'source', 'reason', 'scope'], ['domain', 'bus']) ||
+      !['local', 'model'].includes(suggestion.source)) {
+    fail('ROLE_SUGGESTION', '请逐项确认本次生成的建议。');
+  }
+  const { board, net, source, role } = suggestion;
+  const group = pending(fleet).find(entry => entry.board === board && entry.net === net);
+  if (!group || group.scope !== suggestion.scope) {
+    fail('ROLE_STALE', '目标网络已确认或发生变化，请重新生成建议。');
+  }
+  const expected = proposal(group, source);
+  if (!expected || expected.role !== role || expected.reason !== suggestion.reason) {
+    fail('ROLE_CONFLICT', '建议已被修改或与原始线索不符，请按原图手动设置。');
+  }
+  const changes = { role };
+  for (const key of ['domain', 'bus']) {
+    if (!Object.hasOwn(suggestion, key)) continue;
+    const value = suggestion[key];
+    if (!isIdentifier(value) || (group[key] !== undefined && group[key] !== value)) {
+      fail('ROLE_CONTRACT', '请填写有效的电压域和功能组，不能覆盖既有声明。');
+    }
+    changes[key] = value;
+  }
+  const next = structuredClone(fleet);
+  const target = next.boards.find(item => item.id === board);
+  // A caller may reuse the same connector object on different boards.
+  target.connectors = target.connectors.map(socket => ({
+    ...socket, pins: socket.pins.map(pin => pin.net === net ? { ...pin, ...changes } : pin)
+  }));
+  return validateFleet(next);
+}
+
+return {suggestRoles,rolePrompt,parseRoleReply,confirmRole};
+})();
+lib["fleet/drawing.mjs"] = (() => {
+const {connectorAt} = lib["fleet/ports.mjs"];
+
+const tags = {pass:'匹配', review:'待确认', conflict:'冲突', missing:'漏接'};
+const roleText = {
+  'power-in':'电源输入','power-out':'电源输出',ground:'地', tx:'TX 发送',rx:'RX 接收',
+  input:'输入',output:'输出',sda:'I²C 数据',scl:'I²C 时钟',unknown:'待定',
+};
+const ink = {pass:'#087b68', conflict:'#c84329', review:'#926009', missing:'#bd4426'};
+const fill = {pass:'#e1f4ed', conflict:'#ffeee8', review:'#fff3cd', missing:'#ffece7'};
+const chars = {'&':'&amp;','<':'&lt;','>':'&gt;', '"':'&quot;', "'":'&#39;'};
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => chars[c]);
+}
+
+function trimLabel(value, limit) {
+  const text = [...String(value ?? '')];
+  let n = 0;
+  for (const [i, c] of text.entries()) {
+    n += /[ -~]/.test(c) ? 1 : 1.7;
+    if (n > limit) return text.slice(0, Math.max(1, i - 1)).join('') + '…';
+  }
+  return text.join('');
+}
+
+function boardLabel(fleet, site) {
+  const name = fleet.boards.find(b => b.id === site.board).name;
+  return (name === site.board ? name : name + ' [' + site.board + ']') + ' · ' + site.ref;
+}
+
+function printedLabel(fleet, site, small) {
+  const name = fleet.boards.find(b=>b.id===site.board).name;
+  const unique = fleet.boards.filter(b=>b.name===name).length===1;
+  const base = small && unique ? name : name === site.board ? name : name + ' [' + site.board + ']';
+  return trimLabel(base, small ? 10 : 24) + ' · ' + trimLabel(site.ref, small ? 5 : 8);
+}
+
+function positionMap(ports, wires, side) {
+  const active = new Set(wires.map(w => w[side].pin));
+  return new Map(ports.pins.filter(p => active.has(p.pin))
+    .map((p,i) => [p.pin, i]));
+}
+
+function port(p, x, y, toRight, status, small) {
+  const lead = small ? 125 : 213, dy = small ? 26 : 27;
+  const pin = toRight ? x + (small ? 17 : 23) : x + lead - (small ? 17 : 23);
+  const label = toRight ? x + (small ? 35 : 47) : x + (small ? 6 : 13);
+  const monofont = 'ui-monospace,Consolas,monospace';
+  const signal = ({tx:'TX',rx:'RX',sda:'SDA',scl:'SCL',ground:'GND',input:'IN',output:'OUT','power-in':'受电','power-out':'供电'})[p.role] || '待定';
+  const caption = small ? signal + (p.domain ? ' ' + p.domain : '') :
+    [roleText[p.role], p.domain, p.bus === 'UART' || p.bus === 'I2C' ? '' : p.bus].filter(Boolean).join(' · ');
+  return '<g><title>' + esc([p.board,p.ref,p.pin,p.net,caption].join(' · ')) + '</title>' +
+    '<rect x="' + x + '" y="' + (y - dy) + '" width="' + lead + '" height="' + (2 * dy) +
+    '" rx="7" fill="#fff" stroke="' + (status === 'pass' ? '#ccd9d7' : '#e7b7ac') + '"/>' +
+    '<rect x="' + (pin - 16) + '" y="' + (y - 16) + '" width="32" height="32" rx="5" fill="' + fill[status] + '"/>' +
+    '<text text-anchor="middle" font-family="' + monofont + '" font-weight="700" font-size="' + (p.pin.length < 3 ? 16 : 11) +
+    '" x="' + pin + '" y="' + (y + 5) + '" fill="' + ink[status] + '">' + esc(trimLabel(p.pin,4)) + '</text>' +
+    '<text x="' + label + '" y="' + (y - 3) + '" font-weight="700" fill="#163331" font-family="' + monofont +
+    '" font-size="' + (small ? 13 : 17) + '">' + esc(trimLabel(p.net || '未接网',small ? 10 : 15)) + '</text>' +
+    '<text x="' + label + '" y="' + (y + 15) + '" fill="#4c655f" font-size="' + (small ? 12 : 14) + '">' +
+    esc(trimLabel(caption, small ? 12 : 19)) + '</text></g>';
+}
+
+// Each side keeps the native order of its own selected pins. A crossed cable
+// therefore crosses visually as well. The text ledger always has full labels.
+function wireDrawing(fleet, report, harness, options = {}) {
+  const small = !!options.small;
+  const width = small ? 350 : 706;
+  const block = small ? 125 : 213;
+  const step = small ? 61 : 65;
+  const x1 = 3 + block, x2 = width - x1;
+  const all = report.wires.filter(w => w.harness === harness.id);
+  const offset = options.offset || 0;
+  const list = all.slice(offset, offset + (options.limit ?? 128));
+  const height = 45 + Math.max(1, list.length) * step;
+  const xslot = (side, i) => side === 'left' ? i : width - i;
+  const place = i => 42 + step * (i + 0.5);
+  const left = positionMap(connectorAt(fleet, harness.left), list, 'left');
+  const right = positionMap(connectorAt(fleet, harness.right), list, 'right');
+  const label = boardLabel(fleet, harness.left) + ' 连接 ' + boardLabel(fleet, harness.right);
+  const title = ['left','right'].map(side => '<text x="' + xslot(side, 4) + '" y="24" text-anchor="' +
+    (side === 'left' ? 'start' : 'end') + '" font-size="' + (small ? 14 : 16) +
+    '" font-weight="700" fill="#334d47">' +
+    esc(printedLabel(fleet, harness[side], small)) + '</text>').join('');
+  const wirePaths = [], endpoints = [], badges = [];
+  const ordered = list.map((w,i) => ({w,i:i+offset})).sort((a,b) =>
+    Number(a.i === options.selected) - Number(b.i === options.selected));
+  for (const {w, i} of ordered) {
+    const a = place(left.get(w.left.pin)), b = place(right.get(w.right.pin));
+    const color = ink[w.status], active = options.selected === i;
+    const d = 'M' + x1 + ' ' + a + ' H' + (x1+(small ? 12 : 48)) +
+      ' C' + (width * .48) + ' ' + a + ' ' + (width * .52) + ' ' + b + ' ' + (x2-(small ? 12 : 48)) + ' ' + b +
+      ' H' + x2;
+    const caption = '线 ' + w.id + ' · ' + w.left.ref + '.' + w.left.pin + ' / ' + w.right.ref + '.' + w.right.pin + ' · ' + w.reason;
+    const act = options.interactive ? ' data-trace="' + i + '"' : '';
+    const dash = w.status === 'review' ? ' stroke-dasharray="6 4"' : '';
+    wirePaths.push('<g fill="none" stroke-linecap="round"' + act + '><title>' + esc(caption) +
+      '</title><path d="' + d + '" stroke="#f5f9f8" stroke-width="9"/><path d="' + d + '" stroke="' +
+      color + '" stroke-width="' + (active ? 4.8 : 2.8) + '"' + dash + '/>' +
+      (act ? '<path d="' + d + '" stroke="transparent" stroke-width="17"/>' : '') + '</g>');
+    endpoints.push('<g' + act + '>' + port(w.left, 3, a, false, w.status, small) +
+      port(w.right, x2, b, true, w.status, small) +
+      '<circle cx="' + x1 + '" cy="' + a + '" r="4.5" fill="' + color + '"/><circle cx="' +
+      x2 + '" cy="' + b + '" r="4.5" fill="' + color + '"/></g>');
+    const changed = options.changed?.has(w.id);
+    const txt = small ? (w.status === 'conflict' ? '!' : w.status === 'review' ? '?' : w.locked ? '锁' : changed ? '改' : '✓')
+      : (w.locked ? '锁定 · ' : changed ? '改动 · ' : '') + trimLabel(w.id, 5) + '  ' + tags[w.status];
+    const cx = a === b ? width / 2 : x1 + (small ? 16 : 61);
+    const bw = small ? 23 : (w.locked || changed ? 108 : 87);
+    badges.push('<g' + act + '><title>' + esc(caption) + '</title><rect x="' + (cx - bw / 2) + '" y="' + (a - 13) +
+      '" width="' + bw + '" height="26" rx="' + (small ? 12 : 6) + '" fill="' + (active ? color : fill[w.status]) +
+      '" stroke="' + color + '"/><text x="' + cx + '" y="' + (a + 5) +
+      '" font-size="14" font-weight="700" text-anchor="middle" fill="' + (active ? '#fff' : color) + '">' + esc(txt) + '</text></g>');
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height +
+    '" role="img" aria-label="' + esc(label) + '" font-family="system-ui,Microsoft YaHei,sans-serif">' +
+    '<title>' + esc(label) + '</title>' + title + wirePaths.join('') + endpoints.join('') + badges.join('') +
+    (!list.length ? '<text x="50%" y="77" text-anchor="middle">此线束还没有连线</text>' : '') + '</svg>';
+}
+
+return {tags,roleText,esc,trimLabel,boardLabel,wireDrawing};
+})();
+lib["fleet/sheet.mjs"] = (() => {
+const {checkMeasurements} = lib["fleet/continuity.mjs"];
+
+const {analyze, chosenPlan, previewPlan, EDITION} = lib["fleet/analyze.mjs"];
+
+const {esc, tags, boardLabel, roleText, wireDrawing} = lib["fleet/drawing.mjs"];
+
+const css = `
+*{box-sizing:border-box}html{background:#edf2f1;color:#153433;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+body{margin:24px auto;max-width:1000px}article{background:white;padding:38px 44px;border:1px solid #d5e1de}
+header,footer,.rule{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+header{padding-bottom:12px;border-bottom:3px solid #173b36;font-weight:700;letter-spacing:.07em}
+i{font-style:normal;color:#0a7663}h1{line-height:1.25;font-size:29px;margin:26px 0 14px}
+h2{font-size:19px;margin:24px 0 8px}p{margin:7px 0}strong{font-weight:700}
+h1,h2,p,code,td,th{overflow-wrap:anywhere}code,small{font:14px/1.6 Consolas,monospace;color:#45615d}
+small{display:block;font-family:inherit}aside{padding:12px 16px;background:#eef8f4;border-left:4px solid #087b68;margin:13px 0}
+.alert{border-color:#c84329;background:#fff2ed}.alert b,.conflict,.changed{color:#b4311d}.pass{color:#086d5c}.review{color:#835c03}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;text-align:left}
+th,td{border-bottom:1px solid #d7e0de;vertical-align:top;padding:7px 8px}th{background:#edf4f2}
+thead{display:table-header-group}tr,figure,aside,footer{break-inside:avoid}h2{break-after:avoid}
+figure{margin:12px 0 20px;padding:14px;border:1px solid #d7e0de;border-radius:8px}
+figcaption{margin-bottom:6px;font-weight:700}svg{display:block;width:100%;height:auto}
+.rule,footer{color:#3b5952;border-top:1px solid #53746c;margin-top:24px;padding:13px 0;font-size:14px}
+.checks{margin-top:22px;border:1px solid #b8c9c4;padding:12px;font-size:14px}
+@page{size:A4;margin:14mm 12mm}
+@media(max-width:670px){body{margin:0}article{padding:18px 13px}table{font-size:13px}td,th{padding:6px 3px}figure{padding:3px}}
+@media print{html{background:white;font-size:10.5pt}body{margin:0;max-width:none}article{border:0;padding:0}h1{font-size:18pt}
+h2{font-size:13pt;margin-top:12pt}table,.checks,.rule,small,footer,code{font-size:9pt}td,th{padding:4pt}figure{padding:8px}article,.alert,svg{print-color-adjust:exact}
+.schematic{break-before:page}.notes{break-inside:avoid}h1,h2,p{orphans:2;widows:2}}
+`;
+
+const table = (columns, rows) => '<table><thead><tr>' + columns.map(c => '<th>' + c + '</th>').join('') +
+  '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') +
+  '</tbody></table>';
+
+function verdictText(item) {
+  if (!item) return '—';
+  const s = item.summary;
+  const counts = [[s.conflict,'处冲突'], [s.review,'条待确认'], [s.missing,'个漏接端点']];
+  return item.status === 'pass' ? s.total + ' 条匹配' :
+    counts.filter(([n]) => n > 0).map(([n,k]) => n + ' ' + k).join(' · ');
+}
+
+function variantLabel(fleet, row, alternatives, revisions = {}) {
+  if (!alternatives.length) return '当前设计';
+  return alternatives.map(b => {
+    const updated = row.replaced.includes(b.id);
+    const rev = Object.hasOwn(revisions, b.id) ? revisions[b.id] : null;
+    const mark = rev && [b.id, b.id + '-b'].includes(rev) ?
+      ((rev === b.id + '-b' !== updated) ? 'B' : 'A') : updated ? '对照版' : '当前版';
+    return (updated ? b.name : fleet.boards.find(t => t.id === b.id).name) + ' [' + b.id + '] ' + mark;
+  }).join(' · ');
+}
+
+function net(p) {
+  return esc(p.board) + ' / ' + esc(p.ref) + '.' + esc(p.pin) + ' <b>' + esc(p.net || '未接网') +
+    '</b><small>' + esc([roleText[p.role],p.domain,p.bus].filter(Boolean).join(' · ')) + '</small>';
+}
+
+function matrixBlock(fleet, alternatives, revisions, matrix, across) {
+  if (!alternatives.length) return '';
+  const grade = value => value ? '<b class="' + value.status + '">' + verdictText(value) + '</b>' : '—';
+  const rows = matrix.map((r,i) => [esc(variantLabel(fleet, r, alternatives, revisions)) +
+    (i === 0 ? '<small>本次设计</small>' : ''), grade(r.before), grade(r.after) +
+    (r.regression ? '<small class="conflict">原本匹配，改后失配</small>' : '')]);
+  return '<h2>版次复检</h2>' + table(['板卡组合','当前线序','所选候选线序'],rows) +
+    '<p>共用一套线束　' + esc(across.reason) + '</p>';
+}
+
+function figures(fleet, report, changes) {
+  const svg = [];
+  for (const h of fleet.harnesses) {
+    const slice = Math.max(1, h.wires.length);
+    const changed = new Set(changes.filter(m => m.harness === h.id).map(m => m.id));
+    for (let offset = 0; offset < slice; offset += 10) {
+      svg.push('<figure><figcaption>' + esc(h.id) + ' / ' + esc(h.name) +
+        (slice > 10 ? ' · 线 ' + (offset + 1) + '–' + Math.min(slice,offset + 10) : '') +
+        '</figcaption>' + wireDrawing(fleet, report, h, {changed, offset, limit:10}) + '</figure>');
+    }
+  }
+  return svg.join('');
+}
+
+function measurementBlock(fleet, csv) {
+  if (csv === undefined) return '<p>未附通断记录。尚未核对实物。</p>';
+  const report = checkMeasurements(fleet, csv);
+  const s = report.summary;
+  const rows = report.rows.map(r => [esc(r.harness) + ' / ' + esc(r.id), esc(r.left),
+    esc(r.right), esc(r.measured || '未填'), '<b class="' + r.status + '">' + tags[r.status] + '</b>　' + esc(r.reason)]);
+  return '<aside' + (report.status === 'pass' ? '' : ' class="alert"') +
+    '><b>当前接法的通断记录</b>　' + s.pass + ' 条匹配，' + s.conflict + ' 条冲突，' + s.review +
+    ' 条待确认。仅比对所填记录，不代表已完成测量。记录不适用于改线后的候选。</aside>' +
+    table(['线束 / 线号','固定左针','期望右针','所填实测','记录核查'],rows);
+}
+
+// Input is always an actual design. Recompute decisions here instead of
+// rendering cached results or trusting plans embedded in an uploaded report.
+function sheet(fleet, alternatives = [], options = {}) {
+  const audit = analyze(fleet, alternatives);
+  const {report, matrix, across, universal} = audit;
+  const {common = false, revisions = {}, reference = ''} = options;
+  const plan = chosenPlan(audit, common);
+  const preview = previewPlan(fleet, audit, common);
+  const label = preview ? '改线复核单' : '接线核对单';
+  const current = common && universal ? universal : common ? matrix.map(r => ({...r, after:null, regression:false})) : matrix;
+  const warnings = current.filter(r => r.after && r.after.status !== 'pass');
+  const outcome = preview ? '<aside><b>固定左端，候选将改变 ' + plan.cost + ' 个右端位置</b>。' +
+    esc(plan.reason) + ' 全组复算后' + verdictText(preview.after) + '。' +
+    (plan.ambiguous ? '<br><b>存在同成本方案。</b>本单仅列其中一种，须人工确认具体用途。' : '') + '</aside>' :
+    '<aside' + (plan.status === 'blocked' ? ' class="alert"' : '') + '><b>' +
+    (plan.status === 'blocked' ? '未签发改线候选' : '保持当前线序') + '</b>　' + esc(plan.reason) + '</aside>';
+  const changes = preview ? preview.moves.map(m => {
+    const h = fleet.harnesses.find(q => q.id === m.harness);
+    const pos = report.wires.findIndex(w => w.harness === m.harness && w.id === m.id);
+    const w = report.wires[pos], next = preview.after.wires[pos];
+    return [esc(h.id) + ' / ' + esc(w.id), net(w.left), net(w.right), net(next.right), '□ 已核'];
+  }) : [];
+  const wireRows = report.wires.map(w => [
+    esc(w.harness) + ' / ' + esc(w.id) + (w.locked ? '<small>已锁定</small>' : ''),
+    net(w.left), net(w.right), '<b class="' + w.status + '">' + tags[w.status] +
+      '</b>　' + esc(w.reason) + (w.status === 'pass' ? '' : '<small>' + esc(w.suggestion) + '</small>'),
+  ]);
+  const missing = report.missing.map(p => '<p class="conflict">漏接　' + net(p) + '</p>').join('');
+  const title = label + ' · ' + fleet.title;
+  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + css +
+    '</style><body><article><header><span>板间对线　<i>BOARDWIRE</i></span><span>' + label + ' · ' +
+    (common ? '跨版通用' : '当前版') + '　v' + EDITION + '</span></header><h1>' + esc(fleet.title) + '</h1>' +
+    '<p>' + fleet.boards.length + ' 块板　' + fleet.harnesses.length + ' 条线束　' + report.summary.total +
+    ' 根线　当前 <b class="' + report.status + '">' + verdictText(report) + '</b></p>' +
+    (reference ? '<small>核对编号　' + esc(reference) + '</small>' : '') +
+    '<p>' + fleet.harnesses.map(h => esc(h.id + '　' + boardLabel(fleet,h.left) + ' ─ ' + boardLabel(fleet,h.right))).join('<br>') +
+    '</p>' + measurementBlock(fleet, options.csv) + outcome + (warnings.length ? '<aside class="alert"><b>不能混用</b>　另有 ' + warnings.length +
+    ' 种板卡组合未通过候选复检。请按版次区分线束。</aside>' : '') +
+    (changes.length ? '<h2>端子变更表</h2><p>仅在各自线束的已用右针之间重排。同一组的行合起来描述目标线序，不表示操作先后。</p>' +
+      table(['线束 / 线号','固定左端','原右端','候选右端','复核'],changes) : '') +
+    missing + matrixBlock(fleet, alternatives, revisions, current, across) +
+    '<div class="notes"><h2>复核前提</h2><p>只核对声明的线序和电气角色。图中以针号标识，未表示插头观察面或机械方位。保持断电，按原图核实型号、朝向、隔离域、额定值和实物通断。纸面匹配不能作为上电许可。</p>' +
+    '<div class="checks">□ 已核板卡版次　 □ 已核连接器观察面　 □ 已逐芯复测　 □ 已核锁定项<br>记录人 ______________　复核人 ______________　日期 ______________</div></div>' +
+    '<section class="schematic"><header>板间对线　' + esc(fleet.title) + '</header><h2>当前接线及判定依据</h2>' +
+    table(['线束 / 线号','左端','右端','判定及原因'],wireRows) + figures(fleet, report, []) + '</section>' +
+    (preview ? '<section class="schematic"><header>改后接线图　' + esc(fleet.title) + '</header><h2>候选线序 · 纸面复检</h2>' +
+      '<p>标有“改动”的线保留原线号，右端位置已变化。长网名或针号以完整表格为准。</p>' +
+      figures(preview.candidate, preview.after, preview.moves) + '</section>' : '') +
+    '<footer><span>BoardWire · 离线生成</span><span>未改写任何 EDA 工程</span></footer></article></body></html>';
+}
+
+return {verdictText,variantLabel,sheet};
+})();
+lib["studio/ui.mjs"] = (() => {
+const {esc} = lib["fleet/drawing.mjs"];
+
+const glyph = {
+  check:'M4 12l5 5L20 6',
+  wires:'M3 5h4v4H3zM3 15h4v4H3zM17 5h4v4h-4zM17 15h4v4h-4zM7 7c6 0 4 10 10 10M7 17c6 0 4-10 10-10',
+  versions:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 18h7M17.5 14.5v7',
+  net:'M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m14 0h3M2 15h3m14 0h3M9 9h6v6H9z',
+  pulse:'M2 12h4l3-8 5 16 3-8h5',
+  book:'M12 6c-3-2-5-2-10-2v15c5 0 7 0 10 2 3-2 5-2 10-2V4c-5 0-7 0-10 2v15',
+  box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+  folder:'M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11zM3 10h18',
+  file:'M14 3H5v18h14V8zM14 3v6h5M8 13h8M8 17h5',
+  upload:'M12 16V3m-5 5 5-5 5 5M3 14v6h18v-6',
+  save:'M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5',
+  undo:'M4 10a8 8 0 1 1 1.8 8.2M4 4v6h6',
+  back:'M3 6v6h6M3 12l3-3a8 8 0 0 1 14 6v3',
+  lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
+  open:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0M12 15v2',
+  down:'M6 9l6 6 6-6',
+  close:'M6 6l12 12M6 18 18 6',
+  plus:'M12 4v16M4 12h16',
+  warn:'M12 3 1.8 21h20.4zM12 9v5m0 3v.1',
+  pass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3.6 3.5L17 9',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
+  edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4M13 20h8',
+  fork:'M6 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0M22 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0M4 6v2q0 4 5 4h6q5 0 5-4V6M12 12v6M14 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  cross:'M3 6h3c5 0 7 12 12 12h3M3 18h3c5 0 7-12 12-12h3M17 3l4 3-4 3m0 6 4 3-4 3',
+  zoom:'M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M10 7v6m-3-3h6',
+  spark:'M9 4l2.5 6 6 2.5-6 2.5L9 21l-2.5-6-6-2.5 6-2.5zM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5',
+  shield:'M12 2 4 5v7q0 7 8 10 8-3 8-10V5zM8 12l3 3 5-6',
+};
+function ico(key,size=18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="ic" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${glyph[key]}"/></svg>`;
+}
+
+function btn(action,label,name='',cls='',props='') {
+  return `<button type="button" class="btn ${cls}" data-act="${action}" ${props}>${name ? ico(name) : ''}${esc(label)}</button>`;
+}
+
+function tool(action,title,name,props='') {
+  return `<button type="button" class="icon" data-act="${action}" aria-label="${esc(title)}" title="${esc(title)}" ${props}>${ico(name)}</button>`;
+}
+
+function opt(value, label, on = false) {
+  return `<option value="${esc(value)}" ${on ? 'selected' : ''}>${esc(label)}</option>`;
+}
+
+function select(id, label, options, rest='') {
+  return `<span class="select"><select ${id ? 'id="' + id + '"' : ''} aria-label="${esc(label)}" ${rest}>${options}</select>${ico('down',16)}</span>`;
+}
+
+function field(id, label, value='', helper='', placeholder='') {
+  return `<label>${esc(label)}<input type="text" id="${id}" maxlength="256" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">${helper ? '<small>' + esc(helper) + '</small>' : ''}</label>`;
+}
+
+function flag(status, text) {
+  return `<span class="flag ${status}">${ico(status === 'pass' ? 'check' : status === 'review' ? 'info' : 'warn',15)}${esc(text)}</span>`;
+}
+
+function table(head,rows,classes='') {
+  return `<div class="scroll ${classes}"><table><thead><tr>${head.map(h => '<th scope="col">' + esc(h) + '</th>').join('')}</tr></thead><tbody>${rows.map(html=>{let i=0;return html.replaceAll('<td>',()=>'<td data-col="'+esc(head[i++])+'">');}).join('')}</tbody></table></div>`;
+}
+
+function row(cols,attrs='') {
+  return '<tr ' + attrs + '>' + cols.map(x => '<td>' + x + '</td>').join('') + '</tr>';
+}
+
+function section(title,intro,inner,cls='') {
+  return `<section class="panel ${cls}"><div class="inset"><h2>${title}</h2>${intro ? '<p class="muted">' + intro + '</p>' : ''}</div>${inner}</section>`;
+}
+
+return {ico,btn,tool,opt,select,field,flag,table,row,section};
+})();
+lib["studio/views.mjs"] = (() => {
+const {ico, btn, tool, opt, select, flag, row, table, section} = lib["studio/ui.mjs"];
+
+const {esc, tags, roleText, wireDrawing, boardLabel} = lib["fleet/drawing.mjs"];
+
+const {verdictText, variantLabel} = lib["fleet/sheet.mjs"];
+
+const {chosenPlan, previewPlan} = lib["fleet/analyze.mjs"];
+
+const {connectorAt} = lib["fleet/ports.mjs"];
+
+const screens = [
+  ['wires','线束检查','wires'],
+  ['versions','版本复检','versions'],
+  ['roles','网络角色','net'],
+  ['meter','通断记录','pulse']
+];
+const repo = 'https://github.com/hhyy-yy/boardwire';
+
+function contextLabel(s) {
+  const {id,fleet}=s.data;
+  if (!id || s.data !== s.initial) return fleet.title;
+  if (id==='common') return '合成案例 · 采集板的两个版本，能否共用一套线束？';
+  if (['change','initial','mixed'].includes(id)) {
+    const {radio,sensor}=s.data.revisions;
+    return '主控板 + 通信板 ' + (radio==='radio-b'?'B':'A') + ' 版 + 环境板 ' +
+      (sensor==='sensor-b'?'B':'A') + ' 版';
+  }
+  return '模拟条件 · ' + s.data.intro;
+}
+function shell(s, cases) {
+  const id = s.data.id ?? 'custom';
+  const nav = screens.map(([key,name,icon]) => `<button class="nav ${s.tab === key ? 'active' : ''}" data-act="nav" data-tab="${key}" ${s.tab===key ? 'aria-current="page"' : ''}>${ico(icon,20)}${name}</button>`).join('');
+  const items = cases.map(c => opt(c.id,c.title,c.id === id)).join('') + (id==='custom'? opt('custom','我的工程',true) : '');
+  return `<aside id="side">
+    <div class="brand"><span class="brandmark">${ico('wires',29)}</span><span>板间对线<small>BoardWire <b>2.0</b></small></span></div>
+    <nav aria-label="主要功能">${nav}</nav>
+    <div class="sidebot">
+      <div class="localnote">${ico('shield',20)}<div>仅在本机计算<small>网表不会上传</small></div></div>
+      <button class="nav" data-act="help">${ico('book',20)}操作指南</button>
+      <a class="nav" href="${repo}" target="_blank" rel="noopener noreferrer">${ico('fork',20)}GitHub 源码</a>
+    </div>
+  </aside>
+  <main>
+    <header class="top"><div class="row toolbar"><span class="sample">${s.data.id ? '示例' : '导入'}</span>
+      ${select('preset','选择示例',items)}
+      ${tool('reset','重置到载入时的状态','undo',s.data !== s.initial ? '' : 'disabled')}</div>
+      <div class="row">${tool('help','操作指南','book','id="quickhelp"')}
+      ${btn('load','导入','folder','mutedbtn')}${btn('export','导出','save','primary')}</div>
+    </header>
+    <div class="container"><div class="context">
+      <div><h1 tabindex="-1" id="headline">${screens.find(x=>x[0]===s.tab)[1]}</h1>
+      <p class="subtitle">${esc(contextLabel(s))}
+      ${s.data !== s.initial ? '　<span class="edited">已编辑</span>' : ''}</p></div>
+      <div class="row tools">${s.history.length ? btn('undo','撤销','back','') : ''}
+      ${btn('boards','板卡与线束','box','mutedbtn')}</div>
+    </div>
+    ${s.tab === 'wires' ? drawingPage(s) : s.tab === 'versions' ? revisionPage(s) : s.tab === 'roles' ? rolesPage(s) : meterPage(s)}
+    <footer><span>只核对已声明的线序与电气约束，纸面匹配不能作为上电依据。</span><a href="${repo}" target="_blank" rel="noopener noreferrer">BoardWire · GitHub</a></footer></div>
+  </main>`;
+}
+
+function counts(s) {
+  const {summary:c} = s.audit.report;
+  const {boards,harnesses} = s.data.fleet;
+  const total = boards.reduce((n,b)=>n+b.connectors.length,0);
+  return `<div class="stats panel">
+    <div class="design-meta"><span class="tile-icon">${ico('net',24)}</span><div>
+    <strong>${boards.length} 块板 <i>·</i> ${total} 个连接器</strong>
+    <small>${harnesses.length} 条线束，共 ${c.total} 根线</small></div></div>
+    ${[['pass',c.pass,'匹配'],['conflict',c.conflict,'冲突'],['review',c.review,'待确认'],['missing',c.missing,'漏接端点']].map(([k,n,title])=>
+      `<div class="stat ${n>0?k:''}"><span>${title}</span><b>${n}</b></div>`).join('')}
+  </div>`;
+}
+
+function sourceCard(s) {
+  const c = s.audit.report;
+  if (!c.missing.length) return '';
+  return `<div class="notice alert">${ico('warn')}<div><b>有 ${c.missing.length} 个必接端点未列入线束</b>
+    <p>${esc(c.missing.slice(0,8).map(p=>p.board+' / '+p.ref+'.'+p.pin+' '+(p.net||'未接网')).join('、'))}${c.missing.length>8?' 等':''}</p>
+    ${btn('boards','核对端点和接线','','textbtn')}</div></div>`;
+}
+
+function planBox(s) {
+  const {fleet,alternatives} = s.data;
+  const plan = chosenPlan(s.audit, s.common);
+  const ready = plan.status === 'ready';
+  const ok = plan.status === 'unchanged';
+  const rows = s.common ? s.audit.universal : s.audit.matrix;
+  const otherBad = rows?.filter(r => (r.after ?? (ok ? r.before : null)) && (r.after ?? r.before).status!=='pass').length || 0;
+  return `<section class="panel plan">
+    <div class="planhead"><h2>${ico('cross',21)}改线方案</h2>${tool('limits','如何计算最少改针','info')}</div>
+    ${alternatives.length ? `<div class="switch">${['当前版','各版通用'].map((name,i) => btn('scope',name,'',s.common===!!i?'on':'','data-common="'+i+'" aria-pressed="'+(s.common===!!i)+'"')).join('')}</div>` : ''}
+    <div class="planresult ${ready||ok?'':'stop'}">
+      ${ready ? `<p>固定左端，最少需调整</p><div class="big"><b>${plan.cost}</b> 个右端位置</div>` :
+        `<h3>${ico(ok ? 'pass':'info',22)}${ok ? '无需改线' : (plan.code === 'NO_COMMON_MATCH' ? '没有通用线序' : '暂不提供改线方案')}</h3>`}
+      <p>${ready ? '试排后 ' + (s.common ? plan.versions + ' 种组合均匹配' : s.audit.report.summary.total + ' 根线全部匹配') : esc(plan.reason)}</p>
+    </div>
+    ${ready ? btn('preview','预览改线','cross','primary wide')+moveList(fleet,plan) : ''}
+    ${ready && plan.ambiguous ? '<p class="amber">有同分方案。此处仅展示一种，须复核用途。</p>' : ''}
+    ${otherBad ? `<button class="minoralert" data-act="nav" data-tab="versions">${ico('warn')}<span>另有 ${otherBad} 种版次组合不匹配<br><u>查看版本复检</u></span></button>` : ''}
+    <div class="planfoot">
+    ${ready ? '' : btn('nav','核对网络角色','net','wide','data-tab="roles"')}
+    ${btn('sheet', ready?'下载改线复核单':'下载接线核对单','file','wide')}
+    </div></section>`;
+}
+
+function moveList(fleet, plan) {
+  const items = plan.moves.map(m=>{
+    const h = fleet.harnesses.find(h=>h.id===m.harness);
+    return `<li><span><b>${esc(m.harness)}</b> / 线 ${esc(m.id)}</span><code>${esc(h.right.ref)}.${esc(m.from)}　<span>→</span>　<strong>${esc(h.right.ref)}.${esc(m.to)}</strong></code></li>`;
+  });
+  return `<ul class="moves">${items.join('')}</ul>`;
+}
+
+function cableTabs(fleet, active) {
+  return `<div class="cabtabs" role="group" aria-label="选择线束">${fleet.harnesses.map((h,i)=>
+    `<button data-act="cable" data-i="${i}" class="cabtab ${i===active?'on':''}" aria-pressed="${i===active}"><b>${esc(h.id)}</b>${h.name===h.id ? '' : esc(h.name)}</button>`).join('')}</div>`;
+}
+function wireDetail(s,members) {
+  const w = members[s.trace];
+  if (!w) return '';
+  return `<div class="detail ${w.status}"><div>${flag(w.status,tags[w.status])}
+    <b>线 ${esc(w.id)}</b> <code>${esc(w.code)}</code></div><p>${esc(w.reason)}${esc(w.suggestion)}</p></div>`;
+}
+
+function drawingPage(s) {
+  const {fleet} = s.data;
+  const {report} = s.audit;
+  const h = fleet.harnesses[s.cable];
+  const members = report.wires.filter(w=>w.harness===h?.id);
+  return counts(s) + sourceCard(s) + `<div class="workgrid"><section class="panel wiring">
+    <div class="bar"><h2>接线图</h2>${h?btn('link-edit','编辑线束','edit','textbtn','data-i="'+s.cable+'"'):''}</div>
+    ${h ? cableTabs(fleet,s.cable) + `<div class="traces">
+      ${wireDrawing(fleet,report,h,{selected:s.trace,interactive:true,small:s.small})}</div>${wireDetail(s,members)}` :
+      '<div class="inset">连接器已载入。请添加两端和线序。' + btn('add-link','添加线束','plus') + '</div>'}
+  </section>
+  ${planBox(s)}</div>
+  ${h?ledger(s,h,members):''}`;
+}
+
+function ledger(s,h,wires) {
+  const pins = connectorAt(s.data.fleet,h.right).pins;
+  const pick = w => w.status==='pass'?'匹配':w.status==='review'?'待确认':'冲突';
+  const lines = wires.map((w,i)=>{
+    if (s.filter && w.status === 'pass') return '';
+    const {left:a,right:b} = w;
+    const full = (p) => `<b>${esc(p.net || '未接网')}</b><small>${esc([p.board,p.ref+'.'+p.pin,roleText[p.role],p.domain,p.bus].filter(Boolean).join(' · '))}</small>`;
+    return row([
+      `<button data-act="focus" data-i="${i}" class="wireid" title="在图上查看">${esc(w.id)}</button>`,
+      full(a),full(b),
+      select('','线 ' + w.id + ' 的右针',pins.map(p=>opt(p.pin,h.right.ref+'.'+p.pin,p.pin===b.pin)).join(''),
+        'data-target="'+i+'" ' + (w.locked?'disabled':'')),
+      tool('lock',w.locked?'解锁当前连线':'锁定当前连线',w.locked?'lock':'open','data-i="'+i+'" aria-pressed="'+w.locked+'"'),
+      `<button class="statusbtn" data-act="focus" data-i="${i}">${flag(w.status,pick(w))}</button>`,
+    ],i===s.trace?'class="marked"':'');
+  }).filter(Boolean);
+  return `<section class="panel ledger"><div class="bar"><h2>逐线核对 <span class="step">${esc(h.id)}</span></h2>
+    <label class="inline"><input type="checkbox" id="filter" ${s.filter?'checked':''}>只看异常</label></div>
+    ${lines.length ? table(['线号','固定左端','当前右端','改接至','锁定','判定'],lines,'lines') : '<p class="inset muted">没有符合条件的连线。</p>'}
+    <p class="inset muted brief">选已占用的右针，会与同束对应线互换并整组复检。锁定线不参与改动。</p>
+    </section>`;
+}
+
+function previewView(s) {
+  const {fleet} = s.data;
+  const plan = chosenPlan(s.audit,s.common);
+  const {candidate,after} = previewPlan(fleet,s.audit,s.common);
+  const risk = !s.common && s.audit.matrix.some(r=>r.after && r.after.status!=='pass');
+  return `<p>${esc(plan.reason)}</p>
+    ${risk ? '<p class="notice alert">此线序只针对当前版。另有对照版未通过，请按版本区分线束。</p>':''}
+    <p class="mini">已复算 ${after.summary.total} 根线。应用只修改浏览器内的工作副本，可撤销，不写回工程。</p>
+    ${moveList(fleet,plan)}
+    ${candidate.harnesses.filter(h=>h.wires.length).map(h=>`<h3>${esc(h.id+' · '+h.name)}</h3><div class="traces">
+    ${wireDrawing(candidate,after,h,{changed:new Set(plan.moves.filter(m=>m.harness===h.id).map(m=>m.id)),small:s.small})}</div>`).join('')}
+    ${plan.ambiguous ? '<label class="inline"><input id="other-choice" type="checkbox">已了解另有同分解，并核对本次选择</label>' : ''}
+    <div class="actions sticky">${btn('sheet','下载复核单','file')}${btn('accept','应用到副本并复检','check','primary',plan.ambiguous?'disabled':'')}</div>`;
+}
+
+function revisionPage(s) {
+  const {fleet,alternatives,revisions} = s.data;
+  const {matrix,across,universal} = s.audit;
+  if (!alternatives.length) return section('选择一份对照网表','用已有板号导入另一版 .enet，保留本次线序，比较换版后的影响。',
+    '<div class="inset">' + btn('alt','添加对照版','plus','primary') + '</div>');
+  const status = cell => cell ? flag(cell.status,verdictText(cell)) : '—';
+  const rows = matrix.map((r,i) => row([
+    `<b>${esc(variantLabel(fleet,r,alternatives,revisions))}</b>${i===0?'<small>当前设计</small>':''}`,
+    status(r.before), status(r.after)+(r.regression?'<small class="red">改线后失配</small>':''),
+    status(universal?.[i]?.after ?? (across.status==='unchanged'?r.before:null)),
+    btn('compare','明细','','textbtn','data-i="'+i+'"'),
+  ]));
+  return `<div class="panel"><div class="bar"><h2>版次组合核对</h2>${btn('alt','设置对照版','edit','textbtn')}</div>
+    <p class="inset muted">每一行独立复算全部连接。当前版候选只要求当前设计匹配，通用候选须同时满足所有组合。</p>
+    ${table(['板卡组合','当前线序','当前版候选','通用线序','核对'],rows,'version-table')}
+    <p class="inset muted brief">“—” 表示没有生成此类候选。仅当前线序或已经复核的候选参与比较。</p>
+  </div><div class="duo"><div class="panel inset"><h2>${ico('versions',20)}一套线束能否共用？</h2>
+    <p>${esc(across.reason)}</p>
+    ${across.status==='ready'?moveList(fleet,across):''}
+    ${across.status==='ready'?btn('common-preview','预览通用线序','cross','primary'):''}
+    </div><div class="panel inset"><h2>按图核对版次</h2>
+    <p>在“明细”中核对针脚网络变化和每一条未通过的线。换版后同名网会沿用该板已确认的声明，异名网需要重新确认。</p>
+    ${btn('compare','查看最后一组','zoom','','data-i="'+(matrix.length-1)+'"')}
+    </div></div>`;
+}
+
+function netRows(fleet) {
+  const nets = [];
+  for (const board of fleet.boards) {
+    const byNet = new Map();
+    for (const c of board.connectors) for (const p of c.pins) {
+      if (!p.net) continue;
+      let entry = byNet.get(p.net);
+      if (!entry) {
+        entry = {board:board.id,name:board.name, ...p, ports:[]};
+        byNet.set(p.net,entry);
+        nets.push(entry);
+      }
+      entry.ports.push(c.ref+'.'+p.pin);
+    }
+  }
+  return nets;
+}
+
+function suggestion(s,net) {
+  return s.suggestions.find(t=>t.board===net.board && t.net===net.net);
+}
+
+function rolesPage(s) {
+  const {fleet} = s.data;
+  const all = netRows(fleet);
+  const unknown = all.filter(p=>p.role==='unknown');
+  const items = all.map((p,i) => {
+    const pick = suggestion(s,p);
+    const established = p.role!=='unknown';
+    const role = established?esc(roleText[p.role]):'<b class="amber">待确认</b>';
+    return row([esc(p.name)+'<small>'+esc(p.board)+' / '+esc(p.ports.join('、'))+'</small>',
+      '<code>'+esc(p.net)+'</code>', role, esc(p.domain??'—')+'<small>'+esc(p.bus??'—')+'</small>',
+      pick ? '<b>'+esc(roleText[pick.role])+'</b><small>'+(pick.source==='model'?'模型':'本地')+' · '+esc(pick.reason)+'</small>':'—',
+      btn('edit-role',pick?'核对':'编辑','','textbtn','data-i="'+i+'"')],established?'':'class="unresolved"');
+  });
+  return `<section class="panel inset rolehead"><div><h2>${ico('spark',22)}引脚角色核对</h2>
+    <p>${all.length} 个板内网络，${unknown.length} 个尚未声明角色。同一块板的同名网一次确认，建议不会自动生效。</p>
+    </div><div class="row">${btn('local-tips','本地建议','net','',unknown.length?'':'disabled')}
+    ${btn('model','AI 辅助','spark','primary',unknown.length?'':'disabled')}</div></section>
+    ${!unknown.length?'<p class="notice">角色已填好，仍可逐项更正。选「角色待核对」示例可体验 AI 辅助。</p>':''}
+    <section class="panel ledger">${table(['板卡 / 端点','网络','已确认角色','电压域 / 功能组','待核建议','操作'],items,'roles-table')}
+    <p class="inset brief muted">电源和信号均需声明名义电压域。只有单侧填写功能组时仍待核对。未接网的针脚请到板卡与线束查看。</p></section>`;
+}
+
+function meterPage(s) {
+  const reading = s.measure;
+  const rows = reading?.rows.map(w=>row([esc(w.harness)+' / '+esc(w.id),esc(w.left),esc(w.right),
+    esc(w.measured || '—'),flag(w.status,tags[w.status]),esc(w.reason)]));
+  return `<section class="panel inset"><h2>${ico('pulse',22)}比对通断记录</h2>
+    <p>当前设计共 ${s.audit.report.summary.total} 根线。下载对应模板，只填最后一列，再导入 CSV。改过线序或角色后，需要重新导出模板。</p>
+    <div class="row">${btn('csv','下载当前线序模板','save','',s.audit.report.wires.length?'':'disabled')}
+    <label class="btn primary filepick">${ico('upload')}导入通断表<input id="reading" type="file" accept=".csv,text/csv"></label></div>
+    <p class="muted brief">例如单针填 2，有前导零用 P:02，断路填“断路”，同时接到两端填 1|3。漏行、空值均保留待确认。</p>
+    </section>
+    ${reading ? `<section class="panel ledger"><div class="bar"><h2>${flag(reading.status,verdictText(reading))}已导入记录</h2>${btn('sheet','下载复核单','file','textbtn')}</div>
+      ${table(['线束 / 线号','固定左针','期望右针','实测右针','结果','依据'],rows,'metertable')}</section>` :
+    '<div class="notice">' + ico('info') + '尚未导入记录。本工具没有连接仪器，不能自动测量通断。</div>'}
+    <p class="muted">实测记录和设计检查分开计算。模板与记录只对应当前接法，不能用来证明未实施的候选线序已通过测试。</p>`;
+}
+
+return {shell,cableTabs,previewView,netRows,suggestion};
+})();
+lib["studio/dialogs.mjs"] = (() => {
+const {btn, ico, tool, select, opt, field, row, table, flag} = lib["studio/ui.mjs"];
+
+const {esc, roleText, tags, boardLabel} = lib["fleet/drawing.mjs"];
+
+const {ROLES} = lib["fleet/engine.mjs"];
+
+const {rolePrompt} = lib["fleet/roles.mjs"];
+
+const {pinDelta} = lib["fleet/matrix.mjs"];
+
+const {variantLabel,verdictText} = lib["fleet/sheet.mjs"];
+
+const {netRows,suggestion} = lib["studio/views.mjs"];
+
+const repo = 'https://github.com/hhyy-yy/boardwire';
+const file = (id,label,accept) => `<label class="btn filepick">${ico('upload')}${label}<input id="${id}" type="file" accept="${accept}"></label>`;
+function dialogWrap(name, content) {
+  return `<div class="dlgtitle"><h2 id="dialog-title">${esc(name)}</h2>${tool('close','关闭','close')}</div>
+    <div class="dlgbody">${content}</div><div id="dialog-alert" role="alert"></div>`;
+}
+
+function help() {
+  return `<p><strong>换了子板，库存线束还能复用吗？</strong> 先选左上方示例，随后在图上点一根线，或用线号打开判定依据。</p>
+  <div class="guide">
+  <h3>检查整机</h3><p>先看“初版整机”，再选“两块外设同时换版”。H1 串口与 H2 环境采集各有两根错线。勾选端子锁定，再观察能否改线。</p>
+  <h3>比较不同目标</h3><p>切到“通用线序挑战”合成例，当前版最少改两针，兼容两种采集板时需改四针。预览后可以撤销。图按网表中的针脚顺序展开，不能用图上的左右推断实际观察面。</p>
+  <h3>接入自己的设计</h3><p>从嘉立创 EDA 专业版导出原生 .enet 网表。点“导入”新建，逐板选择连接器，再添加线束或手动配线。请在“网络角色”逐项确认角色与域。</p>
+  <h3>导出和复检</h3><p>工作台不自动保存，会话关闭前请导出工作区 JSON。用打印核对单与通断表记录人工复核。任何方案都不会写回原工程。</p>
+  </div><p class="notice">所有设计运算在本机完成。仅当你自行复制匿名提示给外部模型时，它才能看到提示内容。</p>
+  <p><a href="${repo}/blob/main/docs/fleet-cli.md" target="_blank" rel="noopener noreferrer">终端接入</a>　<a href="${repo}/blob/main/docs/fleet-eda.md" target="_blank" rel="noopener noreferrer">网表与工程</a>　<a href="${repo}/blob/main/docs/planner.md" target="_blank" rel="noopener noreferrer">求解说明</a></p>`;
+}
+
+function limits() {
+  return `<p>每根线的左端不变，右端只能在同线束已经使用的针位间重新分配。每改变一根线的右针计一次，因而交换两根线计两次。锁定的端子不参与调整。</p>
+  <p>只接受逐线与整机复检均通过的候选。共网多源、必接针缺失、未知角色、无匹配解以及搜索超限都会明确反馈。存在同分解时需要人工确认。</p>
+  <p>跨版通用要在所有已载入的对照组合上通过，最多验证 16 种组合。达到搜索上限时不声称无解。</p>
+  <p class="notice alert">本工具不判断机械互配、额定电流或真实耐压。改动仅供纸面复核。不可据此直接上电。</p>`;
+}
+
+function loading() {
+  return `<h3>从本地载入</h3><p>打开导出的完整工作区或命令行生成的 fleet.json。网页不会上传文件。载入成功后将替换当前内容。</p>
+    <div class="row">${file('workspace','打开工作区或配置','.json,application/json')}${file('fresh','从 .enet 新建','.enet')}</div>
+    <hr><h3>继续完善当前设计</h3><p>当前线序会保留。给已有板换版时，先核对板号、位号和网络声明。</p>
+    <div class="row">${file('append','追加板卡','.enet')}${btn('alt','设置对照版','versions')}${btn('rebind','更新板卡','net')}</div>
+    <p class="muted brief">从 .eprj3 直接读取请使用命令行。网表 v2.0.0，每份最多 64 MiB。工作区 JSON 最多 8 MiB。</p>`;
+}
+
+function choosePorts(s) {
+  const {fresh,parts} = s.upload;
+  const index = fresh ? 1 : s.data.fleet.boards.length + 1;
+  return `<h3>选择与线束相连的位号</h3><p>仅导入选中的接口，默认所有针脚必接。请核实后续角色和压接表。</p>
+    <div class="duo">${field('board-id','板号','B'+index)}${field('board-name','板名','板卡 '+index)}</div>
+    <div class="parts">${parts.map((p,i)=>`<label class="inline"><input type="checkbox" data-part="${i}">${esc(p.ref)} <small>${p.pinCount} 针</small></label>`).join('')}</div>
+    <p class="brief muted">只显示位号唯一、针数 1 到 512 的元件，每板最多导入 64 座。</p>
+    <div class="actions">${btn('load','返回') + btn('take-ports','载入所选接口','check','primary')}</div>`;
+}
+
+function boardMenu(s) {
+  const {fleet,alternatives} = s.data;
+  return `<div class="bar"><h3>板卡与连接器</h3>${file('append','追加板卡','.enet')}</div>
+  ${fleet.boards.map((b,i)=>`<div class="item"><div><b>${esc(b.name)} [${esc(b.id)}]</b>
+    <small>${esc(b.connectors.map(c=>c.ref+' · '+c.pins.length+' 针').join('　'))}${alternatives.some(a=>a.id===b.id)?'　有对照版':''}</small></div>
+    ${btn('pins','核对必接针','','textbtn','data-i="'+i+'"')}</div>`).join('')}
+  <div class="row">${btn('rebind','更新板卡','upload')}${btn('alt','设置对照版','versions')}</div>
+  <hr><div class="bar"><h3>线束及实际线序</h3>${btn('add-link','添加线束','plus','primary')}</div>
+  ${fleet.harnesses.map((h,i)=>`<div class="item"><div><b>${esc(h.id+' · '+h.name)}</b><small>${esc(boardLabel(fleet,h.left)+' / '+boardLabel(fleet,h.right)+'  ·  '+h.wires.length+' 根线')}</small></div>
+    ${btn('link-edit','编辑','','textbtn','data-i="'+i+'"')}</div>`).join('')||'<p>尚无线束。请先核对板卡，再添加连接。</p>'}
+  <div class="actions">${btn('nav','网络角色','net','','data-tab="roles"')}${btn('nav','复查整机','check','primary','data-tab="wires"')}</div>`;
+}
+
+function pins(s,index) {
+  const b = s.data.fleet.boards[index];
+  return `<p>勾选的端点如果没有连线，将计入漏接。针脚网络来自网表，未接网的端子不能通过配对。</p>
+    ${b.connectors.map((c,i)=>`<h3>${esc(b.id+' / '+c.ref)}</h3>
+    <div class="parts">${c.pins.map((p,j)=>`<label class="inline"><input type="checkbox" data-pin="${i}:${j}" ${p.required===false?'':'checked'}>${esc(p.pin)}　${esc(p.net||'未接网')}</label>`).join('')}</div>`).join('')}
+    <div class="actions">${btn('boards','取消') + btn('save-pins','保存必接针','check','primary','data-i="'+index+'"')}</div>`;
+}
+
+function sites(fleet) {
+  return fleet.boards.flatMap(b => b.connectors.map(c=>({board:b.id,ref:c.ref})));
+}
+
+function newLink(s) {
+  const {fleet} = s.data;
+  const all = sites(fleet);
+  if(all.length<2) return `<p>至少需要两个连接器。请先追加另一块板。</p>${file('append','追加板卡','.enet')}`;
+  const selectors = ['left','right'].map((side,idx)=>{
+    const title = idx?'右端':'左端';
+    return '<label>' + title + select(side,title,all.map((p,i)=>opt(i,boardLabel(fleet,p),i===idx)).join('')) + '</label>';
+  }).join('');
+  let free = 1;
+  while (fleet.harnesses.some(h=>h.id==='H'+free)) free++;
+  return `<div class="duo">${field('new-cable-id','线束号','H'+free)}
+   ${field('new-cable-name','用途','连接线 '+free)}${selectors}</div>
+   <p>同号预填只连接双方都有的针号。不会按网名猜线序。随后可修改并核对真实线束。</p>
+   <div class="actions">${btn('make-link','手工配线','','','data-manual="1"')}${btn('make-link','同号预填','wires','primary')}</div>`;
+}
+
+function editCable(s) {
+  const h=s.edit.harness;
+  const {fleet} = s.data;
+  const fixed=h.wires.some(w=>w.locked);
+  const items=h.wires.map((w,i)=>row([
+    `<input aria-label="线号 ${i+1}" autocomplete="off" type="text" maxlength="256" value="${esc(w.id)}" data-id="${i}" ${w.locked?'disabled':''}>`,
+    ...['left','right'].map((side,k)=>select('',(k?'右针 ':'左针 ')+(i+1),s.edit[side].map(p=>
+      opt(p.pin,p.pin+' · '+(p.net||'空'),p.pin===w[side])).join(''),'data-'+side+'="'+i+'" '+(w.locked?'disabled':''))),
+    tool('remove-wire',w.locked?'已锁定':'移除此线',w.locked?'lock':'close','data-i="'+i+'" '+(w.locked?'disabled':'')),
+  ]));
+  return `<p>${esc(h.id+' · '+boardLabel(fleet,h.left)+' / '+boardLabel(fleet,h.right))}</p>
+    ${table(['线号','左针','右针',''],items,'edit-lines')}
+    <div class="row">${btn('more-wire','添加一根线','plus','textbtn')}
+    ${s.edit.index>=0?btn('del-link','移除整条线束','','red textbtn',fixed?'disabled':''):''}</div>
+    <small>保存后整组复检。同一个物理端点只能出现一次。锁定行请在逐线核对中解锁。</small>
+    <div class="actions">${btn('close','取消') + btn('save-link','保存并复检','check','primary')}</div>`;
+}
+
+function versions(s,replace) {
+  const {fleet,alternatives} = s.data;
+  const boardChoices=fleet.boards.map((b,i)=>opt(i,b.id+' · '+b.name)).join('');
+  return `<label>对应板卡${select('alt-id','板卡',boardChoices)}</label>
+    <p>${replace ? '用新网表更新当前版，移除该板原有对照。' : '添加或替换一份对照版。最多同时为四块板设置对照。'}按同板同名网继承当前的角色和电压域，新网需人工核对。</p>
+    <div class="row">${file(replace?'replace-file':'alt-file','选择 .enet','.enet')}${!replace?file('alt-set','导入对照板数组','.json'):''}</div>
+    ${!replace?alternatives.map((b,i)=>`<div class="item">${esc(b.name+' ['+b.id+']')}${btn('remove-alt','移除对照','','textbtn red','data-i="'+i+'"')}</div>`).join(''):''}
+    <small>检查的是所选连接器。位号或原有针号消失时，请重新导入设计。</small>`;
+}
+
+function compare(s,i) {
+  const {fleet,alternatives,revisions} = s.data;
+  const r=s.audit.matrix[i];
+  const changes=alternatives.filter(b=>r.replaced.includes(b.id)).flatMap(b=>pinDelta(fleet.boards.find(t=>t.id===b.id),b));
+  const lines = [];
+  for (const [title,entry] of [['当前线序',r.before],['当前版候选',r.after],['通用候选',s.audit.universal?.[i]?.after]]) {
+    if (!entry) continue;
+    lines.push(`<h3>${title}　${flag(entry.status,verdictText(entry))}</h3>
+      ${entry.issues.map(x=>`<p><b>${esc(x.harness)} / ${esc(x.id)}</b>　<code>${esc(x.code)}</code></p>`).join('')}
+      ${entry.missing.map(x=>`<p>漏接 ${esc(x.board+' / '+x.ref+'.'+x.pin)}</p>`).join('')}`);
+  }
+  return `<p>${esc(variantLabel(fleet,r,alternatives,revisions))}</p>
+    ${changes.length ? table(['板号','针脚','当前网络','对照网络'],changes.map(c=>row([esc(c.board),esc(c.ref+'.'+c.pin),esc(c.before??'—'),esc(c.after??'—')]))) :
+    '<p class="muted">该组合没有相对于当前版的网名变化。</p>'}${lines.join('')}
+    <p class="brief muted">这里仅对照针脚的网络变化。角色、域与共网关系仍参与每次判定。</p>`;
+}
+
+function roleForm(s,i) {
+  const n = netRows(s.data.fleet)[i];
+  const tip = suggestion(s,n);
+  return `<h3>${esc(n.net)}</h3><p>${esc(n.name+' ['+n.board+'] · '+n.ports.join('、'))}</p>
+    ${tip?`<div class="notice">${ico('spark')}<div>${tip.source==='local'?'本地':'模型'}建议　<b>${esc(roleText[tip.role])}</b><br>${esc(tip.reason)}。请对照原理图独立确认。</div></div>`:''}
+    <label>电气角色${select('role','电气角色',ROLES.map(r=>opt(r,roleText[r]+' / '+r,r===n.role)).join(''))}</label>
+    <div class="duo">${field('domain','名义电压域',n.domain,'电源和信号需要两端同域','例如 3V3')}
+      ${field('bus','功能组',n.bus,'可选，填写时两端要一致','例如 UART')}</div>
+    <p class="brief muted">同板同名网的所有针脚将一起变更。其他板和已导入的对照板不会被修改。</p>
+    <div class="actions">${btn('role-save','按填写内容保存','check',tip?'':'primary','data-i="'+i+'"')}
+    ${tip?btn('role-take','确认采用 '+roleText[tip.role],'check','primary','data-i="'+i+'"'):''}</div>`;
+}
+
+function modelForm(s) {
+  const prompt=rolePrompt(s.data.fleet);
+  return `<p>先核对提示，再自行复制到选用的模型。模型只看到匿名编号和线索。把完整 JSON 回复粘贴回来，不包含代码围栏。每条建议仍需人工确认。</p>
+    <label>发给模型的内容<textarea id="prompt" readonly rows="8">${esc(prompt)}</textarea></label>
+    ${btn('copy-prompt','复制匿名提示','file','textbtn')}
+    <label>模型原答<textarea id="reply" rows="5" maxlength="65536" placeholder="粘贴结构化 JSON"></textarea></label>
+    <div class="actions">${btn('close','取消') + btn('parse-reply','校验并列出建议','spark','primary')}</div>`;
+}
+
+function exporting(s) {
+  const {plan,across} = s.audit;
+  const docs = [
+    ['download-session','工作区 JSON','包括当前设计与对照版，稍后可再次导入'],
+    ['download-fleet','当前设计 JSON','用于命令行 fleet check'],
+    ['report','复检报告 JSON','逐线判定、版本矩阵、候选和已导入的通断记录'],
+    ['sheet-now','当前版核对单','独立 HTML，含接线图与每条改动，可打印为 PDF'],
+  ];
+  if (s.data.alternatives.length) docs.push(['download-alts','对照板 JSON','命令行配合 --alternatives 使用']);
+  if (plan.status==='ready') docs.push(['download-plan','当前版候选 JSON','仅改变已用右端的线序']);
+  if (across?.status==='ready') docs.push(['sheet-common','通用改线复核单','同时核对所有载入组合'],['download-common','通用候选 JSON','可作为新配置独立复检']);
+  if (s.audit.report.summary.total) docs.push(['csv','通断模板 CSV','只对应当前设计。试排后请重新下载']);
+  return `<p class="muted">文件保存到本机。工作区不包含模型回复或通断记录。报告可能包含导入的标识与记录，请按需分享。</p><div class="choose">
+    ${docs.map(([action,label,tip])=>`<button data-act="${action}">${ico('save',19)}<div><b>${label}</b><small>${tip}</small></div></button>`).join('')}
+    </div>`;
+}
+
+return {dialogWrap,help,limits,loading,choosePorts,boardMenu,pins,sites,newLink,editCable,versions,compare,roleForm,modelForm,exporting};
+})();
+lib["studio/app.mjs"] = (() => {
+const {parseJsonStrict, isRecord} = lib["enet.mjs"];
+
+const {analyze,previewPlan,chosenPlan,EDITION} = lib["fleet/analyze.mjs"];
+
+const {extractBoard,availablePorts,straightHarness,connectorAt,swapTarget,editNet} = lib["fleet/ports.mjs"];
+
+const {reviseBoard} = lib["fleet/matrix.mjs"];
+
+const {validateFleet} = lib["fleet/engine.mjs"];
+
+const {measurementTemplate,checkMeasurements} = lib["fleet/continuity.mjs"];
+
+const {confirmRole,parseRoleReply,suggestRoles} = lib["fleet/roles.mjs"];
+
+const {sheet} = lib["fleet/sheet.mjs"];
+
+const {btn} = lib["studio/ui.mjs"];
+
+const {shell,netRows,suggestion,previewView} = lib["studio/views.mjs"];
+
+const {dialogWrap,help,limits,loading,choosePorts,boardMenu,pins,sites,newLink,editCable,versions,compare,roleForm,modelForm,exporting} = lib["studio/dialogs.mjs"];
+
+const element = id => document.getElementById(id);
+const val = id => element(id).value;
+const copy = data => structuredClone(data);
+const encode = data => JSON.stringify(data,null,2)+'\n';
+function must(ok,message) {
+  if (!ok) throw Object.assign(new Error(message),{code:'STUDIO_INPUT'});
+}
+
+function saveAs(name, data, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([typeof data === 'string' ? data : encode(data)],{type:type+';charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href=url;
+  link.download='BoardWire-'+name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
+
+function workspace(data) {
+  if (data?.schema === 2) return {fleet:validateFleet(data), alternatives:[]};
+  must(isRecord(data) && data.format==='boardwire-set/2' &&
+    Object.keys(data).every(k=>['format','fleet','alternatives'].includes(k)) && Array.isArray(data.alternatives),
+  '请选择整机工作区或 schema 2 配置。报告和双板旧版文件不能作为多板配置打开。');
+  return {fleet:validateFleet(data.fleet),alternatives:data.alternatives};
+}
+
+function inspect(data) {
+  const {fleet,alternatives} = data;
+  validateFleet(fleet);
+  must(Array.isArray(alternatives) && alternatives.length<=4 && alternatives.every(isRecord),'请提供 0 到 4 块对照板。');
+  if (alternatives.length) validateFleet({schema:2,title:'对照板',boards:alternatives,harnesses:[]});
+  must(fleet.boards.length <= 96 && fleet.harnesses.length <= 128,'工作台一次至多载入 96 块板与 128 条线束。');
+  const audit=analyze(fleet,alternatives);
+  return audit;
+}
+
+function start(cases) {
+  const root=element('root'), dlg=element('dialog'), feedback=element('feedback');
+  const media=window.matchMedia('(max-width: 620px)');
+  const s={tab:'wires',small:media.matches,cable:0,trace:0,common:false,history:[],filter:false,
+    suggestions:[],measure:null,csv:undefined};
+  let timer, ticket=0, pending;
+  function toast(text, error=false) {
+    clearTimeout(timer);
+    feedback.textContent=text;
+    feedback.className=error?'show problem':'show';
+    timer=setTimeout(()=>{feedback.className='';feedback.textContent='';},error?9500:3300);
+  }
+  function report(error) {
+    const message=error?.code && typeof error.code==='string' ? error.message : '操作未完成，请确认文件类型和输入。';
+    if (dlg.open) element('dialog-alert').textContent=message;
+    else toast(message,true);
+  }
+  function hasWork() {
+    return s.data !== s.initial || !s.data.id || !!s.csv || s.suggestions.length > 0;
+  }
+  function render(reset=false) {
+    root.innerHTML=shell(s,cases);
+    if (reset) {
+      window.scrollTo({top:0,behavior:'instant'});
+      element('headline').focus({preventScroll:true});
+    }
+  }
+  function modal(title,content) {
+    dlg.innerHTML=dialogWrap(title,content);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop=0;
+    dlg.querySelector('.dlgbody').scrollTop=0;
+  }
+  function close() {
+    ticket++;
+    if (dlg.open) dlg.close();
+    dlg.replaceChildren();
+    s.upload=null;s.edit=null;pending=null;
+  }
+  function verify(title,text,action) {
+    pending=action;
+    modal(title,'<p>'+text+'</p><div class="actions">'+btn('close','取消')+btn('proceed','继续','','primary')+'</div>');
+  }
+  function currentData(data, audit, opts={}) {
+    close();
+    s.data=data;
+    s.audit=audit;
+    s.suggestions=opts.keep || [];
+    s.csv=undefined;s.measure=null;
+    s.common=false; s.filter=false;
+    s.cable=Math.max(0,Math.min(opts.cable??0, data.fleet.harnesses.length-1));
+    const members=audit.report.wires.filter(w=>w.harness===data.fleet.harnesses[s.cable]?.id);
+    s.trace=opts.trace ?? Math.max(0,members.findIndex(w=>w.status!=='pass'));
+    s.tab=opts.tab || 'wires';
+    render(opts.reset!==false);
+  }
+  function load(data) {
+    const next=copy(data);
+    const audit=inspect(next);
+    s.history=[];
+    s.initial=next;
+    currentData(next,audit);
+  }
+  function commit(data,text,opts={}) {
+    const audit=inspect(data);
+    s.history.push(s.data);
+    if (s.history.length>16) s.history.shift();
+    const hadCSV=!!s.measure;
+    currentData(data,audit,{cable:s.cable,tab:s.tab,reset:false,...opts});
+    toast(text+(hadCSV?'　已清除旧通断记录。':''));
+  }
+  function patch(fleet,text,opts) { commit({...s.data,fleet},text,opts); }
+  function movePage(tab) {
+    close();
+    s.tab=tab;
+    render(true);
+  }
+  function aim(i) {
+    s.trace=i;
+    render();
+    const g=document.querySelector('.traces [data-trace="'+i+'"]');
+    if (g) g.scrollIntoView({block:'center',inline:'nearest'});
+  }
+  function beginEdit(harness,index) {
+    const f=s.data.fleet;
+    s.edit={harness:copy(harness),index,left:connectorAt(f,harness.left).pins,right:connectorAt(f,harness.right).pins};
+    modal('编辑线束',editCable(s));
+  }
+  function syncWires() {
+    const h=s.edit.harness;
+    h.wires.forEach((w,i)=>{
+      if (w.locked) return;
+      for (const key of ['id','left','right']) w[key]=dlg.querySelector('[data-'+key+'="'+i+'"]').value;
+    });
+    return h;
+  }
+  function addWire() {
+    const h=syncWires();
+    const free=side=>s.edit[side].find(p=>!h.wires.some(w=>w[side]===p.pin))?.pin;
+    const left=free('left'),right=free('right');
+    must(left&&right&&h.wires.length<128,'没有可用的左右空位，或该线束已达到 128 根线。');
+    let id=1;
+    while (h.wires.some(w=>w.id===String(id))) id++;
+    h.wires.push({id:String(id),left,right});
+    modal('编辑线束',editCable(s));
+    dlg.querySelector('.edit-lines tbody tr:last-child input').focus();
+  }
+  function saveRole(index,useTip) {
+    const f=s.data.fleet, n=netRows(f)[index], tip=suggestion(s,n);
+    const domain=val('domain'), bus=val('bus');
+    const metadata={...(domain && {domain}),...(bus && {bus})};
+    const next=useTip ? confirmRole(f,{...tip,...metadata}) : editNet(f,n.board,n.net,{role:val('role'),...metadata});
+    patch(next,'已按当前声明重新核对。',{keep:s.suggestions.filter(t=>t!==tip)});
+  }
+  async function printable(fleet,alternatives,options) {
+    // Same byte sequence and short reference as the offline CLI.
+    const bytes=new TextEncoder().encode(encode({fleet,alternatives}));
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    const reference=Array.from(new Uint8Array(hash).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
+    saveAs(options.common?'common.html':'sheet.html',sheet(fleet,alternatives,{...options,reference}),'text/html');
+  }
+  function exportsFor(action) {
+    const {fleet,alternatives,revisions}=s.data;
+    const format='boardwire-set/2';
+    const options={csv:s.csv,revisions};
+    switch(action) {
+      case 'download-session':saveAs('workspace.json',{format,fleet,alternatives}); break;
+      case 'download-fleet':saveAs('fleet.json',fleet);break;
+      case 'download-alts':saveAs('alternatives.json',alternatives);break;
+      case 'download-plan':
+      case 'download-common':{
+        const common=action==='download-common';
+        const p=previewPlan(fleet,s.audit,common);
+        must(p,'当前没有这样的候选。');
+        saveAs(common?'common.json':'candidate.json',p.candidate);
+        break;
+      }
+      case 'report':saveAs('audit.json',{version:EDITION,fleet,alternatives,...s.audit,measurement:s.measure});break;
+      case 'sheet':
+      case 'sheet-now':
+      case 'sheet-common': {
+        const common=action==='sheet'?s.common:action==='sheet-common';
+        printable(fleet,alternatives,{...options,common}).catch(report);
+        break;
+      }
+      case 'csv':saveAs('continuity.csv',measurementTemplate(fleet),'text/csv');break;
+      default: return false;
+    }
+    return true;
+  }
+
+  function action(key,control) {
+    const n=Number(control.dataset.i);
+    const {fleet,alternatives}=s.data;
+    const h=fleet.harnesses[s.cable];
+    const next=()=>copy(fleet);
+    if (exportsFor(key)) return;
+    switch(key) {
+      case 'proceed': {const act=pending;pending=null;act();break;}
+      case 'close':close();break;
+      case 'nav':movePage(control.dataset.tab);break;
+      case 'help':modal('操作指南',help());break;
+      case 'limits':modal('最少改针的计算范围',limits());break;
+      case 'load':modal('导入工程',loading());break;
+      case 'export':modal('导出到本机',exporting(s));break;
+      case 'boards':modal('板卡与线束',boardMenu(s));break;
+      case 'reset':verify('重置当前设计','还原到载入时的状态。当前编辑、通断记录与未采用建议会清除。',()=>load(s.initial));break;
+      case 'undo': {
+        if (!s.history.length) return;
+        const last=s.history.at(-1), audit=inspect(last);
+        s.history.pop();
+        currentData(last,audit,{cable:s.cable,tab:s.tab,reset:false});
+        toast('已撤销上一步，按还原后的设计复检。');break;
+      }
+      case 'cable': {
+        s.cable=n;
+        s.trace=Math.max(0,s.audit.report.wires.filter(w=>w.harness===fleet.harnesses[n].id).findIndex(w=>w.status!=='pass'));
+        render();break;
+      }
+      case 'focus':aim(n);break;
+      case 'lock': {
+        const f=next(), w=f.harnesses[s.cable].wires[n];
+        w.locked=!w.locked;
+        patch(f,w.locked?'端子已锁定，重新计算候选。':'已解除锁定。',{trace:n});
+        break;
+      }
+      case 'scope':s.common=control.dataset.common==='1';render();break;
+      case 'common-preview':s.common=true;
+        // Use the same verified preview for both scopes.
+      case 'preview':modal(s.common?'预览通用线序':'预览当前版改线',previewView(s));break;
+      case 'accept': {
+        const p=chosenPlan(s.audit,s.common);
+        must(!p.ambiguous || element('other-choice')?.checked,'请先确认同分选择。');
+        const {candidate}=previewPlan(fleet,s.audit,s.common);
+        patch(candidate,'已在副本试排并整机复检。',{tab:'wires',reset:true});
+        break;
+      }
+      case 'compare':modal('版次差异与复验',compare(s,n));break;
+      case 'alt':modal('设置对照版',versions(s,false));break;
+      case 'rebind':modal('更新当前板卡',versions(s,true));break;
+      case 'remove-alt':commit({fleet,alternatives:alternatives.filter((_,i)=>i!==n)},'已移除对照，矩阵已更新。',{tab:'versions'});break;
+      case 'pins':modal('核对必接针',pins(s,n));break;
+      case 'save-pins': {
+        const f=next();
+        dlg.querySelectorAll('[data-pin]').forEach(input=>{
+          const [i,j]=input.dataset.pin.split(':').map(Number);
+          f.boards[n].connectors[i].pins[j].required=input.checked;
+        });
+        patch(f,'必接端点已更新。');break;
+      }
+      case 'add-link':modal('添加线束',newLink(s));break;
+      case 'make-link': {
+        const ports=sites(fleet), left=ports[Number(val('left'))],right=ports[Number(val('right'))];
+        const id=val('new-cable-id'), name=val('new-cable-name');
+        const draft=control.dataset.manual ? {id,name,left,right,wires:[]} : straightHarness(fleet,id,name,left,right);
+        validateFleet({...fleet,harnesses:[...fleet.harnesses,{...draft,wires:[]}]});
+        beginEdit(draft,-1);break;
+      }
+      case 'link-edit':beginEdit(fleet.harnesses[n],n);break;
+      case 'remove-wire': {
+        const edit=syncWires();
+        must(!edit.wires[n].locked,'不能移除锁定线。');
+        edit.wires.splice(n,1);
+        modal('编辑线束',editCable(s));break;
+      }
+      case 'more-wire':addWire();break;
+      case 'del-link': {
+        const i=s.edit.index;
+        must(i>=0 && !fleet.harnesses[i].wires.some(w=>w.locked),'线束持有锁定项。');
+        verify('移除线束','仅在当前副本移除这条线束，必接端点将重新检查。',()=>{
+          const f=next();f.harnesses.splice(i,1);
+          patch(f,'线束已移除。',{tab:'wires',reset:true});
+        });
+        break;
+      }
+      case 'save-link': {
+        const f=next(), edit=syncWires(), i=s.edit.index<0?f.harnesses.length:s.edit.index;
+        must(edit.wires.length,'请至少添加一根线。');
+        f.harnesses[i]=edit;
+        patch(f,'已按新线序复检。',{tab:'wires',cable:i,reset:true});
+        break;
+      }
+      case 'take-ports': {
+        const refs=[...dlg.querySelectorAll('[data-part]:checked')].map(x=>s.upload.parts[Number(x.dataset.part)].ref);
+        const board=extractBoard(val('board-id'),val('board-name'),s.upload.bytes,refs);
+        if(s.upload.fresh) {
+          const data={fleet:{schema:2,title:'自建方案',boards:[board],harnesses:[]},alternatives:[]};
+          inspect(data);
+          const startNew=()=>{load(data);modal('板卡与线束',boardMenu(s));};
+          if (hasWork()) verify('新建工作区','当前编辑和通断记录将被替换。需要保留时请取消并先导出。',startNew);
+          else startNew();
+          break;
+        } else {
+          const f=next();
+          f.boards.push(board);
+          commit({fleet:f,alternatives},'板卡已载入。',{tab:'wires'});
+        }
+        modal('板卡与线束',boardMenu(s));break;
+      }
+      case 'local-tips': {
+        s.suggestions=suggestRoles(fleet);
+        render();toast('已列出 '+s.suggestions.length+' 条本地建议，请核对后逐条采用。');break;
+      }
+      case 'edit-role':modal('核对网络角色',roleForm(s,n));break;
+      case 'role-save':saveRole(n,false);break;
+      case 'role-take':saveRole(n,true);break;
+      case 'model':modal('AI 辅助核对',modelForm(s));break;
+      case 'copy-prompt': {
+        const text=element('prompt');
+        text.select();
+        const done=msg=>{if(dlg.open)element('dialog-alert').textContent=msg;};
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text.value).then(()=>done('提示已复制。'),()=>done('提示已选中，请手动复制。'));
+        } else done('提示已选中，请手动复制。');
+        break;
+      }
+      case 'parse-reply': {
+        const batch=parseRoleReply(fleet,val('reply'));
+        s.suggestions=batch;
+        close();render();toast('已校验 '+batch.length+' 条模型建议。尚未修改任何角色。');
+        break;
+      }
+    }
+  }
+
+  async function importFile(input) {
+    const file=input.files[0];
+    input.value='';
+    if (!file) return;
+    const request=++ticket;
+    const kind=input.id;
+    const {fleet,alternatives}=s.data;
+    const board=element('alt-id')?fleet.boards[Number(val('alt-id'))]:null;
+    const json=['workspace','alt-set'].includes(kind);
+    const max=json||kind==='reading'?8:64;
+    if (kind==='reading') {s.measure=null;s.csv=undefined;render();}
+    must(file.size && file.size <= max*1024**2,'请选择非空文件，大小不超过 '+max+' MiB。');
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if (request!==ticket || (!dlg.open && kind!=='reading') || s.data.fleet!==fleet) return;
+    switch(kind) {
+      case 'workspace': {
+        const data=workspace(parseJsonStrict(bytes,'工作区'));
+        inspect(data);
+        if (hasWork()) verify('更换工作区','当前未导出的编辑和测量记录将被替换。',()=>load(data));
+        else load(data);
+        break;
+      }
+      case 'alt-set':
+        commit({fleet, alternatives:parseJsonStrict(bytes,'对照板')},'已更新对照组。',{tab:'versions',reset:true});break;
+      case 'fresh':
+      case 'append': {
+        const parts=availablePorts(bytes);
+        must(parts.length,'没有可用的连接器，请检查元件位号和引脚信息。');
+        s.upload={bytes,parts,fresh:kind==='fresh'};
+        modal('载入原生网表',choosePorts(s));break;
+      }
+      case 'alt-file':
+      case 'replace-file': {
+        const next=reviseBoard(fleet,board.id,bytes);
+        const alts=alternatives.filter(b=>b.id!==board.id);
+        if (kind==='alt-file') {
+          alts.push(next.boards.find(b=>b.id===board.id));
+          commit({fleet,alternatives:alts},'对照网表已载入。',{tab:'versions',reset:true});
+        } else commit({fleet:next,alternatives:alts},'板卡已更新，请核对继承的同名网络声明。',{tab:'wires',reset:true});
+        break;
+      }
+      case 'reading': {
+        let text;
+        try { text=new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+        catch { must(false,'请选择 UTF-8 CSV 表。'); }
+        const result=checkMeasurements(fleet,text);
+        s.measure=result;s.csv=text;render();
+        toast('已核对所填记录，原设计判定保持不变。');
+        break;
+      }
+    }
+  }
+
+  function trigger(control) {
+    if (!control || control.disabled) return;
+    const output=element('dialog-alert');
+    if (output) output.textContent='';
+    if (control.hasAttribute('data-trace')) aim(Number(control.dataset.trace));
+    else action(control.dataset.act,control);
+  }
+  document.addEventListener('click',e=>{
+    try {
+      const b=e.target.closest('[data-act],[data-trace]');
+      if (b) trigger(b);
+    } catch (err) {report(err);}
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    try {
+      if(el.type==='file') {
+        importFile(el).catch(error=>{
+          const why=error?.code && typeof error.code==='string' ? error.message : '请核对文件编码和内容。';
+          report(Object.assign(new Error('导入未完成，当前设计未变。'+why),{code:'IMPORT_FAILED'}));
+        });
+      } else if(el.id==='preset') {
+        const selected=cases.find(x=>x.id===el.value);
+        if (!selected) return;
+        el.value=s.data.id??'custom';
+        if (hasWork()) {
+          verify('切换示例','当前编辑、未采用建议和通断记录将清除。需要保留时请先导出。',()=>load(selected));
+        } else load(selected);
+      } else if (el.id==='filter') {s.filter=el.checked;render();}
+      else if (el.id==='other-choice') dlg.querySelector('[data-act="accept"]').disabled=!el.checked;
+      else if (el.hasAttribute('data-target')) {
+        const {fleet}=s.data;
+        const i=Number(el.dataset.target), h=fleet.harnesses[s.cable];
+        const w=h.wires[i], pin=el.value;
+        el.value=w.right;
+        patch(swapTarget(fleet,h.id,w.id,pin),'已更新目标针并整组复检。',{trace:i});
+      }
+    } catch(err) {report(err);}
+  });
+  dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
+  media.addEventListener('change',e=>{s.small=e.matches;render();});
+  load(cases[0]);
+}
+
+return {start};
+})();
+lib["studio/app.mjs"].start([{"id":"change","title":"两块外设同时换版","intro":"串口和 I²C 各有两线换位","fleet":{"schema":2,"title":"两块外设同时换版","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio-b","sensor":"sensor-b"}},{"id":"initial","title":"初版整机","intro":"两条线束保持库存线序","fleet":{"schema":2,"title":"初版整机","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio","sensor":"sensor"}},{"id":"mixed","title":"只换通信板","intro":"环境板仍用初版","fleet":{"schema":2,"title":"只换通信板","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio-b","sensor":"sensor"}},{"id":"locked","title":"端子锁定","intro":"通信板第 2 线被锁定","fleet":{"schema":2,"title":"端子锁定","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2","locked":true},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio-b","sensor":"sensor-b"}},{"id":"voltage","title":"电压域不一致","intro":"环境板的电源域改为 5V","fleet":{"schema":2,"title":"电压域不一致","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"5V"},{"pin":"2","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"5V","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio","sensor":"sensor"}},{"id":"unknown","title":"角色待核对","intro":"三个网络缺少角色声明","fleet":{"schema":2,"title":"角色待核对","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"unknown","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_TX","role":"unknown","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SCL","role":"unknown","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_TX","role":"unknown","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"unknown","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio","sensor":"sensor"}},{"id":"missing","title":"缺少一根线","intro":"移除环境板的时钟线","fleet":{"schema":2,"title":"缺少一根线","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-in","domain":"3V3","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio","sensor":"sensor"}},{"id":"shared","title":"跨线束共网","intro":"两路电源输出接到同一输入网","fleet":{"schema":2,"title":"跨线束共网","boards":[{"id":"hub","name":"主控板","connectors":[{"ref":"J1","pins":[{"pin":"1","net":"+3V3","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"HUB_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"HUB_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"HUB_RTS","role":"output","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"HUB_CTS","role":"input","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]},{"ref":"J2","pins":[{"pin":"1","net":"+3V3","role":"power-in","required":true,"domain":"3V3"},{"pin":"2","net":"I2C_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"I2C_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]},{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"RADIO_RX","role":"rx","required":true,"domain":"3V3","bus":"UART"},{"pin":"3","net":"RADIO_TX","role":"tx","required":true,"domain":"3V3","bus":"UART"},{"pin":"4","net":"RADIO_CTS","role":"input","required":true,"domain":"3V3","bus":"RTS"},{"pin":"5","net":"RADIO_RTS","role":"output","required":true,"domain":"3V3","bus":"CTS"},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-out","required":true,"domain":"3V3"},{"pin":"2","net":"ENV_SCL","role":"scl","required":true,"domain":"3V3","bus":"I2C"},{"pin":"3","net":"ENV_SDA","role":"sda","required":true,"domain":"3V3","bus":"I2C"},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"harnesses":[{"id":"H1","name":"串口与握手","left":{"board":"hub","ref":"J1"},"right":{"board":"radio","ref":"J3"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5"},{"id":"6","left":"6","right":"6"}]},{"id":"H2","name":"环境采集","left":{"board":"hub","ref":"J2"},"right":{"board":"sensor","ref":"J4"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"}]}]},"alternatives":[{"id":"radio","name":"通信板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"VCC_RADIO","role":"power-out","domain":"3V3","required":true},{"pin":"2","net":"RADIO_TX","role":"tx","domain":"3V3","bus":"UART","required":true},{"pin":"3","net":"RADIO_RX","role":"rx","domain":"3V3","bus":"UART","required":true},{"pin":"4","net":"RADIO_CTS","role":"input","domain":"3V3","bus":"RTS","required":true},{"pin":"5","net":"RADIO_RTS","role":"output","domain":"3V3","bus":"CTS","required":true},{"pin":"6","net":"GND","role":"ground","required":true}]}]},{"id":"sensor","name":"环境板","connectors":[{"ref":"J4","pins":[{"pin":"1","net":"VDD_ENV","role":"power-out","domain":"3V3","required":true},{"pin":"2","net":"ENV_SDA","role":"sda","domain":"3V3","bus":"I2C","required":true},{"pin":"3","net":"ENV_SCL","role":"scl","domain":"3V3","bus":"I2C","required":true},{"pin":"4","net":"GND","role":"ground","required":true}]}]}],"revisions":{"hub":"hub","radio":"radio","sensor":"sensor"}},{"id":"common","title":"通用线序挑战","intro":"合成对照 · 单版改 2 针，跨版改 4 针","fleet":{"schema":2,"title":"采样触发线束 · 两版通用复核（合成）","boards":[{"id":"A","name":"采样主控板","connectors":[{"ref":"J3","pins":[{"pin":"1","net":"TRIG_A","role":"output","domain":"3V3","bus":"TRIGGER"},{"pin":"2","net":"TRIG_B","role":"output","domain":"3V3","bus":"TRIGGER"},{"pin":"3","net":"TRIG_B","role":"output","domain":"3V3","bus":"TRIGGER"},{"pin":"4","net":"READY_IN","role":"input","domain":"3V3","bus":"READY"},{"pin":"5","net":"VOUT_3V3","role":"power-out","domain":"3V3","bus":"SENSOR_SUPPLY"},{"pin":"6","net":"GND","role":"ground","domain":"SYSTEM_GND"}]}]},{"id":"B","name":"采集板初版（独立触发输入）","connectors":[{"ref":"J8","pins":[{"pin":"1","net":"IN_1","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"2","net":"IN_2","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"3","net":"READY_OUT","role":"output","domain":"3V3","bus":"READY"},{"pin":"4","net":"IN_4","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"5","net":"VIN_3V3","role":"power-in","domain":"3V3","bus":"SENSOR_SUPPLY"},{"pin":"6","net":"GND","role":"ground","domain":"SYSTEM_GND"}]}]}],"harnesses":[{"id":"H1","name":"采集控制线","left":{"board":"A","ref":"J3"},"right":{"board":"B","ref":"J8"},"wires":[{"id":"1","left":"1","right":"1"},{"id":"2","left":"2","right":"2"},{"id":"3","left":"3","right":"3"},{"id":"4","left":"4","right":"4"},{"id":"5","left":"5","right":"5","locked":true},{"id":"6","left":"6","right":"6","locked":true}]}]},"alternatives":[{"id":"B","name":"采集板改版（触发输入共网）","connectors":[{"ref":"J8","pins":[{"pin":"1","net":"IN_SHARED","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"2","net":"IN_2","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"3","net":"READY_OUT","role":"output","domain":"3V3","bus":"READY"},{"pin":"4","net":"IN_SHARED","role":"input","domain":"3V3","bus":"TRIGGER"},{"pin":"5","net":"VIN_3V3","role":"power-in","domain":"3V3","bus":"SENSOR_SUPPLY"},{"pin":"6","net":"GND","role":"ground","domain":"SYSTEM_GND"}]}]}]}]);
+})();</script>
+</body>
+</html>

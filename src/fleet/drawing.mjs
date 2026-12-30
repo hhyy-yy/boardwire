@@ -28,6 +28,13 @@ export function boardLabel(fleet, site) {
   return (name === site.board ? name : name + ' [' + site.board + ']') + ' · ' + site.ref;
 }
 
+function printedLabel(fleet, site, small) {
+  const name = fleet.boards.find(b=>b.id===site.board).name;
+  const unique = fleet.boards.filter(b=>b.name===name).length===1;
+  const base = small && unique ? name : name === site.board ? name : name + ' [' + site.board + ']';
+  return trimLabel(base, small ? 10 : 24) + ' · ' + trimLabel(site.ref, small ? 5 : 8);
+}
+
 function positionMap(ports, wires, side) {
   const active = new Set(wires.map(w => w[side].pin));
   return new Map(ports.pins.filter(p => active.has(p.pin))
@@ -35,11 +42,13 @@ function positionMap(ports, wires, side) {
 }
 
 function port(p, x, y, toRight, status, small) {
-  const lead = small ? 151 : 250, dy = small ? 24 : 25;
-  const pin = toRight ? x + 23 : x + lead - 23;
-  const label = toRight ? x + 47 : x + 13;
+  const lead = small ? 125 : 213, dy = small ? 26 : 27;
+  const pin = toRight ? x + (small ? 17 : 23) : x + lead - (small ? 17 : 23);
+  const label = toRight ? x + (small ? 35 : 47) : x + (small ? 6 : 13);
   const monofont = 'ui-monospace,Consolas,monospace';
-  const caption = roleText[p.role] + (p.domain ? ' · ' + p.domain : '') + (!small && p.bus ? ' · ' + p.bus : '');
+  const signal = ({tx:'TX',rx:'RX',sda:'SDA',scl:'SCL',ground:'GND',input:'IN',output:'OUT','power-in':'受电','power-out':'供电'})[p.role] || '待定';
+  const caption = small ? signal + (p.domain ? ' ' + p.domain : '') :
+    [roleText[p.role], p.domain, p.bus === 'UART' || p.bus === 'I2C' ? '' : p.bus].filter(Boolean).join(' · ');
   return '<g><title>' + esc([p.board,p.ref,p.pin,p.net,caption].join(' · ')) + '</title>' +
     '<rect x="' + x + '" y="' + (y - dy) + '" width="' + lead + '" height="' + (2 * dy) +
     '" rx="7" fill="#fff" stroke="' + (status === 'pass' ? '#ccd9d7' : '#e7b7ac') + '"/>' +
@@ -47,18 +56,18 @@ function port(p, x, y, toRight, status, small) {
     '<text text-anchor="middle" font-family="' + monofont + '" font-weight="700" font-size="' + (p.pin.length < 3 ? 16 : 11) +
     '" x="' + pin + '" y="' + (y + 5) + '" fill="' + ink[status] + '">' + esc(trimLabel(p.pin,4)) + '</text>' +
     '<text x="' + label + '" y="' + (y - 3) + '" font-weight="700" fill="#163331" font-family="' + monofont +
-    '" font-size="' + (small ? 13 : 16) + '">' + esc(trimLabel(p.net || '未接网',small ? 11 : 19)) + '</text>' +
-    '<text x="' + label + '" y="' + (y + 15) + '" fill="#4c655f" font-size="' + (small ? 12 : 13) + '">' +
-    esc(trimLabel(caption, small ? 12 : 24)) + '</text></g>';
+    '" font-size="' + (small ? 13 : 17) + '">' + esc(trimLabel(p.net || '未接网',small ? 10 : 15)) + '</text>' +
+    '<text x="' + label + '" y="' + (y + 15) + '" fill="#4c655f" font-size="' + (small ? 12 : 14) + '">' +
+    esc(trimLabel(caption, small ? 12 : 19)) + '</text></g>';
 }
 
 // Each side keeps the native order of its own selected pins. A crossed cable
 // therefore crosses visually as well. The text ledger always has full labels.
 export function wireDrawing(fleet, report, harness, options = {}) {
   const small = !!options.small;
-  const width = small ? 428 : 880;
-  const block = small ? 151 : 250;
-  const step = small ? 61 : 62;
+  const width = small ? 350 : 706;
+  const block = small ? 125 : 213;
+  const step = small ? 61 : 65;
   const x1 = 3 + block, x2 = width - x1;
   const all = report.wires.filter(w => w.harness === harness.id);
   const offset = options.offset || 0;
@@ -72,7 +81,7 @@ export function wireDrawing(fleet, report, harness, options = {}) {
   const title = ['left','right'].map(side => '<text x="' + xslot(side, 4) + '" y="24" text-anchor="' +
     (side === 'left' ? 'start' : 'end') + '" font-size="' + (small ? 14 : 16) +
     '" font-weight="700" fill="#334d47">' +
-    esc(trimLabel(boardLabel(fleet,harness[side]),small ? 17 : 30)) + '</text>').join('');
+    esc(printedLabel(fleet, harness[side], small)) + '</text>').join('');
   const wirePaths = [], endpoints = [], badges = [];
   const ordered = list.map((w,i) => ({w,i:i+offset})).sort((a,b) =>
     Number(a.i === options.selected) - Number(b.i === options.selected));
@@ -94,10 +103,10 @@ export function wireDrawing(fleet, report, harness, options = {}) {
       '<circle cx="' + x1 + '" cy="' + a + '" r="4.5" fill="' + color + '"/><circle cx="' +
       x2 + '" cy="' + b + '" r="4.5" fill="' + color + '"/></g>');
     const changed = options.changed?.has(w.id);
-    const txt = small ? (w.locked ? '锁' : changed ? '改' : w.status === 'pass' ? '✓' : w.status === 'review' ? '?' : '!')
+    const txt = small ? (w.status === 'conflict' ? '!' : w.status === 'review' ? '?' : w.locked ? '锁' : changed ? '改' : '✓')
       : (w.locked ? '锁定 · ' : changed ? '改动 · ' : '') + trimLabel(w.id, 5) + '  ' + tags[w.status];
-    const cx = a === b ? width / 2 : x1 + (small ? 17 : 64);
-    const bw = small ? 25 : 116;
+    const cx = a === b ? width / 2 : x1 + (small ? 16 : 61);
+    const bw = small ? 23 : (w.locked || changed ? 108 : 87);
     badges.push('<g' + act + '><title>' + esc(caption) + '</title><rect x="' + (cx - bw / 2) + '" y="' + (a - 13) +
       '" width="' + bw + '" height="26" rx="' + (small ? 12 : 6) + '" fill="' + (active ? color : fill[w.status]) +
       '" stroke="' + color + '"/><text x="' + cx + '" y="' + (a + 5) +
