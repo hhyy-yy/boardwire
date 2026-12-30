@@ -6,10 +6,12 @@ import {validateFleet} from '../fleet/engine.mjs';
 import {measurementTemplate,checkMeasurements} from '../fleet/continuity.mjs';
 import {confirmRole,parseRoleReply,suggestRoles} from '../fleet/roles.mjs';
 import {sheet} from '../fleet/sheet.mjs';
+import {designText} from '../fleet/storage.mjs';
 import {btn} from './ui.mjs';
 import {shell,netRows,suggestion,previewView} from './views.mjs';
 import {dialogWrap,help,limits,loading,choosePorts,boardMenu,pins,sites,newLink,editCable,versions,compare,roleForm,modelForm,exporting} from './dialogs.mjs';
 
+const format='boardwire-set/2';
 const element = id => document.getElementById(id);
 const val = id => element(id).value;
 const copy = data => structuredClone(data);
@@ -31,7 +33,7 @@ function saveAs(name, data, type = 'application/json') {
 
 function workspace(data) {
   if (data?.schema === 2) return {fleet:validateFleet(data), alternatives:[]};
-  must(isRecord(data) && data.format==='boardwire-set/2' &&
+  must(isRecord(data) && data.format===format &&
     Object.keys(data).every(k=>['format','fleet','alternatives'].includes(k)) && Array.isArray(data.alternatives),
   '请选择整机工作区或 schema 2 配置。报告和双板旧版文件不能作为多板配置打开。');
   return {fleet:validateFleet(data.fleet),alternatives:data.alternatives};
@@ -43,6 +45,7 @@ function inspect(data) {
   must(Array.isArray(alternatives) && alternatives.length<=4 && alternatives.every(isRecord),'请提供 0 到 4 块对照板。');
   if (alternatives.length) validateFleet({schema:2,title:'对照板',boards:alternatives,harnesses:[]});
   must(fleet.boards.length <= 96 && fleet.harnesses.length <= 128,'工作台一次至多载入 96 块板与 128 条线束。');
+  designText({format,fleet,alternatives});
   const audit=analyze(fleet,alternatives);
   return audit;
 }
@@ -170,18 +173,17 @@ export function start(cases) {
   }
   function exportsFor(action) {
     const {fleet,alternatives,revisions}=s.data;
-    const format='boardwire-set/2';
     const options={csv:s.csv,revisions};
     switch(action) {
-      case 'download-session':saveAs('workspace.json',{format,fleet,alternatives}); break;
-      case 'download-fleet':saveAs('fleet.json',fleet);break;
-      case 'download-alts':saveAs('alternatives.json',alternatives);break;
+      case 'download-session':saveAs('workspace.json',designText({format,fleet,alternatives})); break;
+      case 'download-fleet':saveAs('fleet.json',designText(fleet));break;
+      case 'download-alts':saveAs('alternatives.json',designText(alternatives));break;
       case 'download-plan':
       case 'download-common':{
         const common=action==='download-common';
         const p=previewPlan(fleet,s.audit,common);
         must(p,'当前没有这样的候选。');
-        saveAs(common?'common.json':'candidate.json',p.candidate);
+        saveAs(common?'common.json':'candidate.json',designText(p.candidate));
         break;
       }
       case 'report':saveAs('audit.json',{version:EDITION,fleet,alternatives,...s.audit,measurement:s.measure});break;
@@ -426,5 +428,5 @@ export function start(cases) {
   });
   dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   media.addEventListener('change',e=>{s.small=e.matches;render();});
-  load(cases[0]);
+  load(cases.find(c=>c.id===location.hash.slice(1)) || cases[0]);
 }

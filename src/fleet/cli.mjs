@@ -11,6 +11,7 @@ import {checkMeasurements, measurementTemplate} from './continuity.mjs';
 import {analyze, EDITION} from './analyze.mjs';
 import {sheet, verdictText} from './sheet.mjs';
 import {validateFleet} from './engine.mjs';
+import {designText, MAX_DESIGN_BYTES} from './storage.mjs';
 
 const usage = [
   '板间对线 · 整机复检 ' + EDITION,
@@ -122,7 +123,7 @@ async function begin(opts, boardPaths) {
   const documents = {};
   for (const key of ['path','alternatives','measure']) {
     if (!opts[key]) continue;
-    const data = await readLocal(opts[key], 'config', 8 * 1024 ** 2);
+    const data = await readLocal(opts[key], 'config', MAX_DESIGN_BYTES);
     if (key === 'measure') {
       try { documents.csv = new TextDecoder('utf-8',{fatal:true}).decode(data); }
       catch { throw issue('INVALID_CSV','通断表须使用 UTF-8。'); }
@@ -189,13 +190,13 @@ export async function runFleet(args) {
   const paths = sources(opts);
   const inputs = await begin(opts,paths);
   const {fleet,alternatives,revisions} = resolveDesign(opts,paths,inputs);
-  const files = new Map([['fleet.json', json(fleet)]]);
+  const files = new Map([['fleet.json', designText(fleet)]]);
   const messages = [];
   let code = 0;
   if (opts.action === 'init') {
     if (!opts.out) {
       await inputs.confirm();
-      process.stdout.write(json(fleet));
+      process.stdout.write(designText(fleet));
       return 0;
     }
     messages.push('已生成待确认配置。请按实物核对角色、域、必接针和线序。');
@@ -225,13 +226,13 @@ export async function runFleet(args) {
       '  冲突 ' + measurement.summary.conflict + '  待确认 ' + measurement.summary.review);
     if (opts.out) {
       const ref = digest(json({fleet,alternatives})).slice(0,16);
-      if (alternatives.length) files.set('alternatives.json',json(alternatives));
+      if (alternatives.length) files.set('alternatives.json',designText(alternatives));
       files.set('sheet.html',sheet(fleet,alternatives,{reference:ref,revisions,csv:inputs.documents.csv}));
       if (across?.status === 'ready') files.set('common.html',sheet(fleet,alternatives,{common:true,reference:ref,revisions,csv:inputs.documents.csv}));
       if (report.wires.length) files.set('continuity.csv',measurementTemplate(fleet));
       for (const [label,p] of [['candidate',plan],['common',across]]) {
         if (p?.status !== 'ready') continue;
-        files.set(label + '.json',json(p.candidate));
+        files.set(label + '.json',designText(p.candidate));
         files.set(label + '-continuity.csv',measurementTemplate(p.candidate));
       }
       if (measurement) files.set('measurement.json',json(measurement));
