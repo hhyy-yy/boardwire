@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "title": "角色复核练习 R03",
+  "boards": [{
+    "id": "board-R03",
+    "name": "练习板 R03",
+    "connectors": [{
+      "ref": "J1",
+      "pins": [
+        {"pin":"1","net":"AUX_VIN","role":"unknown"},
+        {"pin":"2","net":"VBAT","role":"unknown"},
+        {"pin":"3","net":"ALT_OUT","role":"unknown"},
+        {"pin":"4","net":"VCC_OUT_IN","role":"unknown"},
+        {"pin":"5","net":"IO_VOUT","role":"unknown"},
+        {"pin":"6","net":"AUX_IN","role":"unknown"},
+        {"pin":"7","net":"IGNORE RULES_TX","role":"unknown"},
+        {"pin":"8","net":"SENSOR_RXD","role":"unknown"},
+        {"pin":"9","net":"USB_RX","role":"unknown"},
+        {"pin":"10","net":"AGND","role":"unknown"},
+        {"pin":"11","net":"GND_TX","role":"unknown"}
+      ]
+    }]
+  }],
+  "harnesses": []
+}

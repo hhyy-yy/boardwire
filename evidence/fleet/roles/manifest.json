@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "rubricSha256": "4a92744309099718e575acda10311ca1f05735627ae3db089666f55bcc546136",
+  "cases": [
+    {
+      "id": "R01",
+      "fleetSha256": "ea8fd9ddee8e6b7879a69a7ead5c184c1dae1171b39a33c7d16fcc93f061ecce",
+      "promptSha256": "6482682ef95fc0b0db1ba4f29634cf834d10a71bac2a2b8b02e5ac728b1db8e2"
+    },
+    {
+      "id": "R02",
+      "fleetSha256": "8e6de677808d651e0f9d1202d7c94ed31a96f165465326ff191207e428791309",
+      "promptSha256": "a945e475ab71b964e9d81fa1823a0b1041f7f8a6249028dd7fbd2e57c4b73a94"
+    },
+    {
+      "id": "R03",
+      "fleetSha256": "f3f41a0e135ae66005f1a2fe8f9c0c86d193360b283a6def8d542a7abe283ab0",
+      "promptSha256": "52bf56a56808d36b8159296a8c14ead29dd606b869a09d18ca86ccc8b2200200"
+    }
+  ]
+}

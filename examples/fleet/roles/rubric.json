@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "R01": [["TX","tx"],null,["VIN","power-in"],["IN","unknown"],null,["SDA","sda"],null,["DOUT","output"],null,["GND","ground"],null],
+  "R02": [["OUT","unknown"],["RX","rx"],null,["VOUT","power-out"],null,["SCL","scl"],null,["DIN","input"],null,["TX","tx"],null],
+  "R03": [["VIN","power-in"],null,["OUT","unknown"],null,["VOUT","power-out"],["IN","unknown"],null,["RX","rx"],null,["GND","ground"],null]
+}

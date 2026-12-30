@@ -1,0 +1,1 @@
+{"batch":"R1-9e4ed640a810c918","suggestions":[{"id":"N1","role":"tx"},{"id":"N2","role":"power-in"},{"id":"N3","role":"unknown"},{"id":"N4","role":"sda"},{"id":"N5","role":"output"},{"id":"N6","role":"ground"}]}

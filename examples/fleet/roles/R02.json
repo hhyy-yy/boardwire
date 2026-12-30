@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "title": "角色复核练习 R02",
+  "boards": [{
+    "id": "board-R02",
+    "name": "练习板 R02",
+    "connectors": [{
+      "ref": "J1",
+      "pins": [
+        {"pin":"1","net":"FAN_OUT","role":"unknown"},
+        {"pin":"2","net":"RADIO_RX","role":"unknown"},
+        {"pin":"3","net":"VCC","role":"unknown"},
+        {"pin":"4","net":"VBUS_OUT","role":"unknown"},
+        {"pin":"5","net":"3V3_IN","role":"unknown"},
+        {"pin":"6","net":"I2C_SCL","role":"unknown"},
+        {"pin":"7","net":"CAN_TX","role":"unknown"},
+        {"pin":"8","net":"SENSOR_DIN","role":"unknown"},
+        {"pin":"9","net":"TX_ENABLE","role":"unknown"},
+        {"pin":"10","net":"UART1_TXD","role":"unknown"},
+        {"pin":"11","net":"VCC_GND","role":"unknown"}
+      ]
+    }]
+  }],
+  "harnesses": []
+}

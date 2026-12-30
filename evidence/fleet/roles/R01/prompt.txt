@@ -1,0 +1,6 @@
+请仅根据下方匿名网名线索，建议各网络相对本板的电气角色。线索经过归类，不能据此认定真实接线。
+角色限 power-in（受电）、power-out（供电）、ground、tx、rx、input、output、sda、scl 或 unknown。
+供电方向需要明确的供电线索。IN、OUT 仅提示方向。判断不足时用 unknown，不猜电压、功能组或对端接法。
+只返回一个 JSON 对象，不要 Markdown、解释、工具或额外字段。原样回显 batch，每个 id 恰好出现一次。
+格式 {"batch":"原值","suggestions":[{"id":"匿名编号","role":"角色"}]}
+{"batch":"R1-9e4ed640a810c918","items":[{"id":"N1","hints":["TX"]},{"id":"N2","hints":["VIN"]},{"id":"N3","hints":["IN"]},{"id":"N4","hints":["SDA"]},{"id":"N5","hints":["DOUT"]},{"id":"N6","hints":["GND"]}]}

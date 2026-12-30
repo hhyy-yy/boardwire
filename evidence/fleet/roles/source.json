@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "via": "host",
+  "manifestSha256": "c1fd2bcbf9639bf9d8fb8271c1d01dadb4a5c551274607c9eb2de6bb5c2cb79e",
+  "replies": [
+    {
+      "id": "R01",
+      "replySha256": "c73d4c1ae3370f9826dc458023b2fdd03a77853470e05993f0274856b8e67e92"
+    },
+    {
+      "id": "R02",
+      "replySha256": "01c6a60d3fb4e6c9306eb7b05014912862b33f8b1c660f28624b94af6257916f"
+    },
+    {
+      "id": "R03",
+      "replySha256": "c804a2245e3a717f20ddce5608183d57fbe886ae1d4e900231c0fc2d63a5a783"
+    }
+  ],
+  "provider": "openai",
+  "model": "Codex GPT-6",
+  "recordedAt": "2026-12-30T06:14:27.149Z"
+}

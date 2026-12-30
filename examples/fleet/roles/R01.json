@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "title": "角色复核练习 R01",
+  "boards": [{
+    "id": "board-R01",
+    "name": "练习板 R01",
+    "connectors": [{
+      "ref": "J1",
+      "pins": [
+        {"pin":"1","net":"HUB_TX","role":"unknown"},
+        {"pin":"2","net":"+3V3","role":"unknown"},
+        {"pin":"3","net":"PWR_IN","role":"unknown"},
+        {"pin":"4","net":"FAN_IN","role":"unknown"},
+        {"pin":"5","net":"VOUT_SENSE","role":"unknown"},
+        {"pin":"6","net":"I2C0_SDA","role":"unknown"},
+        {"pin":"7","net":"TX_RX","role":"unknown"},
+        {"pin":"8","net":"LED_DOUT","role":"unknown"},
+        {"pin":"9","net":null,"role":"unknown"},
+        {"pin":"10","net":"DGND","role":"unknown"},
+        {"pin":"11","net":"GND","role":"ground"}
+      ]
+    }]
+  }],
+  "harnesses": []
+}
