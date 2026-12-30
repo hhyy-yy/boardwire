@@ -1,0 +1,238 @@
+import { checkFleet, judgePair } from './engine.mjs';
+
+// Bounded exact search. A limit is never a proof of infeasibility or uniqueness.
+const LIMIT = Symbol('planner limit');
+const MAX_MATCHES = 1024;
+const MAX_COLUMNS = 32_000_000;
+const MAX_CHECKS = 256;
+const MAX_CHECKED_WIRES = 65_536;
+
+function blocked(code, reason, checked = 0) {
+  return { status: 'blocked', code, reason, moves: [], cost: null, ambiguous: false, candidate: null, checked };
+}
+
+function prerequisites(report) {
+  if (report.summary.missing) {
+    return blocked('MISSING_REQUIRED', '存在未接的必接端点。只重排已用右端无法补线，请先核对完整线束。');
+  }
+  for (const wire of report.wires) {
+    const label = '线束「' + wire.harness + '」线「' + wire.id + '」';
+    for (const pin of [wire.left, wire.right]) {
+      if (!pin.net) return blocked('NO_NET', label + '用到未接网的针脚，请先核对原理图。');
+      if (pin.role === 'unknown') return blocked('ROLE_UNKNOWN', label + '的端点角色未知，请先确认角色。');
+      if (pin.role !== 'ground' && !pin.domain) {
+        return blocked('DOMAIN_UNKNOWN', label + '的端点缺少电压域，请先核对并补充。');
+      }
+    }
+    if (wire.locked) {
+      const verdict = judgePair(wire.left, wire.right);
+      if (verdict.code === 'BUS_UNKNOWN') return blocked('BUS_UNKNOWN', label + '已锁定且只有一端声明功能组。');
+      if (verdict.status !== 'pass') {
+        return blocked('LOCKED_CONFLICT', label + '已锁定且当前两端不匹配。保留该锁时无法通过。');
+      }
+    }
+  }
+  return null;
+}
+
+// Hungarian shortest augmenting paths. Column j is the right pin originally
+// owned by row j, so each non-diagonal edge costs exactly one changed wire.
+// Forbidden edges never enter the slack calculation. Equal slacks keep input order.
+function match(allowed, budget) {
+  if (++budget.matches > MAX_MATCHES) throw LIMIT;
+  const n = allowed.length;
+  const owner = new Int32Array(n + 1), previous = new Int32Array(n + 1);
+  const u = new Int32Array(n + 1), v = new Int32Array(n + 1);
+  for (let row = 1; row <= n; row++) {
+    owner[0] = row;
+    let j = 0;
+    const seen = new Uint8Array(n + 1);
+    const slack = new Float64Array(n + 1).fill(Infinity);
+    do {
+      budget.columns += n;
+      if (budget.columns > MAX_COLUMNS) throw LIMIT;
+      seen[j] = 1;
+      const i = owner[j];
+      let delta = Infinity, next = 0;
+      for (let k = 1; k <= n; k++) {
+        if (seen[k]) continue;
+        if (allowed[i - 1][k - 1]) {
+          const reduced = (i === k ? 0 : 1) - u[i] - v[k];
+          if (reduced < slack[k]) {
+            slack[k] = reduced;
+            previous[k] = j;
+          }
+        }
+        if (slack[k] < delta) {
+          delta = slack[k];
+          next = k;
+        }
+      }
+      if (delta === Infinity) return null;
+      for (let k = 0; k <= n; k++) {
+        if (seen[k]) {
+          u[owner[k]] += delta;
+          v[k] -= delta;
+        } else slack[k] -= delta;
+      }
+      j = next;
+    } while (owner[j]);
+    do {
+      const k = previous[j];
+      owner[j] = owner[k];
+      j = k;
+    } while (j);
+  }
+  const to = new Int32Array(n);
+  let cost = 0;
+  for (let j = 1; j <= n; j++) {
+    to[owner[j] - 1] = j - 1;
+    if (owner[j] !== j) cost++;
+  }
+  return { allowed, to, cost };
+}
+
+// Each child differs at the first specified row where it departs from this
+// assignment. Its predecessors are fixed. These disjoint subproblems share
+// every unaffected harness and all unmodified matrix rows.
+function* branches(node, rows, budget) {
+  const prefix = node.parts.slice();
+  for (const [h, i] of rows) {
+    const part = prefix[h], j = part.to[i];
+    const options = part.allowed[i];
+    if (!options.some((ok, k) => ok && k !== j)) continue;
+    const allowed = part.allowed.slice();
+    allowed[i] = options.slice();
+    allowed[i][j] = 0;
+    const alternate = match(allowed, budget);
+    if (!alternate) continue;
+    const parts = prefix.slice();
+    parts[h] = alternate;
+    yield { parts, cost: node.cost - part.cost + alternate.cost };
+    const fixed = part.allowed.slice();
+    fixed[i] = new Uint8Array(options.length);
+    fixed[i][j] = 1;
+    prefix[h] = { ...part, allowed: fixed };
+  }
+}
+
+function materialize(fleet, parts) {
+  // Two harnesses may reuse the same JS array as a template. Give each row
+  // its own record even in that case, just as a serialized fleet would.
+  const harnesses = fleet.harnesses.map(h => ({ ...h, wires: h.wires.map(w => ({ ...w })) }));
+  const candidate = structuredClone({ ...fleet, harnesses });
+  const moves = [], changed = [];
+  for (const [h, harness] of fleet.harnesses.entries()) {
+    for (const [i, wire] of harness.wires.entries()) {
+      const j = parts[h].to[i];
+      if (i === j) continue;
+      const to = harness.wires[j].right;
+      candidate.harnesses[h].wires[i].right = to;
+      moves.push({ harness: harness.id, id: wire.id, from: wire.right, to });
+      changed.push([h, i]);
+    }
+  }
+  return { candidate, moves, changed };
+}
+
+function ready(best, ambiguous, checked) {
+  const reason = '整机复检通过，最少需变更 ' + best.moves.length + ' 条线的右端。' +
+    (ambiguous ? '存在同样少改的其他排法，只展示其中一种。' : '') +
+    '仅供纸面复核，请保持断电，核对实际版本、观察面和针序。';
+  return {
+    status: 'ready', code: ambiguous ? 'MULTIPLE_MINIMA' : 'MINIMUM', reason,
+    cost: best.moves.length, moves: best.moves, ambiguous, candidate: best.candidate, checked
+  };
+}
+
+function search(fleet, baseline, budget) {
+  const rows = new Map(fleet.harnesses.map(h => [h.id, new Map()]));
+  for (const wire of baseline.wires) rows.get(wire.harness).set(wire.id, wire);
+  const positions = new Map();
+  const parts = [];
+  for (const [h, harness] of fleet.harnesses.entries()) {
+    const indices = new Map();
+    positions.set(harness.id, indices);
+    const wires = harness.wires.map((wire, i) => {
+      indices.set(wire.id, [h, i]);
+      return rows.get(harness.id).get(wire.id);
+    });
+    // A crossed pair may appear to lack bus labels, yet reordering can
+    // reunite two labelled pins and two intentionally unlabelled pins.
+    const label = '线束「' + harness.id + '」';
+    if (wires.filter(w => w.left.bus).length !== wires.filter(w => w.right.bus).length) {
+      return blocked('BUS_UNKNOWN', label + '两端声明功能组的针数不一致，请先核对两侧标注。');
+    }
+    const allowed = wires.map((a, i) => Uint8Array.from(wires, (b, j) =>
+      (i === j || (!a.locked && !b.locked)) && judgePair(a.left, b.right).status === 'pass'));
+    const part = match(allowed, budget);
+    if (!part) {
+      if (wires.some(w => w.locked)) {
+        const free = wires.map(a => Uint8Array.from(wires, b => judgePair(a.left, b.right).status === 'pass'));
+        if (match(free, budget)) {
+          return blocked('LOCKED_CONFLICT', label + '受锁定限制，不能完成逐线匹配。解除限制后仍需整机复核。');
+        }
+      }
+      return blocked('NO_MATCH', label + '的已用右端无法与左端一一匹配，请核对版本和端点定义。');
+    }
+    parts.push(part);
+  }
+
+  // A branch iterator has its parent's cost as a lower bound. Expand lazily
+  // so a second verified optimum can stop even a very large family of ties.
+  const queue = [{ parts, cost: parts.reduce((sum, p) => sum + p.cost, 0) }];
+  let best = null;
+  while (queue.length) {
+    let first = queue.length - 1;
+    for (let k = first - 1; k >= 0; k--) if (queue[k].cost < queue[first].cost) first = k;
+    const [node] = queue.splice(first, 1);
+    if (best && node.cost > best.moves.length) break;
+    if (node.expand) {
+      const item = node.expand.next();
+      if (!item.done) queue.push(node, item.value);
+      continue;
+    }
+    if (budget.checked >= MAX_CHECKS || (budget.checked + 1) * baseline.summary.total > MAX_CHECKED_WIRES) throw LIMIT;
+    const trial = materialize(fleet, node.parts);
+    const after = checkFleet(trial.candidate);
+    budget.checked++;
+    if (after.status === 'pass' && after.summary.pass === baseline.summary.total &&
+        !after.summary.review && !after.summary.conflict && !after.summary.missing) {
+      if (best) return ready(best, true, budget.checked);
+      best = trial;
+      // A different assignment retaining every changed row would cost more.
+      queue.push({ cost: node.cost, expand: branches(node, trial.changed, budget) });
+    } else {
+      // A connected group containing multiple drivers or incompatible domains
+      // stays invalid while all its edges remain. At least one must change.
+      const bad = after.wires.filter(w => w.status !== 'pass');
+      if (!bad.length) return blocked('RECHECK_FAILED', '整机复核未通过，无法确认可行排法。', budget.checked);
+      const movable = bad.filter(w => !w.locked).map(w => positions.get(w.harness).get(w.id));
+      if (!movable.length) {
+        const w = bad[0];
+        return blocked('LOCKED_GROUP', '线束「' + w.harness + '」线「' + w.id +
+          '」所在的异常共网组已锁定，保留锁定无法通过整机复核。', budget.checked);
+      }
+      queue.push({ cost: node.cost, expand: branches(node, movable, budget) });
+    }
+  }
+  if (best) return ready(best, false, budget.checked);
+  return blocked('NO_GLOBAL_MATCH', '保留各线束的已用右端与锁定条件时，没有能通过整机共网复核的排法。', budget.checked);
+}
+
+export function planFleet(fleet) {
+  const baseline = checkFleet(fleet);
+  if (baseline.status === 'pass') {
+    return { status: 'unchanged', code: 'ALREADY_PASS', reason: '原接法已通过纸面检查，无需重排。',
+      cost: 0, moves: [], ambiguous: false, candidate: null, checked: 0 };
+  }
+  const problem = prerequisites(baseline);
+  if (problem) return problem;
+  const budget = { matches: 0, columns: 0, checked: 0 };
+  try {
+    return search(fleet, baseline, budget);
+  } catch (error) {
+    if (error !== LIMIT) throw error;
+    return blocked('SEARCH_LIMIT', '已达到精确搜索上限，无法确认最少改动或同分情况。此次未提供方案，不能据此判断无解。', budget.checked);
+  }
+}
