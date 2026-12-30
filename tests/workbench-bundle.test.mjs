@@ -41,7 +41,9 @@ test('工作台单文件可以只读重建核验，内联程序语法有效', ()
   // --check parses stdin as a classic script without executing it.
   execFileSync(process.execPath, ['--check', '--input-type=commonjs'], { ...options, input: boot });
   assert.equal(digest(read('BoardWire.html')), digest(html));
-  assert.equal(data.version, parseJsonStrict(read('package.json')).version);
+  const { legacyWorkbench } = parseJsonStrict(read('package.json'));
+  assert.equal(legacyWorkbench, '1.0.0');
+  assert.equal(data.version, legacyWorkbench);
   assert.ok(!call[1].includes('<'), '样例和历史解读中的小于号应在打包前转义');
   assert.ok(!/<script\b|\s(?:src|srcdoc|on\w+)\s*=/i.test(shell), '页面不能依赖外部脚本或内联事件');
 });

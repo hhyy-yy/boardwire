@@ -69,7 +69,8 @@ export function verifiedHostHistory() {
   let stage = '总表';
   try {
     const offline = parseJsonStrict(evidence('offline.json'));
-    const { version } = parseJsonStrict(readFileSync(new URL('../package.json', import.meta.url)));
+    const { legacyWorkbench: version } = parseJsonStrict(readFileSync(new URL('../package.json', import.meta.url)));
+    requireMatch(version === '1.0.0', '双板宿主记录的历史版本必须为 1.0.0。');
     requireMatch(offline.mode === 'offline' && Array.isArray(offline.results), 'offline.json 缺少离线案例。');
     const history = {};
     let model;

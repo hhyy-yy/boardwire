@@ -64,8 +64,8 @@ def source_bytes(name):
 
 def release_files():
     package = json.loads(source_bytes("package.json"))
-    if package.get("name") != "boardwire" or package.get("version") != VERSION:
-        raise ValueError(f"Expected boardwire v{VERSION} in package.json")
+    if package.get("name") != "boardwire" or package.get("legacyWorkbench") != VERSION:
+        raise ValueError(f"Expected boardwire legacyWorkbench {VERSION} in package.json")
     files = {}
     for source, digest in SOURCES.items():
         data = source_bytes(source)

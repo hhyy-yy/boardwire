@@ -5,25 +5,29 @@ import {makeStarter} from '../src/starter.mjs';
 import {issue, modeOf, readBoard, readPair, sideLabel} from '../src/inputs.mjs';
 import {createNew} from '../src/output.mjs';
 import {exitCodes, runCheck, summarize, version} from '../src/run.mjs';
+import {EDITION} from '../src/fleet/analyze.mjs';
 import {samples, sampleFiles} from '../src/samples.mjs';
 
-const usage = `板间对线  BoardWire ${version}
+const usage = `板间对线  BoardWire ${EDITION}
 用法    node bin/boardwire.mjs <命令> [参数]
 
+  fleet --help                           整机复检、跨版规划与端子复核单
+  roles --help                           多板角色建议、匿名预览与模型答复导入
+
+旧版双板报告 v${version}（schema 1）
   demo A03 [--live] [--out DIR]         运行已保存网表，--live 重新读取示例工程
   check --left FILE --right FILE --config JSON [--out DIR]
                                          检查两份 .enet 或两份 .eprj3
   inspect FILE [--ref J1] [--json]       列位号及针数，或查看一个连接器
   init --left FILE --right FILE --left-ref J1 --right-ref J2
        --config NEW.json [--same-pins]   生成待填写草稿，无默认电气角色
-  fleet --help                           整机复检、跨版规划与端子复核单
-  roles --help                           多板角色建议、匿名预览与模型答复导入
   explain --help                         脱敏预览、宿主记录或自选服务
 
 ${Object.entries(samples).map(([id,[name,,,state]])=>'  '+id+'    '+name+'（预期退出码 '+exitCodes[state]+'）').join('\n')}
 
 工程输入可用 --cli 指定专业版程序。离线网表不需要安装专业版。
-默认输出到 out/<案例号> 或 out/check。通过 0，冲突或漏接 1，输入或运行错误 2，待确认 3。
+双板 demo 和 check 默认输出到 out/<案例号> 或 out/check。
+通过 0，冲突或漏接 1，输入或运行错误 2，待确认 3。
 当前报告只对所选工程、角色和线束成立，不代替通断与电气测试。`;
 
 const specs = {
@@ -74,7 +78,7 @@ async function run(args) {
   if (command === 'fleet') return (await import('../src/fleet/cli.mjs')).runFleet(args);
   if (command === 'roles') return (await import('../src/fleet/roles-cli.mjs')).runRoles(args);
   if (command === 'explain') return (await import('../src/explain.mjs')).runExplain(args);
-  if (command === '--version' || command === '-v') { console.log(version); return 0; }
+  if (command === '--version' || command === '-v') { console.log(EDITION); return 0; }
   if (!command || ['help','--help','-h'].includes(command) || args.includes('--help')) {
     console.log(usage); return 0;
   }
