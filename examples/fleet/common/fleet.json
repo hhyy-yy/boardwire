@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "title": "采样触发线束 · 两版通用复核（合成）",
+  "boards": [
+    {
+      "id": "A",
+      "name": "采样主控板",
+      "connectors": [
+        {
+          "ref": "J3",
+          "pins": [
+            { "pin": "1", "net": "TRIG_A", "role": "output", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "2", "net": "TRIG_B", "role": "output", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "3", "net": "TRIG_B", "role": "output", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "4", "net": "READY_IN", "role": "input", "domain": "3V3", "bus": "READY" },
+            { "pin": "5", "net": "VOUT_3V3", "role": "power-out", "domain": "3V3", "bus": "SENSOR_SUPPLY" },
+            { "pin": "6", "net": "GND", "role": "ground", "domain": "SYSTEM_GND" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "采集板初版（独立触发输入）",
+      "connectors": [
+        {
+          "ref": "J8",
+          "pins": [
+            { "pin": "1", "net": "IN_1", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "2", "net": "IN_2", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "3", "net": "READY_OUT", "role": "output", "domain": "3V3", "bus": "READY" },
+            { "pin": "4", "net": "IN_4", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+            { "pin": "5", "net": "VIN_3V3", "role": "power-in", "domain": "3V3", "bus": "SENSOR_SUPPLY" },
+            { "pin": "6", "net": "GND", "role": "ground", "domain": "SYSTEM_GND" }
+          ]
+        }
+      ]
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "H1",
+      "name": "采集控制线",
+      "left": { "board": "A", "ref": "J3" },
+      "right": { "board": "B", "ref": "J8" },
+      "wires": [
+        { "id": "1", "left": "1", "right": "1" },
+        { "id": "2", "left": "2", "right": "2" },
+        { "id": "3", "left": "3", "right": "3" },
+        { "id": "4", "left": "4", "right": "4" },
+        { "id": "5", "left": "5", "right": "5", "locked": true },
+        { "id": "6", "left": "6", "right": "6", "locked": true }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import { planFleet } from '../src/fleet/planner.mjs';
 // physical contacts on that net. N is an explicitly disconnected contact.
 const contacts = {
   A: ['tx', '3V3'], B: ['tx', '3V3'], T: ['tx', '3V3'],
-  C: ['rx', '3V3'], X: ['rx', '3V3'], Y: ['rx', '3V3'],
+  C: ['rx', '3V3'], X: ['rx', '3V3'], Y: ['rx', '3V3'], Z: ['rx', '3V3'],
   P: ['power-out', '3V3'], V: ['power-in', '3V3'],
   H: ['power-out', '5V'], W: ['power-in', '5V'],
   G: ['ground'], D: ['power-in'], U: ['unknown'], N: ['unknown'],
@@ -35,7 +35,7 @@ const cases = [
   ['六针含两根地线', 'PHACGG', 'WXBGVG', 5, 1],
 ];
 
-function* permutations(indices) {
+export function* permutations(indices) {
   if (!indices.length) { yield []; return; }
   for (const [i, value] of indices.entries()) {
     const rest = [...indices.slice(0, i), ...indices.slice(i + 1)];
@@ -46,12 +46,12 @@ function* permutations(indices) {
 // The fixtures have power outputs only on the left. For the directed signal
 // pairs a shared receiver may have only one distinct driver. This suffices for
 // these fixtures: any path joining two sources would have a shared receiver.
-function acceptable(left, right, order) {
+export function acceptable(left, right, order) {
   const drivers = new Map();
   for (const [i, j] of order.entries()) {
     const a = left[i], b = right[j];
     if (a === 'G' && b === 'G') continue;
-    const forward = ('AB'.includes(a) && 'XY'.includes(b)) ||
+    const forward = ('AB'.includes(a) && 'XYZ'.includes(b)) ||
       (a === 'P' && b === 'V') || (a === 'H' && b === 'W');
     if (!forward && !(a === 'C' && (b === 'B' || b === 'T'))) return false;
     const sink = forward ? 'R' + b : 'L' + a;
@@ -62,7 +62,7 @@ function acceptable(left, right, order) {
   return true;
 }
 
-function optimum(eligible, start, mask) {
+export function optimum(eligible, start, mask) {
   let cost = null;
   const best = [];
   for (const order of eligible) {
@@ -85,7 +85,7 @@ function board(id, letters) {
   return { id, name: '同名板', connectors: [{ ref: 'CN.1', pins }] };
 }
 
-function fixture(title, left, right, start, mask) {
+export function fixture(title, left, right, start, mask) {
   const wires = start.map((j, i) => ({
     id: 'W|' + labels[i], left: labels[i], right: labels[j], ...((mask & (1 << i)) && { locked: true }),
   }));
@@ -98,9 +98,9 @@ function fixture(title, left, right, start, mask) {
   };
 }
 
-function verifyPlan(fleet, expected) {
+export function verifyPlan(fleet, expected, solve = planFleet) {
   const copy = structuredClone(fleet);
-  const plan = planFleet(fleet);
+  const plan = solve(fleet);
   assert.deepEqual(fleet, copy, '规划不得修改输入');
   const { cost, best } = expected;
   assert.equal(plan.status, cost === null ? 'blocked' : cost === 0 ? 'unchanged' : 'ready');

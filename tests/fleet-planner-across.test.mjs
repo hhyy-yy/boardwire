@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { checkFleet } from '../src/fleet/engine.mjs';
 import { versionMatrix } from '../src/fleet/matrix.mjs';
 import { planAcross, planFleet } from '../src/fleet/planner.mjs';
@@ -117,4 +118,17 @@ test('拒绝未知板、重复对照、超出四块及非法对照对象', () =>
     assert.throws(() => planAcross(fleet, invalid), { code: 'BAD_REVISION' });
   }
   assert.throws(() => planAcross(fleet, [{ ...a, connectors: [] }]), { code: 'INVALID_CONNECTORS' });
+});
+
+test('随附六针采样示例可复现初版通过、改版多驱动和两版通用的同分解', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../examples/fleet/common/' + name, import.meta.url), 'utf8'));
+  const fleet = read('fleet.json'), revisions = read('alternatives.json');
+  const single = planFleet(fleet);
+  assert.equal(single.cost, 2);
+  const [current, revised] = versionMatrix(fleet, single, revisions);
+  assert.equal(current.after.status, 'pass');
+  assert.deepEqual(revised.after.issues.map(w => [w.id, w.code]),
+    ['1', '2', '3'].map(id => [id, 'IO_MULTI_DRIVER']));
+  const common = verify(fleet, revisions, { status: 'ready', cost: 4, ambiguous: true });
+  assert.deepEqual(common.moves.map(m => m.id), ['1', '2', '3', '4']);
 });

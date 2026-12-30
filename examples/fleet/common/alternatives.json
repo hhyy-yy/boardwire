@@ -1,0 +1,19 @@
+[
+  {
+    "id": "B",
+    "name": "采集板改版（触发输入共网）",
+    "connectors": [
+      {
+        "ref": "J8",
+        "pins": [
+          { "pin": "1", "net": "IN_SHARED", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+          { "pin": "2", "net": "IN_2", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+          { "pin": "3", "net": "READY_OUT", "role": "output", "domain": "3V3", "bus": "READY" },
+          { "pin": "4", "net": "IN_SHARED", "role": "input", "domain": "3V3", "bus": "TRIGGER" },
+          { "pin": "5", "net": "VIN_3V3", "role": "power-in", "domain": "3V3", "bus": "SENSOR_SUPPLY" },
+          { "pin": "6", "net": "GND", "role": "ground", "domain": "SYSTEM_GND" }
+        ]
+      }
+    ]
+  }
+]
