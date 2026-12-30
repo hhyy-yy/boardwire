@@ -1,4 +1,4 @@
-import { checkFleet, judgePair } from './engine.mjs';
+import { checkFleet, judgePair, validateFleet } from './engine.mjs';
 
 // Bounded exact search. A limit is never a proof of infeasibility or uniqueness.
 const LIMIT = Symbol('planner limit');
@@ -13,7 +13,9 @@ function blocked(code, reason, checked = 0) {
 
 function prerequisites(report) {
   if (report.summary.missing) {
-    return blocked('MISSING_REQUIRED', '存在未接的必接端点。只重排已用右端无法补线，请先核对完整线束。');
+    const p = report.missing[0];
+    return blocked('MISSING_REQUIRED', '板「' + p.board + '」' + p.ref + '.' + p.pin +
+      ' 等必接端点未接。只重排已用右端无法补线，请先核对完整线束。');
   }
   for (const wire of report.wires) {
     const label = '线束「' + wire.harness + '」线「' + wire.id + '」';
@@ -145,35 +147,49 @@ function ready(best, ambiguous, checked) {
   };
 }
 
-function search(fleet, baseline, budget) {
-  const rows = new Map(fleet.harnesses.map(h => [h.id, new Map()]));
-  for (const wire of baseline.wires) rows.get(wire.harness).set(wire.id, wire);
+function noMatch(label, wires, free, across) {
+  if (!across) return blocked('NO_MATCH', label + '的已用右端无法与左端一一匹配，请核对版本和端点定义。');
+  const i = free.findIndex(row => !row.some(Boolean));
+  const j = wires.findIndex((_, col) => !free.some(row => row[col]));
+  const detail = i !== -1 ? '线「' + wires[i].id + '」的左针「' + wires[i].left.pin + '」没有各版都匹配的已用右针。'
+    : j !== -1 ? '右针「' + wires[j].right.pin + '」没有各版都匹配的左针。'
+    : '的已用端点无法在所有版次中同时一一匹配。';
+  return blocked('NO_COMMON_MATCH', label + detail + '请核对各版针脚定义，必要时按版本区分线束。');
+}
+
+function search(fleet, versions, budget) {
+  const total = versions[0].report.summary.total;
+  const tables = versions.map(({ report, replaced }) => {
+    const rows = new Map(fleet.harnesses.map(h => [h.id, new Map()]));
+    for (const wire of report.wires) rows.get(wire.harness).set(wire.id, wire);
+    return { rows, replaced };
+  });
   const positions = new Map();
   const parts = [];
   for (const [h, harness] of fleet.harnesses.entries()) {
-    const indices = new Map();
-    positions.set(harness.id, indices);
-    const wires = harness.wires.map((wire, i) => {
-      indices.set(wire.id, [h, i]);
-      return rows.get(harness.id).get(wire.id);
-    });
+    positions.set(harness.id, new Map(harness.wires.map((wire, i) => [wire.id, [h, i]])));
+    // At most four distinct endpoint pairs per harness. Substitutions on
+    // other boards can still affect global connectivity, checked below.
+    const variants = tables.filter(t => t.replaced.every(id => id === harness.left.board || id === harness.right.board))
+      .map(t => harness.wires.map(w => t.rows.get(harness.id).get(w.id)));
+    const wires = variants[0];
     // A crossed pair may appear to lack bus labels, yet reordering can
     // reunite two labelled pins and two intentionally unlabelled pins.
     const label = '线束「' + harness.id + '」';
-    if (wires.filter(w => w.left.bus).length !== wires.filter(w => w.right.bus).length) {
+    if (variants.some(v => v.filter(w => w.left.bus).length !== v.filter(w => w.right.bus).length)) {
       return blocked('BUS_UNKNOWN', label + '两端声明功能组的针数不一致，请先核对两侧标注。');
     }
-    const allowed = wires.map((a, i) => Uint8Array.from(wires, (b, j) =>
-      (i === j || (!a.locked && !b.locked)) && judgePair(a.left, b.right).status === 'pass'));
+    const free = wires.map((_, i) => Uint8Array.from(wires, (_, j) =>
+      variants.every(v => judgePair(v[i].left, v[j].right).status === 'pass')));
+    const locked = wires.some(w => w.locked);
+    const allowed = locked ? free.map((row, i) => row.map((ok, j) =>
+      ok && (i === j || (!wires[i].locked && !wires[j].locked)))) : free;
     const part = match(allowed, budget);
     if (!part) {
-      if (wires.some(w => w.locked)) {
-        const free = wires.map(a => Uint8Array.from(wires, b => judgePair(a.left, b.right).status === 'pass'));
-        if (match(free, budget)) {
-          return blocked('LOCKED_CONFLICT', label + '受锁定限制，不能完成逐线匹配。解除限制后仍需整机复核。');
-        }
+      if (locked && match(free, budget)) {
+        return blocked('LOCKED_CONFLICT', label + '受锁定限制，不能完成逐线匹配。解除限制后仍需整机复核。');
       }
-      return blocked('NO_MATCH', label + '的已用右端无法与左端一一匹配，请核对版本和端点定义。');
+      return noMatch(label, wires, free, versions.length > 1);
     }
     parts.push(part);
   }
@@ -192,12 +208,18 @@ function search(fleet, baseline, budget) {
       if (!item.done) queue.push(node, item.value);
       continue;
     }
-    if (budget.checked >= MAX_CHECKS || (budget.checked + 1) * baseline.summary.total > MAX_CHECKED_WIRES) throw LIMIT;
+    const next = budget.checked + versions.length;
+    if (next > MAX_CHECKS || next * total > MAX_CHECKED_WIRES) throw LIMIT;
     const trial = materialize(fleet, node.parts);
-    const after = checkFleet(trial.candidate);
-    budget.checked++;
-    if (after.status === 'pass' && after.summary.pass === baseline.summary.total &&
-        !after.summary.review && !after.summary.conflict && !after.summary.missing) {
+    let failed = null;
+    for (const { boards, replaced } of versions) {
+      const input = replaced.length ? { ...trial.candidate, boards } : trial.candidate;
+      const after = checkFleet(input);
+      budget.checked++;
+      if (after.status !== 'pass' || after.summary.pass !== total || after.summary.review ||
+          after.summary.conflict || after.summary.missing) failed ??= after;
+    }
+    if (!failed) {
       if (best) return ready(best, true, budget.checked);
       best = trial;
       // A different assignment retaining every changed row would cost more.
@@ -205,7 +227,7 @@ function search(fleet, baseline, budget) {
     } else {
       // A connected group containing multiple drivers or incompatible domains
       // stays invalid while all its edges remain. At least one must change.
-      const bad = after.wires.filter(w => w.status !== 'pass');
+      const bad = failed.wires.filter(w => w.status !== 'pass');
       if (!bad.length) return blocked('RECHECK_FAILED', '整机复核未通过，无法确认可行排法。', budget.checked);
       const movable = bad.filter(w => !w.locked).map(w => positions.get(w.harness).get(w.id));
       if (!movable.length) {
@@ -217,22 +239,83 @@ function search(fleet, baseline, budget) {
     }
   }
   if (best) return ready(best, false, budget.checked);
-  return blocked('NO_GLOBAL_MATCH', '保留各线束的已用右端与锁定条件时，没有能通过整机共网复核的排法。', budget.checked);
+  const hint = versions.length > 1 ? '请核对各版共网关系，必要时按版本区分线束。' : '';
+  return blocked('NO_GLOBAL_MATCH', '保留各线束的已用右端与锁定条件时，没有能通过整机共网复核的排法。' +
+    hint, budget.checked);
 }
 
-export function planFleet(fleet) {
-  const baseline = checkFleet(fleet);
-  if (baseline.status === 'pass') {
+function differentPins(original, revision) {
+  for (const [from, to, event] of [[original, revision, '缺少'], [revision, original, '新增']]) {
+    const sockets = new Map(to.connectors.map(c => [c.ref, new Set(c.pins.map(p => p.pin))]));
+    for (const { ref, pins } of from.connectors) {
+      const other = sockets.get(ref);
+      for (const p of pins) {
+        if (!other?.has(p.pin)) {
+          const kind = p.required === false ? '可选' : '必接';
+          return blocked('TERMINALS_CHANGED', '板「' + original.id + '」对照版' + event + kind + '端点 ' +
+            ref + '.' + p.pin + '。端子集合不同，请先核对接口或按版本区分线束。');
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function solve(fleet, alternatives) {
+  const current = checkFleet(fleet);
+  const slots = alternatives.map(a => fleet.boards.findIndex(b => b.id === a?.id));
+  if (slots.includes(-1) || new Set(slots).size !== slots.length) {
+    throw Object.assign(new Error('每块对照板须对应不同的当前板号。'), { code: 'BAD_REVISION' });
+  }
+  if (alternatives.length) {
+    validateFleet({ ...fleet, boards: alternatives, harnesses: [] });
+    for (const [i, board] of alternatives.entries()) {
+      const problem = differentPins(fleet.boards[slots[i]], board);
+      if (problem) return problem;
+    }
+  }
+  const versions = [];
+  for (let mask = 0; mask < 2 ** alternatives.length; mask++) {
+    const boards = fleet.boards.slice(), replaced = [];
+    for (const [i, slot] of slots.entries()) {
+      if (mask & (1 << i)) {
+        boards[slot] = alternatives[i];
+        replaced.push(boards[slot].id);
+      }
+    }
+    const report = mask ? checkFleet({ ...fleet, boards }) : current;
+    const problem = prerequisites(report);
+    if (problem) {
+      if (mask) problem.reason = '换用「' + replaced.join('、') + '」对照版时，' + problem.reason;
+      return problem;
+    }
+    versions.push({ boards, replaced, report });
+  }
+  if (versions.every(v => v.report.status === 'pass')) {
     return { status: 'unchanged', code: 'ALREADY_PASS', reason: '原接法已通过纸面检查，无需重排。',
       cost: 0, moves: [], ambiguous: false, candidate: null, checked: 0 };
   }
-  const problem = prerequisites(baseline);
-  if (problem) return problem;
   const budget = { matches: 0, columns: 0, checked: 0 };
   try {
-    return search(fleet, baseline, budget);
+    return search(fleet, versions, budget);
   } catch (error) {
     if (error !== LIMIT) throw error;
     return blocked('SEARCH_LIMIT', '已达到精确搜索上限，无法确认最少改动或同分情况。此次未提供方案，不能据此判断无解。', budget.checked);
   }
+}
+
+export function planAcross(fleet, alternatives = []) {
+  if (!Array.isArray(alternatives) || alternatives.length > 4) {
+    throw Object.assign(new Error('对照版须为数组，最多同时对照四块板。'), { code: 'BAD_REVISION' });
+  }
+  const result = solve(fleet, alternatives);
+  result.versions = 2 ** alternatives.length;
+  if (alternatives.length && result.status !== 'blocked') {
+    result.reason = result.versions + ' 个版本组合均已核对。' + result.reason;
+  }
+  return result;
+}
+
+export function planFleet(fleet) {
+  return planAcross(fleet);
 }
