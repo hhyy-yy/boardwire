@@ -21,7 +21,7 @@ export function help() {
   <h3>接入自己的设计</h3><p>从嘉立创 EDA 专业版导出原生 .enet 网表。点“导入”新建，逐板选择连接器，再添加线束或手动配线。请在“网络角色”逐项确认角色与域。</p>
   <h3>导出和复检</h3><p>工作台不自动保存，会话关闭前请导出工作区 JSON。用打印核对单与通断表记录人工复核。任何方案都不会写回原工程。</p>
   </div><p class="notice">所有设计运算在本机完成。仅当你自行复制匿名提示给外部模型时，它才能看到提示内容。</p>
-  <p><a href="${repo}/blob/main/docs/fleet-cli.md" target="_blank" rel="noopener noreferrer">终端接入</a>　<a href="${repo}/blob/main/docs/fleet-eda.md" target="_blank" rel="noopener noreferrer">网表与工程</a>　<a href="${repo}/blob/main/docs/planner.md" target="_blank" rel="noopener noreferrer">求解说明</a></p>`;
+  <p><a href="https://boardwire-lab.sizedspark32.chatgpt.site/demo.html" target="_blank" rel="noopener noreferrer">实机演示</a>　<a href="${repo}/blob/main/docs/fleet-cli.md" target="_blank" rel="noopener noreferrer">终端接入</a>　<a href="${repo}/blob/main/docs/fleet-eda.md" target="_blank" rel="noopener noreferrer">网表与工程</a>　<a href="${repo}/blob/main/docs/planner.md" target="_blank" rel="noopener noreferrer">求解说明</a></p>`;
 }
 
 export function limits() {

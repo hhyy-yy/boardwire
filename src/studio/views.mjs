@@ -32,6 +32,7 @@ export function shell(s, cases) {
     <nav aria-label="主要功能">${nav}</nav>
     <div class="sidebot">
       <div class="localnote">${ico('shield',20)}<div>仅在本机计算<small>网表不会上传</small></div></div>
+      <a class="nav" href="https://boardwire-lab.sizedspark32.chatgpt.site/demo.html" target="_blank" rel="noopener noreferrer">${ico('video',20)}实机演示</a>
       <button class="nav" data-act="help">${ico('book',20)}操作指南</button>
       <a class="nav" href="${repo}" target="_blank" rel="noopener noreferrer">${ico('fork',20)}GitHub 源码</a>
     </div>

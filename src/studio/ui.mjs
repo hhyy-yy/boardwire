@@ -6,6 +6,7 @@ const glyph = {
   versions:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 18h7M17.5 14.5v7',
   net:'M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m14 0h3M2 15h3m14 0h3M9 9h6v6H9z',
   pulse:'M2 12h4l3-8 5 16 3-8h5',
+  video:'M3 5h18v14H3zM10 8.8l5 3.2-5 3.2z',
   book:'M12 6c-3-2-5-2-10-2v15c5 0 7 0 10 2 3-2 5-2 10-2V4c-5 0-7 0-10 2v15',
   box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
   folder:'M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11zM3 10h18',
