@@ -56,6 +56,10 @@ export function start(cases) {
   const s={tab:'wires',small:media.matches,cable:0,trace:0,common:false,history:[],filter:false,
     suggestions:[],measure:null,csv:undefined};
   let timer, ticket=0, pending;
+  function clearToast() {
+    clearTimeout(timer);
+    feedback.className='';feedback.textContent='';
+  }
   function toast(text, error=false) {
     clearTimeout(timer);
     feedback.textContent=text;
@@ -94,7 +98,7 @@ export function start(cases) {
     modal(title,'<p>'+text+'</p><div class="actions">'+btn('close','取消')+btn('proceed','继续','','primary')+'</div>');
   }
   function currentData(data, audit, opts={}) {
-    close();
+    close();clearToast();
     s.data=data;
     s.audit=audit;
     s.suggestions=opts.keep || [];
@@ -123,7 +127,7 @@ export function start(cases) {
   }
   function patch(fleet,text,opts) { commit({...s.data,fleet},text,opts); }
   function movePage(tab) {
-    close();
+    close();clearToast();
     s.tab=tab;
     render(true);
   }

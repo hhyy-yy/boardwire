@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-6RwygxILRAQTjKbfniekh9PRXG6Ut/p0W+8km1omgQU='; style-src 'sha256-BiOns/80kLUWAlAvchG+nijQVnepfxVPGjV8TrGbL0w='; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-82Ju3RlB+nm4GDZ8XPF86eKqcidw4IOnFkSU8+/eqxY='; style-src 'sha256-BiOns/80kLUWAlAvchG+nijQVnepfxVPGjV8TrGbL0w='; img-src data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="从嘉立创 EDA 网表检查多板线束，核对方向、电压域、共网和版本兼容性，计算最少需要改动的端子。">
@@ -2572,7 +2572,7 @@ function roleForm(s,i) {
   const n = netRows(s.data.fleet)[i];
   const tip = suggestion(s,n);
   return `<h3>${esc(n.net)}</h3><p>${esc(n.name+' ['+n.board+'] · '+n.ports.join('、'))}</p>
-    ${tip?`<div class="notice">${ico('spark')}<div>${tip.source==='local'?'本地':'模型'}建议　<b>${esc(roleText[tip.role])}</b><br>${esc(tip.reason)}。请对照原理图独立确认。</div></div>`:''}
+    ${tip?`<div class="notice">${ico('spark')}<div>${tip.source==='local'?'本地':'模型'}建议　<b>${esc(roleText[tip.role])}</b><br>${esc(tip.reason)}</div></div>`:''}
     <label>电气角色${select('role','电气角色',ROLES.map(r=>opt(r,roleText[r]+' / '+r,r===n.role)).join(''))}</label>
     <div class="duo">${field('domain','名义电压域',n.domain,'电源和信号需要两端同域','例如 3V3')}
       ${field('bus','功能组',n.bus,'可选，填写时两端要一致','例如 UART')}</div>
@@ -2682,6 +2682,10 @@ function start(cases) {
   const s={tab:'wires',small:media.matches,cable:0,trace:0,common:false,history:[],filter:false,
     suggestions:[],measure:null,csv:undefined};
   let timer, ticket=0, pending;
+  function clearToast() {
+    clearTimeout(timer);
+    feedback.className='';feedback.textContent='';
+  }
   function toast(text, error=false) {
     clearTimeout(timer);
     feedback.textContent=text;
@@ -2720,7 +2724,7 @@ function start(cases) {
     modal(title,'<p>'+text+'</p><div class="actions">'+btn('close','取消')+btn('proceed','继续','','primary')+'</div>');
   }
   function currentData(data, audit, opts={}) {
-    close();
+    close();clearToast();
     s.data=data;
     s.audit=audit;
     s.suggestions=opts.keep || [];
@@ -2749,7 +2753,7 @@ function start(cases) {
   }
   function patch(fleet,text,opts) { commit({...s.data,fleet},text,opts); }
   function movePage(tab) {
-    close();
+    close();clearToast();
     s.tab=tab;
     render(true);
   }

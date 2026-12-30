@@ -139,7 +139,7 @@ export function roleForm(s,i) {
   const n = netRows(s.data.fleet)[i];
   const tip = suggestion(s,n);
   return `<h3>${esc(n.net)}</h3><p>${esc(n.name+' ['+n.board+'] · '+n.ports.join('、'))}</p>
-    ${tip?`<div class="notice">${ico('spark')}<div>${tip.source==='local'?'本地':'模型'}建议　<b>${esc(roleText[tip.role])}</b><br>${esc(tip.reason)}。请对照原理图独立确认。</div></div>`:''}
+    ${tip?`<div class="notice">${ico('spark')}<div>${tip.source==='local'?'本地':'模型'}建议　<b>${esc(roleText[tip.role])}</b><br>${esc(tip.reason)}</div></div>`:''}
     <label>电气角色${select('role','电气角色',ROLES.map(r=>opt(r,roleText[r]+' / '+r,r===n.role)).join(''))}</label>
     <div class="duo">${field('domain','名义电压域',n.domain,'电源和信号需要两端同域','例如 3V3')}
       ${field('bus','功能组',n.bus,'可选，填写时两端要一致','例如 UART')}</div>
