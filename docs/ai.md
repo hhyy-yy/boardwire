@@ -15,7 +15,7 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/host/A03
 
 ## 追加复核要求
 
-[三家桌面实测](ai-desktop.md)中，有答复漏掉核对版本或把供电域当成信号线的必填条件。当前仓库的 CLI 可通过 `--prompt guided` 把一段[固定的复核要求](../src/explain/mode.mjs)附在原提示末尾。它适用于全部案例，提醒保持断电、核对版本和针序、限定供电域的适用范围。它不会改动本地判定，模型答复仍需逐项复核。
+[三家桌面实测](ai-desktop.md)中，有答复漏掉核对版本或把供电域当成信号线的必填条件。[引导提示复测](ai-guided.md)记录了改进和仍需纠正的附加说明。当前仓库的 CLI 可通过 `--prompt guided` 把一段[固定的复核要求](../src/explain/mode.mjs)附在原提示末尾。它适用于全部案例，提醒保持断电、核对版本和针序、限定供电域的适用范围。它不会改动本地判定，模型答复仍需逐项复核。
 
 ```sh
 node bin/boardwire.mjs explain --report evidence/ai/A06 --out out/guided/A06 --prompt guided

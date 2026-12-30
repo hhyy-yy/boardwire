@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "reportSha256": "171590c8886f6ffa05563e84ba7581983066a35017cb22b392c558a96c725cfa",
+  "promptSha256": "f7b8add10f1d17b6da9afdeefaa3758f9e2b86a387140313fb8982b834205670",
+  "promptMode": "guided",
+  "provider": "openai",
+  "model": "Codex GPT-6",
+  "via": "host",
+  "recordedAt": "2026-12-30T02:11:51.676Z",
+  "elapsedMs": null,
+  "state": "received",
+  "text": "总体冲突。4 条线中 2 条冲突、2 条通过、0 条待确认。问题在线 1 和线 4。\n线 1　J1.1 电源输出 → J2.4 地，冲突，电源输出与地错接。\n线 2　J1.2 TX 发送 → J2.2 RX 接收，通过，收发互补。\n线 3　J1.3 RX 接收 → J2.3 TX 发送，通过，收发互补。\n线 4　J1.4 地 → J2.1 电源输入，冲突，地与电源输入错接。\n未接必接端点 0 个。\n保持断电。取主板和子板实际版本的图纸，统一观察面，优先核对两端第 1、4 针，再逐针查清针序、线序及信号收发方向。\n本次仅作纸面复核，未验证实物，也不能据此确认可安全上电。\n",
+  "usage": null,
+  "returnedModel": null
+}

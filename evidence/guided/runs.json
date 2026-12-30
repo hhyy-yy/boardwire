@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "provider": "deepseek",
+      "model": "DeepSeek V4.1 Flash",
+      "caseId": "A01",
+      "sentAt": "2026-12-30T02:17:13.915Z",
+      "capturedAt": "2026-12-30T02:17:27.507Z",
+      "usageLabel": "消耗 0",
+      "reasoning": "高",
+      "replySha256": "544895898810356f29a6b40d4c1dc0c9c57d05f7bca90e923c3f587c6bbe8fa9"
+    },
+    {
+      "provider": "deepseek",
+      "model": "DeepSeek V4.1 Flash",
+      "caseId": "A02",
+      "sentAt": "2026-12-30T02:17:32.266Z",
+      "capturedAt": "2026-12-30T02:17:48.451Z",
+      "usageLabel": "消耗 0",
+      "reasoning": "高",
+      "replySha256": "74760b2624e7483c938902a20e415d768673a0f6334d00f93b59c3c0d5136b2c"
+    },
+    {
+      "provider": "deepseek",
+      "model": "DeepSeek V4.1 Flash",
+      "caseId": "A03",
+      "sentAt": "2026-12-30T02:17:53.298Z",
+      "capturedAt": "2026-12-30T02:18:04.303Z",
+      "usageLabel": "消耗 0",
+      "reasoning": "高",
+      "replySha256": "ce404991f8bc79c5545d9ef7b65e81c4bbd6d3dc5e3e7e963f7c8e5ffaccfa11"
+    },
+    {
+      "provider": "deepseek",
+      "model": "DeepSeek V4.1 Flash",
+      "caseId": "A06",
+      "sentAt": "2026-12-30T02:18:09.248Z",
+      "capturedAt": "2026-12-30T02:18:22.622Z",
+      "usageLabel": "消耗 0",
+      "reasoning": "高",
+      "replySha256": "995b23bb9592273a73e418a55a62c409b3e6cc277b44d9463ae0d6db1c8cb4bb"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen 3.8 Flash",
+      "caseId": "A01",
+      "sentAt": "2026-12-30T02:15:08.566Z",
+      "capturedAt": "2026-12-30T02:15:45.282Z",
+      "usageLabel": "消耗 0.53",
+      "reasoning": "高",
+      "replySha256": "cdd56b4fa8d75c810c8cbf6d1ce726cccbbbf1e5d6406ab51677fccdfc4cd487"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen 3.8 Flash",
+      "caseId": "A02",
+      "sentAt": "2026-12-30T02:15:49.882Z",
+      "capturedAt": "2026-12-30T02:16:10.752Z",
+      "usageLabel": "消耗 0.35",
+      "reasoning": "高",
+      "replySha256": "d60e3159f7677e39a182a2b5619af873da38536e730ace8a3505a84759179348"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen 3.8 Flash",
+      "caseId": "A03",
+      "sentAt": "2026-12-30T02:16:15.398Z",
+      "capturedAt": "2026-12-30T02:16:36.226Z",
+      "usageLabel": "消耗 0.44",
+      "reasoning": "高",
+      "replySha256": "3e86775f20d42c74aa593bbf889fd272d8e33addbcbb1ad73680b83f5395a0a0"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen 3.8 Flash",
+      "caseId": "A06",
+      "sentAt": "2026-12-30T02:16:40.982Z",
+      "capturedAt": "2026-12-30T02:16:57.021Z",
+      "usageLabel": "消耗 0.36",
+      "reasoning": "高",
+      "replySha256": "703f07c85366ad9fbaa00aafd98e40ff37dfb062c029369d6758d935cf7cf13b"
+    },
+    {
+      "provider": "glm",
+      "model": "GLM 5.3 Flash",
+      "caseId": "A01",
+      "sentAt": "2026-12-30T02:10:22.961Z",
+      "capturedAt": "2026-12-30T02:12:46.360Z",
+      "usageLabel": "消耗 1.35",
+      "reasoning": "高",
+      "replySha256": "6602110e748e4fbbf192fba49d737f2b2156a2e7c6f9ca7e0c79c9ea25750049"
+    },
+    {
+      "provider": "glm",
+      "model": "GLM 5.3 Flash",
+      "caseId": "A02",
+      "sentAt": "2026-12-30T02:12:59.109Z",
+      "capturedAt": "2026-12-30T02:13:26.854Z",
+      "usageLabel": "消耗 1.29",
+      "reasoning": "高",
+      "replySha256": "8d6db29ce3b159ea3acef94fcea17ed5ac9e1e09f0243184c8ea1c7b8306070e"
+    },
+    {
+      "provider": "glm",
+      "model": "GLM 5.3 Flash",
+      "caseId": "A03",
+      "sentAt": "2026-12-30T02:13:36.068Z",
+      "capturedAt": "2026-12-30T02:14:11.751Z",
+      "usageLabel": "消耗 1.25",
+      "reasoning": "高",
+      "replySha256": "51dbf22a9cba74187c6ad1a09648c75822df4e81e45e55595fe20928e786141c"
+    },
+    {
+      "provider": "glm",
+      "model": "GLM 5.3 Flash",
+      "caseId": "A06",
+      "sentAt": "2026-12-30T02:14:16.334Z",
+      "capturedAt": "2026-12-30T02:14:37.912Z",
+      "usageLabel": "消耗 1.01",
+      "reasoning": "高",
+      "replySha256": "747404e664a6fa8fb463fc2db1a7f3991529b7c5983205b3789b519042decdb8"
+    }
+  ]
+}

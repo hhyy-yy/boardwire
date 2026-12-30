@@ -96,13 +96,13 @@ node --test "tests/*.test.mjs"
 
 ## 可选的模型解读
 
-[OpenAI 宿主四组解读](docs/ai-real.md) · [桌面豆包三家模型的 12 条原答和逐题偏差](docs/ai-desktop.md)。用 `node tools/verify-ai.mjs` 和 `node tools/verify-desktop.mjs` 离线核对原始报告、输入与答复。
+[OpenAI 宿主原答](docs/ai-real.md) · [三家桌面模型首轮偏差](docs/ai-desktop.md) · [同题引导复测与命令](docs/ai-guided.md)。桌面豆包共 24 条，Codex 开发宿主另有 8 条。可运行 `node tools/verify-desktop.mjs` 和 `node tools/verify-desktop.mjs --guided` 离线复核两轮归档。
 
 ```sh
 node bin/boardwire.mjs explain --report out/A03 --out out/ai/A03
 ```
 
-这条命令只生成本地脱敏提示和预览记录。可以交给 Agent 宿主，或经用户明确选择后使用 API。OpenAI、DeepSeek、通义千问、智谱、文心各有可选适配器。对五条请求路径使用了模拟响应测试，实际模型验证另行记录。模型文字与判定分开保存。[操作与隐私说明](docs/ai.md)
+这条命令只生成本地脱敏提示和预览记录。可选 `--prompt guided` 追加复核要求，请另选输出目录。可以交给 Agent 宿主，或经用户明确选择后使用 API。OpenAI、DeepSeek、通义千问、智谱、文心各有可选适配器。对五条请求路径使用了模拟响应测试，实际模型验证另行记录。模型文字与判定分开保存。[操作与隐私说明](docs/ai.md)
 
 ## 能检查到哪里
 
