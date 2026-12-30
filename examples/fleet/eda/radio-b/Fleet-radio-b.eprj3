@@ -1,0 +1,82 @@
+{
+  "name": "Fleet-radio-b",
+  "content": "BoardWire | Fleet / radio-b / interface study",
+  "archive": false,
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {
+      "5896c4d986e7691e": {
+        "uuid": "5896c4d986e7691e",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "a7c9ec4eb722b839": {
+        "uuid": "a7c9ec4eb722b839",
+        "name": "Schematic1",
+        "board": "5896c4d986e7691e",
+        "source": "",
+        "version": "1798611063704",
+        "updateTime": 1798611063704
+      }
+    },
+    "sheets": {
+      "490bb8d236e70034": {
+        "uuid": "490bb8d236e70034",
+        "title": "P1",
+        "schematic_uuid": "a7c9ec4eb722b839",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798611063704",
+        "updateTime": 1798611063704
+      }
+    },
+    "pcbs": {
+      "f1b2dba8c69b3dc6": {
+        "uuid": "f1b2dba8c69b3dc6",
+        "title": "PCB1",
+        "board": "5896c4d986e7691e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798611055264",
+        "updateTime": 1798611055264
+      }
+    },
+    "panels": {
+      "f78aea6f482c95c9": {
+        "uuid": "f78aea6f482c95c9",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "4aa8ecef39653df1",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "default_sheet": "4aa8ecef39653df1"
+}

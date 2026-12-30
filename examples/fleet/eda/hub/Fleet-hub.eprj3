@@ -1,0 +1,82 @@
+{
+  "name": "Fleet-hub",
+  "content": "BoardWire | Fleet / hub / interface study",
+  "archive": false,
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {
+      "37c070761a185727": {
+        "uuid": "37c070761a185727",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "d3bc6254ccb764bc": {
+        "uuid": "d3bc6254ccb764bc",
+        "name": "Schematic1",
+        "board": "37c070761a185727",
+        "source": "",
+        "version": "1798610895636",
+        "updateTime": 1798610895636
+      }
+    },
+    "sheets": {
+      "e1380cecab3b3963": {
+        "uuid": "e1380cecab3b3963",
+        "title": "P1",
+        "schematic_uuid": "d3bc6254ccb764bc",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798610895636",
+        "updateTime": 1798610895636
+      }
+    },
+    "pcbs": {
+      "1726428f871a05a4": {
+        "uuid": "1726428f871a05a4",
+        "title": "PCB1",
+        "board": "37c070761a185727",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798610499365",
+        "updateTime": 1798610499365
+      }
+    },
+    "panels": {
+      "f97fee274f4bcdb1": {
+        "uuid": "f97fee274f4bcdb1",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "d70249c6ece59769",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "default_sheet": "d70249c6ece59769"
+}

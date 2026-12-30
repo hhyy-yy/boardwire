@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "reports": [
+    {
+      "id": "hub",
+      "started": "2026-12-30T06:14:02.391Z",
+      "finished": "2026-12-30T06:14:28.845Z",
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 34704,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "39bb9fe6ff0ab8969cac711501e4235ccd0ba25d8dd5d185f4a88cc016fe1683",
+        "projectHashAfter": "39bb9fe6ff0ab8969cac711501e4235ccd0ba25d8dd5d185f4a88cc016fe1683",
+        "projectFileCount": 5
+      },
+      "netlistSha256": "8e6aefcc86cea877c97ba6b9bde2776bf5b8f5c180acba963e69eefb7dfda08d",
+      "imageSha256": "12b5cda84a8cdd69d3f0fbfcf464873aa90365a75748b1e648a4f73accb5e062",
+      "validation": {
+        "sch/Schematic1/P1.esch2": {
+          "error": 0,
+          "warning": 0,
+          "info": 1,
+          "byCode": {
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "pcb/PCB1.epcb2": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "panel/Panel1.epan2": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "byCode": {
+            "COMPANION_MISSING": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "radio",
+      "started": "2026-12-30T06:14:29.970Z",
+      "finished": "2026-12-30T06:14:58.102Z",
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 18884,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "1640507b31b00e76798250f26619708804ded7f9316fa5495bb4d41057319fc0",
+        "projectHashAfter": "1640507b31b00e76798250f26619708804ded7f9316fa5495bb4d41057319fc0",
+        "projectFileCount": 5
+      },
+      "netlistSha256": "8c03d931b7c1b4b8b919dd773a38dd5500461a2e71fe47582d9c26d0a175cc94",
+      "imageSha256": "bcfc99f0927fbc54970afde8a4f1b5313ed6cfc6d205c8689f49aac90ae6dbf5",
+      "validation": {
+        "sch/Schematic1/P1.esch2": {
+          "error": 0,
+          "warning": 0,
+          "info": 1,
+          "byCode": {
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "pcb/PCB1.epcb2": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "panel/Panel1.epan2": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "byCode": {
+            "COMPANION_MISSING": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sensor",
+      "started": "2026-12-30T06:14:59.293Z",
+      "finished": "2026-12-30T06:15:27.170Z",
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 16063,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "f7da3341aef8c120f890303d9012612dc8390ddcff8fe7d92d739044c032b9c9",
+        "projectHashAfter": "f7da3341aef8c120f890303d9012612dc8390ddcff8fe7d92d739044c032b9c9",
+        "projectFileCount": 5
+      },
+      "netlistSha256": "6a759d0bbf8299d5fd83175adaef6cd2d18ea1a505a0e8f1ecf5f1da22093e9b",
+      "imageSha256": "7686270765cc7315c08744ea209bec692e500cddc0dd589ccd61589665f59abe",
+      "validation": {
+        "sch/Schematic1/P1.esch2": {
+          "error": 0,
+          "warning": 0,
+          "info": 1,
+          "byCode": {
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "pcb/PCB1.epcb2": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "panel/Panel1.epan2": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "byCode": {
+            "COMPANION_MISSING": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "radio-b",
+      "started": "2026-12-30T06:15:28.316Z",
+      "finished": "2026-12-30T06:15:56.009Z",
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 18884,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "22f2768d69be32ac50436c7ce87854cf8240e0dc003d0d995e2d2d7c509d9a60",
+        "projectHashAfter": "22f2768d69be32ac50436c7ce87854cf8240e0dc003d0d995e2d2d7c509d9a60",
+        "projectFileCount": 5
+      },
+      "netlistSha256": "1a7a34d0d522ee1e63b5a3aa8348a258e4fb540475e988e6bee7e7b9ec3aa98d",
+      "imageSha256": "feccf1439716d8a32db74f38cd665a1c5931eccb3239cd86df669333cf8dad35",
+      "validation": {
+        "sch/Schematic1/P1.esch2": {
+          "error": 0,
+          "warning": 0,
+          "info": 1,
+          "byCode": {
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "pcb/PCB1.epcb2": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "panel/Panel1.epan2": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "byCode": {
+            "COMPANION_MISSING": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sensor-b",
+      "started": "2026-12-30T06:17:10.028Z",
+      "finished": "2026-12-30T06:17:37.120Z",
+      "meta": {
+        "board": "Board1",
+        "schematic": "Schematic1",
+        "page": "P1",
+        "editorVersion": "4.1.140",
+        "netlistBytes": 16063,
+        "clientVersion": "4.1.140.8cc86230",
+        "mode": "OFFLINE",
+        "closed": true,
+        "projectHashBefore": "b09037d85d64a46d7b42cd5512ccc295810dcd05a8c243053f5eb3f0792eaf85",
+        "projectHashAfter": "b09037d85d64a46d7b42cd5512ccc295810dcd05a8c243053f5eb3f0792eaf85",
+        "projectFileCount": 5
+      },
+      "netlistSha256": "5e49173b2a14f3f6472a17933847553178df9607cb0a100ab6e88b50d59a65b2",
+      "imageSha256": "e6dbe56c84cdfc4d69ed85f5d5303565a8b616a5b46578150b35b7e49f640eaa",
+      "validation": {
+        "sch/Schematic1/P1.esch2": {
+          "error": 0,
+          "warning": 0,
+          "info": 1,
+          "byCode": {
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "pcb/PCB1.epcb2": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "panel/Panel1.epan2": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "byCode": {
+            "COMPANION_MISSING": 1
+          }
+        }
+      }
+    }
+  ]
+}

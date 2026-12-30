@@ -1,0 +1,454 @@
+{
+    "version": "2.0.0",
+    "projectId": "76cc54dda3704a15608a88c195c5ad59f890cce4f4b4f5ae7d1c080d61014335",
+    "components": {
+        "gge1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ac956744ab2463d9",
+                "PCB Layer": "Default",
+                "Symbol": "cea7e7f76401d61e",
+                "Designator": "J104",
+                "Footprint": "7820e194083765d1",
+                "Supplier": "LCSC",
+                "Supplier Part": "C2718488",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1*4P母",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I2",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "415.7472,98.425,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-F-LI-1X4P",
+                "3D Model": "57daaad411c24bd7bd5d06edf5c4d16b",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge1",
+                "DeviceName": "HDR-F_2.54_1x4P",
+                "FootprintName": "HDR-TH_4P-P2.54-V-F"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VDD_ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "ENV_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "ENV_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        },
+        "gge2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "48e3b3f1805f4e05",
+                "Footprint": "4efba93ed67e6abc",
+                "PCB Layer": "Default",
+                "Symbol": "b50fceb314d8b71a",
+                "Designator": "J4",
+                "Channel ID": "$1I3",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "399.999,104.7242,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-M-LI-1X4P",
+                "3D Model": "112f4d05e8d64e99ab9a333894bea4f9",
+                "Supplier Footprint": "插件",
+                "Supplier Part": "C492403",
+                "Unique ID": "gge2",
+                "DeviceName": "HDR-M_2.54_1x4P",
+                "FootprintName": "HDR-TH_4P-P2.54-V-M"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VDD_ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "ENV_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "ENV_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        },
+        "gge3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "5dcab35c014153b1",
+                "Footprint": "e69e58d52ba3dde6",
+                "PCB Layer": "Default",
+                "Symbol": "2eb99970ecd4a202",
+                "Designator": "U1",
+                "Channel ID": "$1I4",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "传感器类型:Humidity, Temperature;输出类型:I²C;温度范围:-;湿度范围:0 ~ 100% RH;精度:±3% RH;",
+                "Name": "={Manufacturer Part}",
+                "Operating Temperature": "-40°C ~ 125°C",
+                "Voltage-Supply": "2.1 V ~ 3.6 V",
+                "Accuracy": "±3% RH",
+                "Response Time": "8s",
+                "Humidity Range": "0 ~ 100% RH",
+                "Temperature Range": "-",
+                "Output Type": "I²C",
+                "Sensor Type": "Humidity, Temperature",
+                "3D Model Transform": "118.1,117.3,0,270,0,0,0,0,0",
+                "3D Model Title": "DFN-6_L3.0-W3.0-H1.0-P0.95",
+                "3D Model": "52f2b115daa640e29d29785a6ef4542a",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20151012/1457707445424.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "DFN-6",
+                "Manufacturer Part": "SHT20",
+                "Manufacturer": "Sensirion(瑞士盛思锐)",
+                "Supplier Part": "C53865",
+                "LCSC Part Name": "SHT20",
+                "Unique ID": "gge3",
+                "DeviceName": "SHT20",
+                "FootprintName": "DFN-6_L3.0-W3.0-P0.95-TR-EP"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "SDA",
+                    "number": "1",
+                    "net": "ENV_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "VSS",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "NC",
+                    "number": "3",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "NC",
+                    "number": "4",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "VDD",
+                    "number": "5",
+                    "net": "VDD_ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "SCL",
+                    "number": "6",
+                    "net": "ENV_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "ep",
+                    "number": "7",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                }
+            }
+        },
+        "gge4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "4b98ceaae43fa889",
+                "Footprint": "236dbbdb4afe3f9d",
+                "PCB Layer": "Default",
+                "Symbol": "260bbb853faed5a6",
+                "Designator": "C1",
+                "Channel ID": "$1I5",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:100nF;精度:±10%;额定电压:50V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "50V",
+                "Tolerance": "±10%",
+                "Value": "100nF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170116/1484561234239.pdf",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "CC0603KRX7R9BB104",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C14663",
+                "LCSC Part Name": "100nF ±10% 50V",
+                "Unique ID": "gge4",
+                "DeviceName": "CC0603KRX7R9BB104",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VDD_ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "93fe081534862dbc",
+                "Footprint": "236dbbdb4afe3f9d",
+                "PCB Layer": "Default",
+                "Symbol": "3181752c3700b5f3",
+                "Designator": "C2",
+                "Channel ID": "$1I6",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:1uF;精度:±10%;额定电压:16V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "16V",
+                "Tolerance": "±10%",
+                "Value": "1uF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170923/C93816_1506149576922988995.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603B105K160NT",
+                "Manufacturer": "FH(风华)",
+                "Supplier Part": "C93816",
+                "LCSC Part Name": "1uF ±10% 16V",
+                "Unique ID": "gge5",
+                "DeviceName": "0603B105K160NT",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VDD_ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "VDD_ENV": {
+                "net": "VDD_ENV",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "ENV_SCL": {
+                "net": "ENV_SCL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "ENV_SDA": {
+                "net": "ENV_SDA",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N9": {
+                "net": "$1N9",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N10": {
+                "net": "$1N10",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}

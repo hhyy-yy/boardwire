@@ -1,0 +1,952 @@
+{
+    "version": "2.0.0",
+    "projectId": "d4ad7c3d9a4d29b4a4f5334cc3cb754bc0f542dfe77b428baa77e43f27f008d5",
+    "components": {
+        "gge1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "2e375d69e75238c7",
+                "PCB Layer": "Default",
+                "Symbol": "192310925133f156",
+                "Designator": "J101",
+                "Footprint": "414c9240f5c15266",
+                "Supplier": "LCSC",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1*6P母",
+                "Supplier Part": "C40877",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I2",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "619.684,94.488,0,0,0,0,0,0,-125.984",
+                "3D Model Title": "HDR-TH_6P-P2.54-V-F",
+                "3D Model": "0f5bcf94dcda47d085f24cdca1696fe9",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge1",
+                "DeviceName": "HDR-F_2.54_1x6P",
+                "FootprintName": "HDR-TH_6P-P2.54-V-F"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "CPU_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "CPU_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "CPU_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "CPU_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                }
+            }
+        },
+        "gge2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "a6540f06fa51130d",
+                "PCB Layer": "Default",
+                "Symbol": "415cd2940354df08",
+                "Designator": "J1",
+                "Footprint": "4a3c38dffbe54083",
+                "Supplier": "LCSC",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1x6P直针",
+                "Supplier Part": "C37208",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I3",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "599.999,100,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR2.54-M-LI-1X6P",
+                "3D Model": "60739dffc9b04830a286435b0fefbd4a",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge2",
+                "DeviceName": "HDR-M_2.54_1x6P",
+                "FootprintName": "HDR-TH_6P-P2.54-V-M-1"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "HUB_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "HUB_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "HUB_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "HUB_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                }
+            }
+        },
+        "gge3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ca0795de6e7d4fc5",
+                "PCB Layer": "Default",
+                "Symbol": "cc999d75f6ef2699",
+                "Designator": "J102",
+                "Footprint": "f999294aed53128b",
+                "Supplier": "LCSC",
+                "Supplier Part": "C2718488",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1*4P母",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I4",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "415.7472,98.425,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-F-LI-1X4P",
+                "3D Model": "57daaad411c24bd7bd5d06edf5c4d16b",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge3",
+                "DeviceName": "HDR-F_2.54_1x4P",
+                "FootprintName": "HDR-TH_4P-P2.54-V-F"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "I2C_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "I2C_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        },
+        "gge4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "a1d9038dfda9c71d",
+                "Footprint": "bbd5ca0721a3c748",
+                "PCB Layer": "Default",
+                "Symbol": "4df9c1e383063378",
+                "Designator": "J2",
+                "Channel ID": "$1I5",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "399.999,104.7242,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR-TH_4P-P2.54-M-LI-1X4P",
+                "3D Model": "112f4d05e8d64e99ab9a333894bea4f9",
+                "Supplier Footprint": "插件",
+                "Supplier Part": "C492403",
+                "Unique ID": "gge4",
+                "DeviceName": "HDR-M_2.54_1x4P",
+                "FootprintName": "HDR-TH_4P-P2.54-V-M"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "I2C_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "I2C_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                }
+            }
+        },
+        "gge5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "618d12f2d7e2dc51",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "59fdd78ee6198e99",
+                "Designator": "R1",
+                "Channel ID": "$1I6",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "电阻类型:厚膜电阻;阻值:33Ω;精度:±5%;功率:100mW;温度系数:±100ppm/℃;最大工作电压:75V;工作温度范围:-55℃~+155℃;",
+                "Name": "={Value}",
+                "Operating Temperature Range": "-55℃~+155℃",
+                "Overload Voltage (Max)": "75V",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±5%",
+                "Value": "33Ω",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170704/1499151277197.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RC0603JR-0733RL",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C108407",
+                "LCSC Part Name": "33Ω ±5% 100mW",
+                "Unique ID": "gge5",
+                "DeviceName": "RC0603JR-0733RL",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "CPU_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "HUB_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge6": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "618d12f2d7e2dc51",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "59fdd78ee6198e99",
+                "Designator": "R2",
+                "Channel ID": "$1I7",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "电阻类型:厚膜电阻;阻值:33Ω;精度:±5%;功率:100mW;温度系数:±100ppm/℃;最大工作电压:75V;工作温度范围:-55℃~+155℃;",
+                "Name": "={Value}",
+                "Operating Temperature Range": "-55℃~+155℃",
+                "Overload Voltage (Max)": "75V",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±5%",
+                "Value": "33Ω",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170704/1499151277197.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RC0603JR-0733RL",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C108407",
+                "LCSC Part Name": "33Ω ±5% 100mW",
+                "Unique ID": "gge6",
+                "DeviceName": "RC0603JR-0733RL",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "CPU_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "HUB_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge7": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "618d12f2d7e2dc51",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "59fdd78ee6198e99",
+                "Designator": "R3",
+                "Channel ID": "$1I8",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "电阻类型:厚膜电阻;阻值:33Ω;精度:±5%;功率:100mW;温度系数:±100ppm/℃;最大工作电压:75V;工作温度范围:-55℃~+155℃;",
+                "Name": "={Value}",
+                "Operating Temperature Range": "-55℃~+155℃",
+                "Overload Voltage (Max)": "75V",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±5%",
+                "Value": "33Ω",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170704/1499151277197.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RC0603JR-0733RL",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C108407",
+                "LCSC Part Name": "33Ω ±5% 100mW",
+                "Unique ID": "gge7",
+                "DeviceName": "RC0603JR-0733RL",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "CPU_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "HUB_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge8": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "618d12f2d7e2dc51",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "59fdd78ee6198e99",
+                "Designator": "R4",
+                "Channel ID": "$1I9",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "电阻类型:厚膜电阻;阻值:33Ω;精度:±5%;功率:100mW;温度系数:±100ppm/℃;最大工作电压:75V;工作温度范围:-55℃~+155℃;",
+                "Name": "={Value}",
+                "Operating Temperature Range": "-55℃~+155℃",
+                "Overload Voltage (Max)": "75V",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±5%",
+                "Value": "33Ω",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170704/1499151277197.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RC0603JR-0733RL",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C108407",
+                "LCSC Part Name": "33Ω ±5% 100mW",
+                "Unique ID": "gge8",
+                "DeviceName": "RC0603JR-0733RL",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "CPU_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "HUB_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge9": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "56b3eda22703f754",
+                "Footprint": "349582eacc8c791e",
+                "PCB Layer": "Default",
+                "Symbol": "8bed125acb99dd29",
+                "Designator": "C1",
+                "Channel ID": "$1I10",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:100nF;精度:±10%;额定电压:50V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "50V",
+                "Tolerance": "±10%",
+                "Value": "100nF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170116/1484561234239.pdf",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "CC0603KRX7R9BB104",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C14663",
+                "LCSC Part Name": "100nF ±10% 50V",
+                "Unique ID": "gge9",
+                "DeviceName": "CC0603KRX7R9BB104",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge10": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "98b242029f37d3ad",
+                "Footprint": "349582eacc8c791e",
+                "PCB Layer": "Default",
+                "Symbol": "672ae11b4b0ce8dd",
+                "Designator": "C2",
+                "Channel ID": "$1I11",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:1uF;精度:±10%;额定电压:16V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "16V",
+                "Tolerance": "±10%",
+                "Value": "1uF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170923/C93816_1506149576922988995.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603B105K160NT",
+                "Manufacturer": "FH(风华)",
+                "Supplier Part": "C93816",
+                "LCSC Part Name": "1uF ±10% 16V",
+                "Unique ID": "gge10",
+                "DeviceName": "0603B105K160NT",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge11": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "7455ddccd1bf50d4",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "cd55bde7d9b06b3e",
+                "Designator": "R5",
+                "Channel ID": "$1I12",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "阻值:4.7kΩ;精度:±1%;功率:100mW;",
+                "Name": "={Value}",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±1%",
+                "Value": "4.7kΩ",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20190115/C269713_06B12CBF45628C37C65359B185ED7F9D.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RMC 0603 4K7 F N",
+                "Manufacturer": "Tyohm(幸亚电阻)",
+                "Supplier Part": "C269713",
+                "LCSC Part Name": "4.7kΩ ±1% 100mW",
+                "Unique ID": "gge11",
+                "DeviceName": "RMC 0603 4K7 F N",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "I2C_SCL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge12": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "7455ddccd1bf50d4",
+                "Footprint": "1d9025f2987f9cc3",
+                "PCB Layer": "Default",
+                "Symbol": "cd55bde7d9b06b3e",
+                "Designator": "R6",
+                "Channel ID": "$1I13",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "阻值:4.7kΩ;精度:±1%;功率:100mW;",
+                "Name": "={Value}",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±1%",
+                "Value": "4.7kΩ",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20190115/C269713_06B12CBF45628C37C65359B185ED7F9D.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "RMC 0603 4K7 F N",
+                "Manufacturer": "Tyohm(幸亚电阻)",
+                "Supplier Part": "C269713",
+                "LCSC Part Name": "4.7kΩ ±1% 100mW",
+                "Unique ID": "gge12",
+                "DeviceName": "RMC 0603 4K7 F N",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "I2C_SDA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "CPU_TX": {
+                "net": "CPU_TX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "HUB_TX": {
+                "net": "HUB_TX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CPU_RX": {
+                "net": "CPU_RX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "HUB_RX": {
+                "net": "HUB_RX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CPU_RTS": {
+                "net": "CPU_RTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "HUB_RTS": {
+                "net": "HUB_RTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CPU_CTS": {
+                "net": "CPU_CTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "HUB_CTS": {
+                "net": "HUB_CTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+3V3": {
+                "net": "+3V3",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N25": {
+                "net": "$1N25",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N26": {
+                "net": "$1N26",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "I2C_SCL": {
+                "net": "I2C_SCL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "I2C_SDA": {
+                "net": "I2C_SDA",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N31": {
+                "net": "$1N31",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}

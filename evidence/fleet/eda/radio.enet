@@ -1,0 +1,528 @@
+{
+    "version": "2.0.0",
+    "projectId": "35f61f15d4bfeef7589d7f2949c36924a8b6f3d9a97d72b12025bd839c2fb594",
+    "components": {
+        "gge1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "b5070a8b0b54328d",
+                "PCB Layer": "Default",
+                "Symbol": "bc170597bdccbb71",
+                "Designator": "J103",
+                "Footprint": "a4021c86467b693a",
+                "Supplier": "LCSC",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1*6P母",
+                "Supplier Part": "C40877",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I2",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "619.684,94.488,0,0,0,0,0,0,-125.984",
+                "3D Model Title": "HDR-TH_6P-P2.54-V-F",
+                "3D Model": "0f5bcf94dcda47d085f24cdca1696fe9",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge1",
+                "DeviceName": "HDR-F_2.54_1x6P",
+                "FootprintName": "HDR-TH_6P-P2.54-V-F"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC_RADIO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "RADIO_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "RADIO_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "RADIO_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "RADIO_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                }
+            }
+        },
+        "gge2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "300d4774ac909946",
+                "PCB Layer": "Default",
+                "Symbol": "1eae5cc69354974d",
+                "Designator": "J3",
+                "Footprint": "34fd52e7765eda5f",
+                "Supplier": "LCSC",
+                "Manufacturer": "BOOMELE(博穆精密)",
+                "Manufacturer Part": "2.54-1x6P直针",
+                "Supplier Part": "C37208",
+                "JLCPCB Part Class": "Extended Part",
+                "Channel ID": "$1I3",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "",
+                "3D Model Transform": "599.999,100,0,0,0,0,0,0,-118.11",
+                "3D Model Title": "HDR2.54-M-LI-1X6P",
+                "3D Model": "60739dffc9b04830a286435b0fefbd4a",
+                "Supplier Footprint": "插件",
+                "Unique ID": "gge2",
+                "DeviceName": "HDR-M_2.54_1x6P",
+                "FootprintName": "HDR-TH_6P-P2.54-V-M-1"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC_RADIO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "RADIO_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "RADIO_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "RADIO_CTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "RADIO_RTS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                }
+            }
+        },
+        "gge3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "d67b8b4a66a22a85",
+                "Footprint": "2a97803661d08318",
+                "PCB Layer": "Default",
+                "Symbol": "cb832b29a6ede41f",
+                "Designator": "C1",
+                "Channel ID": "$1I4",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:100nF;精度:±10%;额定电压:50V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "50V",
+                "Tolerance": "±10%",
+                "Value": "100nF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170116/1484561234239.pdf",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "CC0603KRX7R9BB104",
+                "Manufacturer": "YAGEO(国巨)",
+                "Supplier Part": "C14663",
+                "LCSC Part Name": "100nF ±10% 50V",
+                "Unique ID": "gge3",
+                "DeviceName": "CC0603KRX7R9BB104",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC_RADIO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bca95f52bd06b50f",
+                "Footprint": "2a97803661d08318",
+                "PCB Layer": "Default",
+                "Symbol": "fbb3927f1d60db5e",
+                "Designator": "C2",
+                "Channel ID": "$1I5",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "容值:1uF;精度:±10%;额定电压:16V;材质(温度系数):X7R;",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rated": "16V",
+                "Tolerance": "±10%",
+                "Value": "1uF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170923/C93816_1506149576922988995.pdf",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603B105K160NT",
+                "Manufacturer": "FH(风华)",
+                "Supplier Part": "C93816",
+                "LCSC Part Name": "1uF ±10% 16V",
+                "Unique ID": "gge4",
+                "DeviceName": "0603B105K160NT",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC_RADIO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "1aa099cc229cc115",
+                "Footprint": "aa9f548313487959",
+                "PCB Layer": "Default",
+                "Symbol": "d0da2e972cee0f46",
+                "Designator": "R1",
+                "Channel ID": "$1I6",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Manufacturer Part}",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "R0603_L1.6-W0.8-H0.8",
+                "3D Model": "3281a289d46d4bb1877be1eabd090e13",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170920/C21190_1505887441885980538.pdf",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603WAF1001T5E",
+                "Manufacturer": "UNI-ROYAL(厚声)",
+                "Supplier Part": "C21190",
+                "LCSC Part Name": "1KΩ(1001) ±1% 编带",
+                "Unique ID": "gge5",
+                "DeviceName": "0603WAF1001T5E",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VCC_RADIO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "LED_ANODE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge6": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "fdabb3328a97a0d1",
+                "Footprint": "c3f41c1946e99450",
+                "PCB Layer": "Default",
+                "Symbol": "590d263aea172d70",
+                "Designator": "D1",
+                "Channel ID": "$1I7",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "发光颜色:红灯;二极管配置:-;透镜颜色:-;主波长:-;峰值波长:-;色温:-;光通量(25℃时):-;测试电流:-;正向电压(VF):-;发光强度:-;功率:-;发光角度:-;安装方式:-;工作温度:-40℃~+85℃;",
+                "Name": "={Manufacturer Part}",
+                "Operating Temperature": "-40℃~+85℃",
+                "Mounting Sytle": "-",
+                "Viewing Angle": "-",
+                "Power Dissipation": "-",
+                "Luminous Intensity": "-",
+                "Forward Voltage (VF)": "-",
+                "Forward Current": "-",
+                "Luminous Flux (@25℃)": "-",
+                "Color Temperature": "-",
+                "Peak Wavelength": "-",
+                "Dominant Wavelength": "-",
+                "Lens Color": "-",
+                "Diode Configuration": "-",
+                "Emitted Color": "红灯",
+                "3D Model Transform": "63.7794,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "LED0603-R-RD",
+                "3D Model": "eca76de2c48042b48052f5876bb6c831",
+                "Supplier": "LCSC",
+                "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20160616/1466072038404.pdf",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "KT-0603R",
+                "Manufacturer": "KENTO",
+                "Supplier Part": "C2286",
+                "LCSC Part Name": "红灯",
+                "Unique ID": "gge6",
+                "DeviceName": "KT-0603R",
+                "FootprintName": "LED0603-R-RD"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "A",
+                    "number": "1",
+                    "net": "LED_ANODE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "K",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "VCC_RADIO": {
+                "net": "VCC_RADIO",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RADIO_RX": {
+                "net": "RADIO_RX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RADIO_TX": {
+                "net": "RADIO_TX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RADIO_CTS": {
+                "net": "RADIO_CTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RADIO_RTS": {
+                "net": "RADIO_RTS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N11": {
+                "net": "$1N11",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "$1N12": {
+                "net": "$1N12",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "LED_ANODE": {
+                "net": "LED_ANODE",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}
