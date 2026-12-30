@@ -1,10 +1,78 @@
-# 板间对线 · BoardWire
+# 板间对线 · BoardWire 2.0
 
-**子板改了两个针脚，仓库里的旧线束还能用吗？**
+**两块外设换了版，插座针数没变。原来的线束还能用吗？**
 
-BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接器的实际网络，按你提供的线序、必接针和信号角色逐线检查。每条结论都能追溯到位号、针号、网络和规则。可离线复跑，也可单独请模型解释报告。
+[直接试用](https://boardwire-lab.sizedspark32.chatgpt.site/)　·　[看实机演示 · 2 分 06 秒](https://boardwire-lab.sizedspark32.chatgpt.site/demo.html)　·　[下载离线包](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-2.0.0.zip)　·　[按步骤复现](docs/judge-walkthrough.md)　·　[测试与证据](docs/verification-v2.md)
 
 #嘉立创EDA AI生态热身赛
+
+板间对线从嘉立创 EDA 专业版读取已保存的连接器针脚和网络，结合设计者确认的信号角色、电压域和线序，找出错接、漏接和需要再查图的线。固定主控端与锁定线后，工具会计算最少要移动几个外设端子，并把候选放回其他版次逐一复检。
+
+**先试一次。** 打开[三板换版示例](https://boardwire-lab.sizedspark32.chatgpt.site/#change)，点 H1 和 H2 查看四条冲突。点「预览改线」→「应用到副本并复检」，十根线重新匹配。撤销后点「版本复检」，观察同一套候选为什么在两块旧板上又错了四根。
+
+[![实际工作台显示 3 块板、2 条线束、4 处冲突，右侧列出四个需要移动的端子](docs/images/fleet-change.png)](https://boardwire-lab.sizedspark32.chatgpt.site/#change)
+
+## 一条线为什么会接错
+
+通信板内部模块座 J103.2 在 A、B 两版始终是接收端。但它通向的外部插座从 J3.2 移到了 J3.3。旧线束把主控板的发送信号送到 J3.2，恰好变成发送接发送。环境板也把时钟和数据换了位置。[沿原理图追线](docs/field-guide.md) · [五份嘉立创 EDA 工程](docs/fleet-eda.md) · [实机复检报告](evidence/fleet/live-change.json)
+
+| 通信板 / 环境板 | 旧线束 | 按 B / B 的方案改线 |
+| --- | --- | --- |
+| A / A | 10 条匹配 | 4 处冲突 |
+| B / A 或 A / B | 各 2 处冲突 | 各 2 处冲突 |
+| B / B | 4 处冲突 | 10 条匹配 |
+
+H1、H2 各交换外设端的第 2 和第 3 针，当前版总共改四个右端。要同时满足四种板卡组合，主控发送线既要去 J3.2 又要去 J3.3。这批接法没有通用解。
+
+[六针合成案例](https://boardwire-lab.sizedspark32.chatgpt.site/#common)则有通用解。只管当前版，改两针就够。对照版把两个输入接在同一网上，原方案会把两路输出连在一起。兼容两版最少改四针，有并列解，需要核对后再选择。[看六种排法的逐项对照](docs/common-explained.md)
+
+<details>
+<summary>查看版本矩阵和其他可操作的案例</summary>
+
+![六针案例中当前版候选在改版后有三条待确认，通用方案在两版都匹配](docs/images/fleet-common.png)
+
+| 打开案例 | 可以尝试的操作 |
+| --- | --- |
+| [初版整机](https://boardwire-lab.sizedspark32.chatgpt.site/#initial) / [只换通信板](https://boardwire-lab.sizedspark32.chatgpt.site/#mixed) | 对比同号直连的线序，找出受换版影响的两条串口线 |
+| [端子锁定](https://boardwire-lab.sizedspark32.chatgpt.site/#locked) | 锁住必须改接的 H1 第 2 线时，当前约束下无解。解除锁定后再看方案 |
+| [电压域不一致](https://boardwire-lab.sizedspark32.chatgpt.site/#voltage) | 区分已声明的域冲突与仍需复核的关联线 |
+| [角色待核对](https://boardwire-lab.sizedspark32.chatgpt.site/#unknown) | 回放一次匿名角色建议，逐项确认前仍保留三项待核对 |
+| [缺少一根线](https://boardwire-lab.sizedspark32.chatgpt.site/#missing) | 抽掉一根必接线后，分别找到两端的漏接针 |
+| [跨线束共网](https://boardwire-lab.sizedspark32.chatgpt.site/#shared) | 沿另一条线束找到接到同一网的两路电源输出 |
+
+除六针合成案例外，另外八例使用五份工程的归档网表。锁定、电压域、缺线、角色和多源条件通过更改示例声明或装配关系来演示。没有对应的实物测量。
+
+</details>
+
+## AI 在哪里参与
+
+- **核对角色。** 在[角色待核对](https://boardwire-lab.sizedspark32.chatgpt.site/#unknown)中点「AI 辅助」→「载入原答」→「校验并列出建议」。这份 [Codex 开发宿主原答](docs/studio-reply.md)只供回放。先保留三项待确认，逐条对照本板原图后，匹配数从 7 变为 8、9、10。也能使用本地建议，或自己预览匿名提示并导入新答复。
+- **解释检查结果。** 双板版保留[四个来源的两轮原答](docs/ai-guided.md)，包括出错的供电域解释。新版另有[三组匿名角色题](docs/roles-evidence.md)。这些小样本有开发上下文，不能替代独立盲测或厂商 API 联调。
+- **判定和求解在本地完成。** [五家 API 接口](docs/roles.md)有离线模拟测试。工作台不自动发网表或模型请求。CLI 联网调用由操作者另行配置。模型不能代填电压域、批准线序或写回 EDA 工程。
+
+## 使用自己的工程
+
+解压[离线包](downloads/BoardWire-2.0.0.zip)后双击 `BoardWire-2.html`，无须安装依赖或提供密钥。点「导入」选择原生 `.enet` 网表，逐板挑选连接器，再添加线束。按本板设计确认角色、名义电压域和功能组。关闭前请导出工作区 JSON，通断记录另存。网页支持当前版和通用版的打印复核单。
+
+运行核心 CLI 与 Node 测试需要 Node.js 22.13 或更高版本。下列命令在仓库根目录分别执行。
+
+~~~sh
+node bin/boardwire.mjs fleet demo initial
+node bin/boardwire.mjs fleet demo change --out out/changed
+node bin/boardwire.mjs fleet check out/changed/candidate.json --alternatives out/changed/alternatives.json
+~~~
+
+预期退出码依次是 `0、1、0`。第二步检出了原线序冲突，因此退出 1。最后一步检查改线副本，当前版匹配，对照版仍有失配。`--out` 只接受尚不存在的新目录。已安装专业版并启用 CLI 时，可用 `node bin/boardwire.mjs fleet demo change --live` 从五份工程副本重新导出。
+
+[命令行接入](docs/fleet-cli.md) · [整机判定](docs/fleet-check.md) · [最少改针的限制](docs/planner.md) · [通断表填写方法](docs/continuity.md) · [千线基准](docs/fleet-bench.md) · [演示及字幕](docs/video-v2.md)
+
+**复核范围。** 仅在同一线束已占用的右端位置内重排，左端与锁定线保持不变。遇到缺失声明、找不到可行解或搜索超限时，先查看具体原因。实际连接器观察面、额定值、通断和上电条件需要另行验证。这里的实机验证指 EDA 客户端和软件操作，视频里的断路是模拟记录。
+
+---
+
+## 原始立项与双板工作台 1.0
+
+下面保留双板验收方法、历史模型记录和旧版入口。双板使用 `schema: 1`，多板使用 `schema: 2`，两种工作区请分别打开。
 
 **看演示**　[打开或下载视频 · 2 分钟](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/docs/BoardWire-demo.mp4) · [分段操作和视频简介](docs/video.md) · [同一子板改版实录 · 0 → 2 → 0](docs/revision.md)
 
@@ -16,7 +84,7 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 ![板间对线工作台中，第 2 线两端都是发送，第 3 线两端都是接收](docs/images/workbench.png)
 
-## 先看一次真实改版
+### 先看一次真实改版
 
 主控板 J1 不变。传感器板改版后，J2 的 2、3 脚网络换位。两块板仍用四针接口，原直连线的两条信号却已不匹配。
 
@@ -29,7 +97,7 @@ BoardWire 用嘉立创 EDA 专业版 CLI 从两份已保存的工程读取连接
 
 查看原理图导出图页　[主控板](docs/images/host.png) · [子板初版](docs/images/sensor-a.png) · [子板改版](docs/images/sensor-b.png) · [子板恢复](docs/images/sensor-restored.png) · [两版并排复核](docs/workbench.md#把两版子板放在一起看)
 
-## 安装与复现
+### 安装与复现
 
 下载仓库 ZIP 并解压，或用 Git 克隆。命令行需要 [Node.js](https://nodejs.org/) 22.13 或更高版本，无第三方运行依赖，无需 npm 安装或模型密钥。下列命令在解压后的仓库根目录执行。
 
@@ -49,11 +117,11 @@ node bin/boardwire.mjs demo A08 --out out/A08
 
 打开各自目录的 `report.html`，点击线条、判定数量或表格行查看依据。A01 四线通过，A03 两线冲突。A08 保留改版子板，改用另一份线序声明后四条通过。三份 `report.json` 可供脚本复核。试换候选会完整重算，仅供比较，不会改动纸面配置、工程或实物。
 
-### 在同一张原理图里验证换版
+#### 在同一张原理图里验证换版
 
 运行 `node tools/revision-demo.mjs --live`，程序在**同一个初版子板临时副本**中交换 J2 的两个网络，再恢复原接法。主板和线序保持不变。实机三次读回的冲突数为 **0 → 2 → 0**。已保存四份原生网表、图页和三次逐线结果。没有 EDA 时可用 `node tools/verify-revision.mjs` 核对存档。[实录与复现步骤](docs/revision.md)
 
-### 从工程实时读取
+#### 从工程实时读取
 
 安装并打开嘉立创 EDA 专业版，先保存原理图。已在 Windows 的专业版 4.1.140.8cc86230 上实测。使用 `--live` 时，每次都通过 CLI 打开独立的离线副本，检查图页和会话，取得原生网表，再核对源文件摘要。不会切换客户端的全局模式。首次运行和路径设置见[工程接入](docs/eda.md)。
 
@@ -63,7 +131,7 @@ node bin/boardwire.mjs demo A03 --live --out out/live-A03
 node tools/verify.mjs --live
 ```
 
-### 检查自己的线束
+#### 检查自己的线束
 
 先用 `inspect` 确认位号与针脚，再用 `init` 生成配置。默认不假定同号直连，未声明的角色保持未知。以下示例可用仓库文件直接运行。更换工程时按[配置教程](docs/configuration.md)核实角色、供电域和观察面。
 
@@ -72,7 +140,7 @@ node bin/boardwire.mjs inspect examples/netlists/host.enet --ref J1
 node bin/boardwire.mjs check --left examples/netlists/host.enet --right examples/netlists/sensor-b.enet --config examples/config/straight.json --out out/my-check
 ```
 
-## 八项验收
+### 八项验收
 
 | 编号 | 改变的输入 | 应见结果 | 退出码 |
 | --- | --- | --- | --- |
@@ -96,7 +164,7 @@ node --test "tests/*.test.mjs"
 
 [立项目标](docs/goals.md) · [两轮实测与耗时](docs/acceptance.md) · [右板导出失败与恢复](docs/acceptance.md#右板导出失败与恢复) · [原生网表与规则](docs/netlist.md) · [数据接口](docs/interface.md) · [独立核查](docs/qa-review.md)
 
-## 可选的模型解读
+### 可选的模型解读
 
 [OpenAI 宿主原答](docs/ai-real.md) · [三家桌面模型首轮偏差](docs/ai-desktop.md) · [同题引导复测与命令](docs/ai-guided.md)。桌面豆包共 24 条，Codex 开发宿主另有 8 条。可运行 `node tools/verify-desktop.mjs` 和 `node tools/verify-desktop.mjs --guided` 离线复核两轮归档。
 
@@ -106,7 +174,7 @@ node bin/boardwire.mjs explain --report out/A03 --out out/ai/A03
 
 这条命令只生成本地脱敏提示和预览记录。可选 `--prompt guided` 追加复核要求，请另选输出目录。可以交给 Agent 宿主，或经用户明确选择后使用 API。OpenAI、DeepSeek、通义千问、智谱、文心各有可选适配器。对五条请求路径使用了模拟响应测试，实际模型验证另行记录。模型文字与判定分开保存。[操作与隐私说明](docs/ai.md)
 
-## 能检查到哪里
+### 能检查到哪里
 
 - 适用于两个独立工程、每端一个连接器、一对一线束。工程模式当前要求每份工程一块板、一个原理图、一张图页。离线模式读取 JLCEDA 原生 2.0.0 网表。
 - 角色覆盖供电输出、供电输入、地、TX、RX 和未知。角色和线序由使用者依据设计声明。工具不会根据网名猜出电压、方向或实物导通关系。
