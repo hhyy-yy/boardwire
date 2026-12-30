@@ -16,6 +16,7 @@ const usage = `板间对线  BoardWire ${version}
   inspect FILE [--ref J1] [--json]       列位号及针数，或查看一个连接器
   init --left FILE --right FILE --left-ref J1 --right-ref J2
        --config NEW.json [--same-pins]   生成待填写草稿，无默认电气角色
+  fleet --help                           整机复检、跨版规划与端子复核单
   roles --help                           多板角色建议、匿名预览与模型答复导入
   explain --help                         脱敏预览、宿主记录或自选服务
 
@@ -70,6 +71,7 @@ async function inspect(file, opts) {
 
 async function run(args) {
   const command = args.shift();
+  if (command === 'fleet') return (await import('../src/fleet/cli.mjs')).runFleet(args);
   if (command === 'roles') return (await import('../src/fleet/roles-cli.mjs')).runRoles(args);
   if (command === 'explain') return (await import('../src/explain.mjs')).runExplain(args);
   if (command === '--version' || command === '-v') { console.log(version); return 0; }
