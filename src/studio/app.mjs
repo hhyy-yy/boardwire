@@ -4,7 +4,7 @@ import {extractBoard,availablePorts,straightHarness,connectorAt,swapTarget,editN
 import {reviseBoard} from '../fleet/matrix.mjs';
 import {validateFleet} from '../fleet/engine.mjs';
 import {measurementTemplate,checkMeasurements} from '../fleet/continuity.mjs';
-import {confirmRole,parseRoleReply,suggestRoles} from '../fleet/roles.mjs';
+import {confirmRole,parseRoleReply,suggestRoles,rolePrompt} from '../fleet/roles.mjs';
 import {sheet} from '../fleet/sheet.mjs';
 import {designText} from '../fleet/storage.mjs';
 import {btn} from './ui.mjs';
@@ -164,11 +164,14 @@ export function start(cases) {
     const next=useTip ? confirmRole(f,{...tip,...metadata}) : editNet(f,n.board,n.net,{role:val('role'),...metadata});
     patch(next,'已按当前声明重新核对。',{keep:s.suggestions.filter(t=>t!==tip)});
   }
-  async function printable(fleet,alternatives,options) {
+  async function referenceOf(fleet,alternatives) {
     // Same byte sequence and short reference as the offline CLI.
     const bytes=new TextEncoder().encode(encode({fleet,alternatives}));
     const hash=await crypto.subtle.digest('SHA-256',bytes);
-    const reference=Array.from(new Uint8Array(hash).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
+    return Array.from(new Uint8Array(hash).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function printable(fleet,alternatives,options) {
+    const reference=await referenceOf(fleet,alternatives);
     saveAs(options.common?'common.html':'sheet.html',sheet(fleet,alternatives,{...options,reference}),'text/html');
   }
   function exportsFor(action) {
@@ -186,7 +189,11 @@ export function start(cases) {
         saveAs(common?'common.json':'candidate.json',designText(p.candidate));
         break;
       }
-      case 'report':saveAs('audit.json',{version:EDITION,fleet,alternatives,...s.audit,measurement:s.measure});break;
+      case 'report': {
+        const payload={version:EDITION,revisions:revisions??{},fleet,alternatives,...s.audit,measurement:s.measure};
+        referenceOf(fleet,alternatives).then(reference=>saveAs('audit.json',{reference,...payload})).catch(report);
+        break;
+      }
       case 'sheet':
       case 'sheet-now':
       case 'sheet-common': {
@@ -316,6 +323,17 @@ export function start(cases) {
       case 'role-save':saveRole(n,false);break;
       case 'role-take':saveRole(n,true);break;
       case 'model':modal('AI 辅助核对',modelForm(s));break;
+      case 'replay': {
+        const archive=s.data.archive;
+        must(s.data===s.initial && s.data.id==='unknown' && archive && archive.prompt===rolePrompt(fleet),
+          '回放仅适用于未编辑的「角色待核对」示例。');
+        const reply=element('reply');
+        must(!reply.value.trim(),'答复框已有内容，清空后可载入原答。');
+        reply.value=archive.reply;
+        reply.focus();
+        reply.scrollIntoView({block:'nearest'});
+        break;
+      }
       case 'copy-prompt': {
         const text=element('prompt');
         text.select();
@@ -428,5 +446,8 @@ export function start(cases) {
   });
   dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   media.addEventListener('change',e=>{s.small=e.matches;render();});
-  load(cases.find(c=>c.id===location.hash.slice(1)) || cases[0]);
+  const selected=cases.find(c=>c.id===location.hash.slice(1));
+  load(selected || cases[0]);
+  if (selected?.id==='unknown') movePage('roles');
+  if (selected?.id==='common') movePage('versions');
 }

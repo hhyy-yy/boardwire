@@ -73,6 +73,10 @@ def test_studio(page):
     loaded = report()
     require(loaded['plan']['cost'] == 4 and loaded['across']['status'] == 'blocked', 'current vs all')
     require(len(loaded['matrix']) == 4, 'board combinations')
+    require(loaded['revisions']['radio'] == 'radio-b' and len(loaded['reference']) == 16, 'report reference')
+    act('export')
+    require(loaded['reference'].encode() in download('sheet-now'), 'matching sheet reference')
+    act('close')
     act('cable', '[data-i="1"]')
     expect(ui('.detail')).to_contain_text('I2C_LINE_MISMATCH')
     act('lock', '[data-i="1"]')
@@ -126,9 +130,17 @@ def test_studio(page):
     ui('#reply').fill(json.dumps({**reply, 'batch':'stale'}))
     act('parse-reply')
     expect(ui('#dialog-alert')).not_to_be_empty()
-    ui('#reply').fill(json.dumps(reply))
+    act('replay')
+    require('stale' in ui('#reply').input_value(),'preserve typed reply')
+    ui('#reply').fill('')
+    act('replay')
+    archived = (ROOT/'evidence/fleet/roles/studio/reply.txt').read_text(encoding='utf-8')
+    require(ui('#reply').input_value()==archived, 'unaltered host reply')
     act('parse-reply')
     expect(ui('.unresolved')).to_have_count(3)
+    nav('wires')
+    counts([7,0,3,0])
+    nav('roles')
     for i in range(3):
         ui('.unresolved [data-act="edit-role"]').first.click()
         act('role-take')
@@ -202,6 +214,12 @@ def test_studio(page):
             nav(key)
             require(page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'page overflow')
     print('Seven sizes and four screens')
+    for key, target in [('unknown','roles'), ('common','versions'), ('change','wires'), ('bad','wires')]:
+        page.goto('about:blank')
+        page.goto(PAGE+'#'+key)
+        expect(ui('#preset')).to_have_value(key if key!='bad' else 'change')
+        expect(ui('nav [aria-current="page"]')).to_have_attribute('data-tab',target)
+    print('Direct links and safe fallback')
 
 
 def main():
@@ -212,7 +230,7 @@ def main():
             with browser.new_context(offline=True, service_workers='block', accept_downloads=True,
                                      viewport={'width':1350,'height':941}) as ctx:
                 def guard(route):
-                    if route.request.url == PAGE:
+                    if route.request.url.split('#')[0] == PAGE:
                         return route.continue_()
                     failed.append('Unexpected network request')
                     route.abort()

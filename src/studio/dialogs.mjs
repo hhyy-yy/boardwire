@@ -150,9 +150,12 @@ export function roleForm(s,i) {
 
 export function modelForm(s) {
   const prompt=rolePrompt(s.data.fleet);
+  const canReplay=s.data===s.initial && s.data.id==='unknown' && s.data.archive?.prompt===prompt;
   return `<p>先核对提示，再自行复制到选用的模型。模型只看到匿名编号和线索。把完整 JSON 回复粘贴回来，不包含代码围栏。每条建议仍需人工确认。</p>
     <label>发给模型的内容<textarea id="prompt" readonly rows="8">${esc(prompt)}</textarea></label>
     ${btn('copy-prompt','复制匿名提示','file','textbtn')}
+    ${canReplay?`<div class="notice replay"><span>示例回放 · OpenAI Codex 宿主 GPT-6<br><small>载入已保存的原答，不会联网或确认角色。</small></span>
+      ${btn('replay','载入原答','video')}</div>`:''}
     <label>模型原答<textarea id="reply" rows="5" maxlength="65536" placeholder="粘贴结构化 JSON"></textarea></label>
     <div class="actions">${btn('close','取消') + btn('parse-reply','校验并列出建议','spark','primary')}</div>`;
 }

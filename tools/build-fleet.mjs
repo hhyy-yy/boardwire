@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {openScenario,scenarios} from '../src/fleet/examples.mjs';
 import {analyze} from '../src/fleet/analyze.mjs';
+import {verifiedStudioReply} from './verify-studio-reply.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const src = resolve(root,'src');
@@ -36,6 +37,7 @@ function bundle(name) {
 const files = Object.fromEntries(['hub','radio','radio-b','sensor','sensor-b'].map(k =>
   [k,read('evidence/fleet/eda/' + k + '.enet')]));
 const cases = scenarios.map(([id,title,intro]) => ({id,title,intro,...openScenario(files,id)}));
+cases.find(c=>c.id==='unknown').archive=verifiedStudioReply();
 cases.push({id:'common', title:'通用线序挑战',intro:'合成对照 · 单版改 2 针，跨版改 4 针',
   fleet:get('examples/fleet/common/fleet.json'),alternatives:get('examples/fleet/common/alternatives.json')});
 for (const entry of cases) analyze(entry.fleet,entry.alternatives);

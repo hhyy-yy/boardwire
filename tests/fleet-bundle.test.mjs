@@ -93,7 +93,14 @@ test('内置 8 个网表案例和 1 个合成案例，逐针与五份原生导�
   const seen = new Set();
   for (const [index, [id, title, intro]] of scenarios.entries()) {
     const entry = cases[index];
-    assert.deepEqual(entry, { id, title, intro, ...openScenario(files, id) });
+    const {archive, ...base} = entry;
+    assert.deepEqual(base, { id, title, intro, ...openScenario(files, id) });
+    if (id === 'unknown') {
+      assert.equal(archive.prompt, rolePrompt(entry.fleet));
+      assert.equal(archive.reply, read('evidence/fleet/roles/studio/reply.txt'));
+      assert.equal(parseRoleReply(entry.fleet, archive.reply).length, 3);
+      assert.equal(archive.via, 'host');
+    } else assert.equal(archive, undefined);
     for (const board of [...entry.fleet.boards, ...entry.alternatives]) {
       const current = entry.revisions[board.id];
       const file = entry.alternatives.includes(board)
