@@ -10,7 +10,7 @@
 
 **安装。** 安装 [Node.js](https://nodejs.org/) 22.13 或更高版本。[下载完整源码](https://github.com/hhyy-yy/boardwire/archive/refs/heads/main.zip)并解压，进入含 `package.json` 和 `bin` 的目录。三例直接读取仓库里的[五份原生网表](evidence/fleet/eda/)，无须安装 npm 依赖、启动 EDA 或提供模型密钥。只下载网页离线包无法运行以下命令。
 
-**一键核对。** 在源码根目录运行以下命令。看到 `3/3 案例符合预期` 且验收脚本退出 `0` 即通过。
+**一键核对。** 在源码根目录运行以下命令。看到 `3/3 案例符合预期` 且验收脚本退出 `0` 即通过。[查看本次公开仓库复跑输出和演示时间点](docs/review-video.md)
 
 ~~~sh
 node tools/verify-judge-cases.mjs
