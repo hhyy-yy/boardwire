@@ -1,14 +1,32 @@
 # 板间对线 · BoardWire 2.0
 
-**两块外设换了版，插座针数没变。原来的线束还能用吗？**
-
-[直接试用](https://boardwire-lab.sizedspark32.chatgpt.site/)　·　[看实机演示 · 2 分 06 秒](https://boardwire-lab.sizedspark32.chatgpt.site/demo.html)　·　[下载离线包](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-2.0.0.zip)　·　[按步骤复现](docs/judge-walkthrough.md)　·　[测试与证据](docs/verification-v2.md)
-
 #嘉立创EDA AI生态热身赛
 
-板间对线从嘉立创 EDA 专业版读取已保存的连接器针脚和网络，结合设计者确认的信号角色、电压域和线序，找出错接、漏接和需要再查图的线。固定主控端与锁定线后，工具会计算最少要移动几个外设端子，并把候选放回其他版次逐一复检。
+**设备试产前，硬件工程师要决定能否继续领用库存线束。** 主控不动，通信板和环境板从 A 版换成 B 版。两个插座的针数都没变，沿用旧线序却会接错四根线。板间对线读取嘉立创 EDA 的网表，按已确认的线序、网络角色和电压域定位冲突，算出需要移动的最少端子数，再把改法放回旧板验证。
 
-**先试一次。** 打开[三板换版示例](https://boardwire-lab.sizedspark32.chatgpt.site/#change)，点 H1 和 H2 查看四条冲突。点「预览改线」→「应用到副本并复检」，十根线重新匹配。撤销后点「版本复检」，观察同一套候选为什么在两块旧板上又错了四根。
+[在线试用](https://boardwire-lab.sizedspark32.chatgpt.site/#change)　·　[实机演示](https://boardwire-lab.sizedspark32.chatgpt.site/demo.html)　·　[八项立项目标](docs/goals.md)　·　[验收记录](docs/verification-v2.md)　·　[离线网页版](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-2.0.0.zip)
+
+## 三个可独立运行的测试案例
+
+**安装。** 安装 [Node.js](https://nodejs.org/) 22.13 或更高版本。[下载完整源码](https://github.com/hhyy-yy/boardwire/archive/refs/heads/main.zip)并解压，进入含 `package.json` 和 `bin` 的目录。三例直接读取仓库里的[五份原生网表](evidence/fleet/eda/)，无须安装 npm 依赖、启动 EDA 或提供模型密钥。只下载网页离线包无法运行以下命令。
+
+**一键核对。** 在源码根目录运行以下命令。看到 `3/3 案例符合预期` 且验收脚本退出 `0` 即通过。
+
+~~~sh
+node tools/verify-judge-cases.mjs
+~~~
+
+| 场景 | 单独运行的命令 | 当前线序的预期结果 | 退出码 |
+| --- | --- | --- | --- |
+| ① 两块 A 版外设，库存线束直连 | `node bin/boardwire.mjs fleet demo initial` | 10 条匹配，当前版无需改线 | `0` |
+| ② 两块外设同时换成 B 版，线束不变 | `node bin/boardwire.mjs fleet demo change` | 4 处冲突，H1 串口收发同向，H2 时钟和数据接反 | `1` |
+| ③ 回到 A 版，去掉三项角色声明 | `node bin/boardwire.mjs fleet demo unknown` | 3 条待确认，定位到 J1.2、J3.3 和 J4.2，暂停改线规划 | `3` |
+
+逐例执行时请分开运行。第二例和第三例故意保留了错接和信息缺失，分别返回 `1` 和 `3`。[验收脚本](tools/verify-judge-cases.mjs)会核对这些退出码以及每根线的针号、网名和判定，并重新打开第二例的改线副本，验证十根线全部匹配。[查看输入文件、逐针预期和复检方法](docs/review-cases.md)
+
+## 在工作台复查四处错接
+
+打开[三板换版示例](https://boardwire-lab.sizedspark32.chatgpt.site/#change)，点 H1 和 H2 查看四条冲突。点「预览改线」→「应用到副本并复检」，十根线重新匹配。撤销后点「版本复检」，观察同一套候选为什么在两块旧板上又错了四根。
 
 [![实际工作台显示 3 块板、2 条线束、4 处冲突，右侧列出四个需要移动的端子](docs/images/fleet-change.png)](https://boardwire-lab.sizedspark32.chatgpt.site/#change)
 
