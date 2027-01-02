@@ -4,9 +4,9 @@
 
 **硬件工程师的决定。** 一批设备即将装配。两块外设从 A 版换到 B 版，主控保持不变，库存里有两条按针号直连的线束。能直接领用吗？
 
-[打开三板示例](https://boardwire-lab.sizedspark32.chatgpt.site/#change) · [三条独立命令与预期结果](review-cases.md) · [中文字幕](BoardWire-2-review.zh-CN.srt)
+[在哔哩哔哩观看参赛视频 · 2 分 35 秒](https://www.bilibili.com/video/BV1VKm3zRE9N/) · [打开三板示例](https://boardwire-lab.sizedspark32.chatgpt.site/#change) · [三条独立命令与预期结果](review-cases.md) · [中文字幕](BoardWire-2-review.zh-CN.srt)
 
-![主控与 B 版的 J3、J4 逐针示意。串口两处同向，I²C 时钟与数据互换](images/boardwire-review.jpg)
+[![播放视频。主控与 B 版的 J3、J4 逐针示意。串口两处同向，I²C 时钟与数据互换](images/boardwire-review.jpg)](https://www.bilibili.com/video/BV1VKm3zRE9N/)
 
 **处理结果。** A 版可沿用原线序。B 版的四处冲突集中在 H1 和 H2 的第 2、3 线。固定主控端，在副本里分别交换 J3、J4 的第 2、3 针，B 版十条都匹配。把候选放回 A 版又会错四条，备料时需标明适用版次。
 

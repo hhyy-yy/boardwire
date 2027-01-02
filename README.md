@@ -4,7 +4,9 @@
 
 **设备试产前，硬件工程师要决定能否继续领用库存线束。** 主控不动，通信板和环境板从 A 版换成 B 版。两个插座的针数都没变，沿用旧线序却会接错四根线。板间对线读取嘉立创 EDA 的网表，按已确认的线序、网络角色和电压域定位冲突，算出需要移动的最少端子数，再把改法放回旧板验证。
 
-[在线试用](https://boardwire-lab.sizedspark32.chatgpt.site/#change)　·　[实机演示](https://boardwire-lab.sizedspark32.chatgpt.site/demo.html)　·　[八项立项目标](docs/goals.md)　·　[验收记录](docs/verification-v2.md)　·　[离线网页版](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-2.0.0.zip)
+[哔哩哔哩参赛视频 · 2 分 35 秒](https://www.bilibili.com/video/BV1VKm3zRE9N/)　·　[在线试用](https://boardwire-lab.sizedspark32.chatgpt.site/#change)　·　[八项立项目标](docs/goals.md)　·　[三例复跑与 276 项测试记录](docs/review-video.md)　·　[离线网页版](https://raw.githubusercontent.com/hhyy-yy/boardwire/main/downloads/BoardWire-2.0.0.zip)
+
+视频从试产备料开始。00:33 对比换版前后，00:57 复检改线副本，01:31 查看角色缺失时的处理，02:10 从公开仓库复跑下面三个案例。
 
 ## 三个可独立运行的测试案例
 
@@ -82,7 +84,9 @@ node bin/boardwire.mjs fleet check out/changed/candidate.json --alternatives out
 
 预期退出码依次是 `0、1、0`。第二步检出了原线序冲突，因此退出 1。最后一步检查改线副本，当前版匹配，对照版仍有失配。`--out` 只接受尚不存在的新目录。已安装专业版并启用 CLI 时，可用 `node bin/boardwire.mjs fleet demo change --live` 从五份工程副本重新导出。
 
-[命令行接入](docs/fleet-cli.md) · [整机判定](docs/fleet-check.md) · [最少改针的限制](docs/planner.md) · [通断表填写方法](docs/continuity.md) · [千线基准](docs/fleet-bench.md) · [演示及字幕](docs/video-v2.md)
+[命令行接入](docs/fleet-cli.md) · [整机判定](docs/fleet-check.md) · [最少改针的限制](docs/planner.md) · [通断表填写方法](docs/continuity.md) · [千线基准](docs/fleet-bench.md) · [参赛视频与字幕](docs/review-video.md)
+
+2.0 首发资料包括[原版分章演示 · 2 分 06 秒](https://boardwire-lab.sizedspark32.chatgpt.site/demo.html)、[原版字幕](docs/video-v2.md)和[首发时的 273 项测试](docs/verification-v2.md)。
 
 **复核范围。** 仅在同一线束已占用的右端位置内重排，左端与锁定线保持不变。遇到缺失声明、找不到可行解或搜索超限时，先查看具体原因。实际连接器观察面、额定值、通断和上电条件需要另行验证。这里的实机验证指 EDA 客户端和软件操作，视频里的断路是模拟记录。
 
